@@ -1,0 +1,125 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Menu, X, User, Home, Search, MessageSquare, PlusCircle, LogIn } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const navLinks = [
+    { name: 'Home', path: '/', icon: Home },
+    { name: 'Browse', path: '/search', icon: Search },
+    { name: 'Support', path: '/support', icon: MessageSquare },
+  ];
+
+  return (
+    <nav 
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled ? 'bg-[#030712]/80 backdrop-blur-lg border-b border-slate-800/50 py-3' : 'bg-transparent py-5'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        <div className="flex items-center justify-between">
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2 group">
+            <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-accent-gold rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <Home className="text-white w-6 h-6" />
+            </div>
+            <span className="text-2xl font-outfit font-extrabold premium-gradient-text tracking-tight">
+              REALUXIA<span className="text-white">GOLD</span>
+            </span>
+          </Link>
+
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <Link 
+                key={link.name} 
+                to={link.path}
+                className="text-slate-300 hover:text-white transition-colors font-medium flex items-center gap-1.5"
+              >
+                <link.icon className="w-4 h-4" />
+                {link.name}
+              </Link>
+            ))}
+          </div>
+
+          {/* Actions */}
+          <div className="hidden md:flex items-center gap-4">
+            <Link to="/post-property" className="btn-secondary py-2 px-4 text-sm">
+              <PlusCircle className="w-4 h-4" />
+              List Property
+            </Link>
+            <Link to="/login" className="btn-primary py-2 px-6 text-sm">
+              <LogIn className="w-4 h-4" />
+              Sign In
+            </Link>
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button 
+            className="md:hidden p-2 text-slate-300"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden bg-[#030712] border-b border-slate-800"
+          >
+            <div className="px-4 py-6 flex flex-col gap-4">
+              {navLinks.map((link) => (
+                <Link 
+                  key={link.name} 
+                  to={link.path}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-3 text-lg font-medium text-slate-300"
+                >
+                  <link.icon className="w-5 h-5 text-primary-500" />
+                  {link.name}
+                </Link>
+              ))}
+              <div className="h-px bg-slate-800 my-2" />
+              <Link 
+                to="/post-property"
+                onClick={() => setIsOpen(false)}
+                className="btn-secondary w-full"
+              >
+                <PlusCircle className="w-5 h-5" />
+                List Property
+              </Link>
+              <Link 
+                to="/login"
+                onClick={() => setIsOpen(false)}
+                className="btn-primary w-full"
+              >
+                <LogIn className="w-5 h-5" />
+                Sign In
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
+};
+
+export default Navbar;
