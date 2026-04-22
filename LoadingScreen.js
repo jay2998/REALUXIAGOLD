@@ -1,17 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Image, StatusBar, SafeAreaView } from 'react-native';
-import Colors from './constants/Colors';
+import { View, Text, StyleSheet, ActivityIndicator, StatusBar, SafeAreaView } from 'react-native';
+import Colors from './Colors';
 
 const LoadingScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
-      {/* Keep one constant logo */}
-      <Image 
-        source={require('./assets/logo.png')} 
-        style={styles.logo}
-      />
-      
+      <View style={styles.logoPlaceholder}>
+        <Text style={styles.logoMark}>RG</Text>
+      </View>
+
       {/* Title fixed: no longer pure white, using Gold for visibility */}
       <Text style={styles.title}>Realuxia Gold</Text>
       
@@ -30,8 +28,24 @@ const styles = StyleSheet.create({
   logo: {
     width: 180,
     height: 180,
-    resizeMode: 'contain',
     marginBottom: 20,
+  },
+  logoPlaceholder: {
+    width: 180,
+    height: 180,
+    borderRadius: 36,
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#222222',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  logoMark: {
+    fontSize: 54,
+    fontWeight: '800',
+    color: Colors.gold,
+    letterSpacing: 2,
   },
   title: {
     fontSize: 28,

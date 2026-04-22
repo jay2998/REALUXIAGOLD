@@ -1,82 +1,129 @@
 const express = require('express');
 const http = require('http');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
-const multer = require('multer');
-const cloudinary = require('cloudinary').v2;
 const bcrypt = require('bcryptjs');
-const User = require('./models/User');
-const Property = require('./models/Property');
-const Message = require('./models/Message');
+const fs = require('fs/promises');
+const path = require('path');
+const { randomUUID } = require('crypto');
 require('dotenv').config();
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: "*" }
+  cors: { origin: '*' },
 });
+
+const DATA_DIR = path.join(__dirname, 'data');
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const PROPERTIES_FILE = path.join(DATA_DIR, 'properties.json');
+const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 
-// Cloudinary Configuration
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
-
-// Multer Configuration for file uploads (stores files in memory as buffers)
-const storage = multer.memoryStorage();
-const upload = multer({ storage: storage });
-
-// Auth Middleware for REST routes
-const protect = async (req, res, next) => {
-  let token;
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    try {
-      token = req.headers.authorization.split(' ')[ 1 ];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = await User.findById(decoded.id).select('-password');
-      next();
-    } catch (error) {
-      res.status(401).json({ message: 'Not authorized' });
-    }
+const ensureFile = async (filePath) => {
+  try {
+    await fs.access(filePath);
+  } catch {
+    await fs.writeFile(filePath, '[]', 'utf8');
   }
-  if (!token) res.status(401).json({ message: 'No token' });
 };
 
-// Database Connection
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('Connected to MongoDB Atlas'))
-  .catch(err => console.error('MongoDB connection error:', err));
+const ensureStore = async () => {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await Promise.all([ensureFile(USERS_FILE), ensureFile(PROPERTIES_FILE), ensureFile(MESSAGES_FILE)]);
+};
 
-// Socket.io Authentication Middleware
-io.use((socket, next) => {
-  const token = socket.handshake.auth.token;
-  if (!token) return next(new Error("Authentication error"));
+const readCollection = async (filePath) => {
+  await ensureStore();
+  const raw = await fs.readFile(filePath, 'utf8');
+  const parsed = JSON.parse(raw || '[]');
+  return Array.isArray(parsed) ? parsed : [];
+};
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) return next(new Error("Authentication error"));
-    socket.user = decoded;
-    next();
-  });
+const writeCollection = async (filePath, data) => {
+  await ensureStore();
+  await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf8');
+};
+
+const sanitizeUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  phone: user.phone || '',
+  role: user.role || 'tenant',
+  city: user.city || '',
+  createdAt: user.createdAt,
 });
 
-// Real-time Chat Logic
+const attachAgent = (property, users) => ({
+  ...property,
+  agent: users.find((user) => user.id === property.agentId)
+    ? sanitizeUser(users.find((user) => user.id === property.agentId))
+    : null,
+});
+
+const signToken = (user) =>
+  jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '30d' });
+
+const protect = async (req, res, next) => {
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'No token' });
+  }
+
+  try {
+    const token = authHeader.split(' ')[1];
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const users = await readCollection(USERS_FILE);
+    const user = users.find((item) => item.id === decoded.id);
+
+    if (!user) {
+      return res.status(401).json({ message: 'Not authorized' });
+    }
+
+    req.user = sanitizeUser(user);
+    next();
+  } catch {
+    return res.status(401).json({ message: 'Not authorized' });
+  }
+};
+
+io.use((socket, next) => {
+  const token = socket.handshake.auth.token;
+  if (!token) return next(new Error('Authentication error'));
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    socket.user = decoded;
+    next();
+  } catch {
+    next(new Error('Authentication error'));
+  }
+});
+
 io.on('connection', (socket) => {
   console.log(`User connected: ${socket.user.id}`);
 
   socket.on('sendMessage', async (data) => {
     try {
-      const message = await Message.create({
+      const messages = await readCollection(MESSAGES_FILE);
+      const users = await readCollection(USERS_FILE);
+      const user = users.find((item) => item.id === socket.user.id);
+      const message = {
+        id: randomUUID(),
         senderId: socket.user.id,
         text: data.text,
-        sender: socket.user.role === 'agent' ? 'agent' : 'user',
-        time: data.time
-      });
+        sender: user?.role === 'agent' ? 'agent' : 'user',
+        time: data.time || new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      };
+
+      messages.push(message);
+      await writeCollection(MESSAGES_FILE, messages);
       socket.broadcast.emit('message', message);
     } catch (err) {
       console.error('Socket message error:', err);
@@ -86,19 +133,49 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => console.log('User disconnected'));
 });
 
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, service: 'realuxia-gold-backend' });
+});
+
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { name, email, password, role, phone } = req.body;
-    const userExists = await User.findOne({ email });
-    if (userExists) return res.status(400).json({ message: 'User already exists' });
+    const name = (req.body.name || '').trim();
+    const email = (req.body.email || '').trim().toLowerCase();
+    const password = req.body.password || '';
+    const role = req.body.role === 'agent' ? 'agent' : 'tenant';
+    const phone = (req.body.phone || '').trim();
+    const city = (req.body.city || '').trim();
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email, and password are required' });
+    }
 
-    const user = await User.create({ name, email, password: hashedPassword, role, phone });
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '30d' });
+    const users = await readCollection(USERS_FILE);
+    const userExists = users.find((user) => user.email === email);
+    if (userExists) {
+      return res.status(400).json({ message: 'User already exists' });
+    }
 
-    res.status(201).json({ token, user: { id: user._id, name: user.name, role: user.role } });
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = {
+      id: randomUUID(),
+      name,
+      email,
+      password: hashedPassword,
+      role,
+      phone,
+      city,
+      createdAt: new Date().toISOString(),
+    };
+
+    users.push(user);
+    await writeCollection(USERS_FILE, users);
+
+    const token = signToken(user);
+    res.status(201).json({
+      token,
+      user: sanitizeUser(user),
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -106,65 +183,194 @@ app.post('/api/auth/register', async (req, res) => {
 
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email }).select('+password');
-    if (user && (await bcrypt.compare(password, user.password))) {
-      const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '30d' });
-      res.json({ token, user: { id: user._id, name: user.name, role: user.role } });
-    } else {
-      res.status(401).json({ message: 'Invalid credentials' });
+    const email = (req.body.email || '').trim().toLowerCase();
+    const password = req.body.password || '';
+
+    const users = await readCollection(USERS_FILE);
+    const user = users.find((item) => item.email === email);
+    if (!user) {
+      return res.status(401).json({ message: 'Invalid credentials' });
     }
+
+    const validPassword = await bcrypt.compare(password, user.password);
+    if (!validPassword) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    const token = signToken(user);
+    res.json({
+      token,
+      user: sanitizeUser(user),
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-app.get('/api/properties', async (req, res) => {
+app.get('/api/auth/me', protect, async (req, res) => {
+  res.json({ user: req.user });
+});
+
+app.patch('/api/auth/me', protect, async (req, res) => {
   try {
-    const properties = await Property.find().populate('agentId', 'name email');
-    res.json(properties);
+    const users = await readCollection(USERS_FILE);
+    const index = users.findIndex((item) => item.id === req.user.id);
+    if (index === -1) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const nextUser = {
+      ...users[index],
+      name: typeof req.body.name === 'string' ? req.body.name.trim() : users[index].name,
+      phone: typeof req.body.phone === 'string' ? req.body.phone.trim() : users[index].phone,
+      city: typeof req.body.city === 'string' ? req.body.city.trim() : users[index].city,
+    };
+
+    users[index] = nextUser;
+    await writeCollection(USERS_FILE, users);
+
+    res.json({ user: sanitizeUser(nextUser) });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-app.post('/api/properties', protect, upload.array('images', 5), async (req, res) => { // 'images' is the field name for files, max 5
+app.get('/api/properties', async (_req, res) => {
   try {
-    if (req.user.role !== 'agent') return res.status(403).json({ message: 'Only agents can list properties' });
+    const properties = await readCollection(PROPERTIES_FILE);
+    const users = await readCollection(USERS_FILE);
+    const enriched = properties
+      .slice()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .map((property) => attachAgent(property, users));
 
-    const imageUrls = [];
-    if (req.files && req.files.length > 0) {
-      for (const file of req.files) {
-        // Convert buffer to data URI
-        const b64 = Buffer.from(file.buffer).toString("base64");
-        let dataURI = "data:" + file.mimetype + ";base64," + b64;
-        
-        // Upload to Cloudinary
-        const result = await cloudinary.uploader.upload(dataURI, {
-          folder: 'realuxia_properties', // Optional: organize uploads in a specific folder
-        });
-        imageUrls.push(result.secure_url);
-      }
+    res.json(enriched);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.get('/api/properties/mine', protect, async (req, res) => {
+  try {
+    const properties = await readCollection(PROPERTIES_FILE);
+    const users = await readCollection(USERS_FILE);
+    const mine = properties
+      .filter((property) => property.agentId === req.user.id)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .map((property) => attachAgent(property, users));
+
+    res.json(mine);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.get('/api/properties/:id', async (req, res) => {
+  try {
+    const properties = await readCollection(PROPERTIES_FILE);
+    const users = await readCollection(USERS_FILE);
+    const property = properties.find((item) => item.id === req.params.id);
+
+    if (!property) {
+      return res.status(404).json({ message: 'Property not found' });
     }
 
-    const property = await Property.create({ ...req.body, agentId: req.user.id, images: imageUrls });
-    res.status(201).json(property);
+    res.json(attachAgent(property, users));
   } catch (err) {
-    console.error('Error adding property:', err); // Log the full error for debugging
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.post('/api/properties', protect, async (req, res) => {
+  try {
+    if (req.user.role !== 'agent') {
+      return res.status(403).json({ message: 'Only agents can list properties' });
+    }
+
+    const {
+      title,
+      type,
+      category,
+      price,
+      city,
+      location,
+      beds,
+      baths,
+      size,
+      description,
+      images = [],
+    } = req.body;
+
+    if (!title || !type || !category || !price || !city || !location) {
+      return res.status(400).json({ message: 'Missing required property fields' });
+    }
+
+    const properties = await readCollection(PROPERTIES_FILE);
+    const property = {
+      id: randomUUID(),
+      agentId: req.user.id,
+      title: String(title).trim(),
+      type: type === 'rent' ? 'rent' : 'sale',
+      category: String(category).trim(),
+      price: String(price).trim(),
+      city: String(city).trim(),
+      location: String(location).trim(),
+      beds: beds !== undefined && beds !== '' ? Number(beds) : 0,
+      baths: baths !== undefined && baths !== '' ? Number(baths) : 0,
+      size: String(size || '').trim(),
+      description: String(description || '').trim(),
+      images: Array.isArray(images) ? images.filter(Boolean) : [],
+      isVerified: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    properties.push(property);
+    await writeCollection(PROPERTIES_FILE, properties);
+
+    const users = await readCollection(USERS_FILE);
+    res.status(201).json(attachAgent(property, users));
+  } catch (err) {
     res.status(500).json({ message: err.message || 'Error adding property' });
   }
 });
 
-app.get('/api/chat/messages', protect, async (req, res) => {
+app.get('/api/chat/messages', protect, async (_req, res) => {
   try {
-    const messages = await Message.find().sort({ createdAt: 1 }).limit(50);
-    res.json({ messages });
+    const messages = await readCollection(MESSAGES_FILE);
+    res.json({ messages: messages.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)).slice(-50) });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+const DEFAULT_PORT = 5002;
+const configuredPort = Number(process.env.PORT);
+const PORT = Number.isFinite(configuredPort) && configuredPort > 0 && configuredPort !== 5000
+  ? configuredPort
+  : DEFAULT_PORT;
+
+const startServer = (port) => {
+  server.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+};
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE' && PORT !== DEFAULT_PORT) {
+    console.warn(`Port ${PORT} is busy, falling back to ${DEFAULT_PORT}`);
+    startServer(DEFAULT_PORT);
+    return;
+  }
+
+  console.error('Server failed to start:', err);
+  process.exit(1);
 });
+
+ensureStore()
+  .then(() => {
+    startServer(PORT);
+  })
+  .catch((err) => {
+    console.error('Failed to initialize data store:', err);
+    process.exit(1);
+  });

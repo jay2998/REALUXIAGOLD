@@ -1,15 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import SearchFilters from '../components/SearchFilters';
 import { motion } from 'framer-motion';
-import { ChevronRight, ArrowRight, Shield, Award, Users } from 'lucide-react';
+import { ArrowRight, Shield, Award, Users } from 'lucide-react';
+import { getJson } from '../lib/api';
 
 const Home = () => {
-  const featuredProperties = [
+  const [featuredProperties, setFeaturedProperties] = useState([
     {
-      id: 1,
+      id: 'fallback-1',
       title: 'Modern Villa in DHA Phase 6',
       price: '8.5 Crore',
       location: 'DHA Phase 6',
@@ -19,32 +20,28 @@ const Home = () => {
       size: '1 Kanal',
       type: 'sale',
       image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&q=80'
-    },
-    {
-      id: 2,
-      title: 'Luxury Apartment with View',
-      price: '2.4 Crore',
-      location: 'E-11',
-      city: 'Islamabad',
-      beds: 3,
-      baths: 3,
-      size: '1800 Sq.Ft',
-      type: 'sale',
-      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80'
-    },
-    {
-      id: 3,
-      title: 'Elegant House for Rent',
-      price: '1.5 Lakh / mo',
-      location: 'Bahria Town',
-      city: 'Karachi',
-      beds: 4,
-      baths: 4,
-      size: '500 Sq.Yd',
-      type: 'rent',
-      image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80'
     }
-  ];
+  ]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    const load = async () => {
+      try {
+        const response = await getJson('/properties');
+        if (!ignore && Array.isArray(response) && response.length > 0) {
+          setFeaturedProperties(response.slice(0, 3));
+        }
+      } catch {
+        // Keep fallback cards if the backend is not reachable.
+      }
+    };
+
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#030712]">

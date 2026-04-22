@@ -1,89 +1,37 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import SearchFilters from '../components/SearchFilters';
-import { Filter, SlidersHorizontal, Grid, List as ListIcon } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Filter, Grid, List as ListIcon } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { getJson } from '../lib/api';
 
 const Search = () => {
   const [viewMode, setViewMode] = useState('grid');
-  
-  // Mock data for search results
-  const properties = [
-    {
-      id: 1,
-      title: 'Modern Villa in DHA Phase 6',
-      price: '8.5 Crore',
-      location: 'DHA Phase 6',
-      city: 'Lahore',
-      beds: 5,
-      baths: 6,
-      size: '1 Kanal',
-      type: 'sale',
-      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&q=80'
-    },
-    {
-      id: 2,
-      title: 'Luxury Apartment with View',
-      price: '2.4 Crore',
-      location: 'E-11',
-      city: 'Islamabad',
-      beds: 3,
-      baths: 3,
-      size: '1800 Sq.Ft',
-      type: 'sale',
-      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80'
-    },
-    {
-      id: 3,
-      title: 'Elegant House for Rent',
-      price: '1.5 Lakh / mo',
-      location: 'Bahria Town',
-      city: 'Karachi',
-      beds: 4,
-      baths: 4,
-      size: '500 Sq.Yd',
-      type: 'rent',
-      image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80'
-    },
-    {
-      id: 4,
-      title: 'Commercial Plaza unit',
-      price: '12 Crore',
-      location: 'Gulberg 3',
-      city: 'Lahore',
-      beds: 0,
-      baths: 2,
-      size: '10 Marla',
-      type: 'sale',
-      image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80'
-    },
-    {
-      id: 5,
-      title: 'Studio Apartment',
-      price: '85 Lakh',
-      location: 'DHA Phase 8',
-      city: 'Karachi',
-      beds: 1,
-      baths: 1,
-      size: '600 Sq.Ft',
-      type: 'sale',
-      image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80'
-    },
-    {
-      id: 6,
-      title: 'Brand New 5 Marla House',
-      price: '1.8 Crore',
-      location: 'Johar Town',
-      city: 'Lahore',
-      beds: 3,
-      baths: 4,
-      size: '5 Marla',
-      type: 'sale',
-      image: 'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&q=80'
-    }
-  ];
+  const [properties, setProperties] = useState([]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    const load = async () => {
+      try {
+        const response = await getJson('/properties');
+        if (!ignore) {
+          setProperties(Array.isArray(response) && response.length > 0 ? response : []);
+        }
+      } catch {
+        if (!ignore) {
+          setProperties([]);
+        }
+      }
+    };
+
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#030712]">

@@ -1,21 +1,53 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, User, Phone, Eye, EyeOff, Home, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { postJson } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const [userType, setUserType] = useState('customer'); // 'customer' or 'agent'
+  const [userType, setUserType] = useState('tenant');
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
-    phone: '' // Optional
+    phone: ''
   });
+  const navigate = useNavigate();
+  const { signIn, continueAsDemo } = useAuth();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Register attempt:', { ...formData, userType });
+    setError('');
+    setIsSubmitting(true);
+
+    try {
+      const response = await postJson('/auth/register', {
+        ...formData,
+        role: userType,
+      });
+      signIn({
+        ...response,
+        user: {
+          ...response.user,
+          email: formData.email,
+          phone: formData.phone,
+        },
+      });
+      navigate('/profile', { replace: true });
+    } catch (err) {
+      setError(err.message || 'Unable to create your account.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDemoAccess = () => {
+    continueAsDemo(userType);
+    navigate('/profile', { replace: true });
   };
 
   return (
@@ -48,14 +80,16 @@ const Register = () => {
           {/* User Type Selector */}
           <div className="flex p-1 bg-slate-900/80 rounded-2xl mb-8 border border-slate-800">
             <button 
-              onClick={() => setUserType('customer')}
+              type="button"
+              onClick={() => setUserType('tenant')}
               className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
-                userType === 'customer' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
+                userType === 'tenant' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
               }`}
             >
               I'm a Customer
             </button>
             <button 
+              type="button"
               onClick={() => setUserType('agent')}
               className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
                 userType === 'agent' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
@@ -145,9 +179,19 @@ const Register = () => {
             </div>
 
             <button type="submit" className="btn-primary w-full py-4 text-lg mt-4">
-              Create Account
+              {isSubmitting ? 'Creating Account...' : 'Create Account'}
             </button>
           </form>
+
+          {error && (
+            <div className="mt-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+              {error}
+            </div>
+          )}
+
+          <button type="button" onClick={handleDemoAccess} className="btn-secondary w-full mt-4 py-4 text-lg">
+            Continue in Demo Mode
+          </button>
 
           <div className="mt-8 pt-8 border-t border-slate-800 text-center">
             <p className="text-slate-400">

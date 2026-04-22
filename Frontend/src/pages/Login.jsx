@@ -1,18 +1,43 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, Home, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { postJson } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { signIn, continueAsDemo } = useAuth();
 
-  const handleSubmit = (e) => {
+  const redirectTo = location.state?.from?.pathname || '/profile';
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Login attempt:', formData);
+    setError('');
+    setIsSubmitting(true);
+
+    try {
+      const response = await postJson('/auth/login', formData);
+      signIn(response);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setError(err.message || 'Unable to sign in right now.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDemoAccess = () => {
+    continueAsDemo('tenant');
+    navigate('/profile', { replace: true });
   };
 
   return (
@@ -84,9 +109,19 @@ const Login = () => {
             </div>
 
             <button type="submit" className="btn-primary w-full py-4 text-lg">
-              Sign In
+              {isSubmitting ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
+
+          {error && (
+            <div className="mt-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+              {error}
+            </div>
+          )}
+
+          <button type="button" onClick={handleDemoAccess} className="btn-secondary w-full mt-4 py-4 text-lg">
+            Continue in Demo Mode
+          </button>
 
           <div className="mt-8 pt-8 border-t border-slate-800 text-center">
             <p className="text-slate-400">

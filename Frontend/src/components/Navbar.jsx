@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, User, Home, Search, MessageSquare, PlusCircle, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+  const { isAuthenticated, user, signOut } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,6 +23,12 @@ const Navbar = () => {
     { name: 'Browse', path: '/search', icon: Search },
     { name: 'Support', path: '/support', icon: MessageSquare },
   ];
+
+  const handleSignOut = () => {
+    signOut();
+    setIsOpen(false);
+    navigate('/');
+  };
 
   return (
     <nav 
@@ -56,14 +64,28 @@ const Navbar = () => {
 
           {/* Actions */}
           <div className="hidden md:flex items-center gap-4">
-            <Link to="/post-property" className="btn-secondary py-2 px-4 text-sm">
-              <PlusCircle className="w-4 h-4" />
-              List Property
-            </Link>
-            <Link to="/login" className="btn-primary py-2 px-6 text-sm">
-              <LogIn className="w-4 h-4" />
-              Sign In
-            </Link>
+            {user?.role === 'agent' && (
+              <Link to="/post-property" className="btn-secondary py-2 px-4 text-sm">
+                <PlusCircle className="w-4 h-4" />
+                List Property
+              </Link>
+            )}
+            {isAuthenticated ? (
+              <>
+                <Link to="/profile" className="btn-secondary py-2 px-4 text-sm">
+                  <User className="w-4 h-4" />
+                  {user?.name?.split(' ')[0] || 'Profile'}
+                </Link>
+                <button type="button" onClick={handleSignOut} className="btn-primary py-2 px-6 text-sm">
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="btn-primary py-2 px-6 text-sm">
+                <LogIn className="w-4 h-4" />
+                Sign In
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -98,22 +120,40 @@ const Navbar = () => {
                 </Link>
               ))}
               <div className="h-px bg-slate-800 my-2" />
-              <Link 
-                to="/post-property"
-                onClick={() => setIsOpen(false)}
-                className="btn-secondary w-full"
-              >
-                <PlusCircle className="w-5 h-5" />
-                List Property
-              </Link>
-              <Link 
-                to="/login"
-                onClick={() => setIsOpen(false)}
-                className="btn-primary w-full"
-              >
-                <LogIn className="w-5 h-5" />
-                Sign In
-              </Link>
+              {user?.role === 'agent' && (
+                <Link 
+                  to="/post-property"
+                  onClick={() => setIsOpen(false)}
+                  className="btn-secondary w-full"
+                >
+                  <PlusCircle className="w-5 h-5" />
+                  List Property
+                </Link>
+              )}
+              {isAuthenticated ? (
+                <>
+                  <Link 
+                    to="/profile"
+                    onClick={() => setIsOpen(false)}
+                    className="btn-secondary w-full"
+                  >
+                    <User className="w-5 h-5" />
+                    Profile
+                  </Link>
+                  <button type="button" onClick={handleSignOut} className="btn-primary w-full">
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <Link 
+                  to="/login"
+                  onClick={() => setIsOpen(false)}
+                  className="btn-primary w-full"
+                >
+                  <LogIn className="w-5 h-5" />
+                  Sign In
+                </Link>
+              )}
             </div>
           </motion.div>
         )}

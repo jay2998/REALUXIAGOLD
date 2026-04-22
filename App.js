@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import LoadingScreen from './LoadingScreen';
 import { View, Text } from 'react-native';
-import Colors from './constants/Colors';
+import Colors from './Colors';
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);

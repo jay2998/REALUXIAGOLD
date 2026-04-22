@@ -1,38 +1,61 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import { User, Mail, Phone, MapPin, Settings, Heart, Home as HomeIcon, LogOut, Camera, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useAuth } from '../context/AuthContext';
+import { getJson } from '../lib/api';
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState('listings'); // or 'favorites'
-  const userType = 'agent'; // Mock
+  const [myListings, setMyListings] = useState([]);
+  const { user, token, signOut, updateUser } = useAuth();
+  const userType = user?.role || 'tenant';
 
   const mockUser = {
-    name: 'M. Ahmed Ali',
-    email: 'ahmed.ali@example.com',
-    phone: '+92 300 1234567',
-    city: 'Lahore',
+    name: user?.name || 'Realuxia Member',
+    email: user?.email || 'member@realuxia.test',
+    phone: user?.phone || 'Not added yet',
+    city: 'Pakistan',
     avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80',
-    joined: 'Jan 2024',
-    verified: true
+    joined: user?.isDemo ? 'Demo Access' : 'New Member',
+    verified: user?.role === 'agent'
   };
 
-  const mockListings = [
-    {
-      id: 1,
-      title: 'Modern Villa in DHA Phase 6',
-      price: '8.5 Crore',
-      location: 'DHA Phase 6',
-      city: 'Lahore',
-      beds: 5,
-      baths: 6,
-      size: '1 Kanal',
-      type: 'sale',
-      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&q=80'
+  useEffect(() => {
+    let ignore = false;
+
+    const load = async () => {
+      try {
+        const profile = await getJson('/auth/me', token);
+        if (!ignore && profile?.user) {
+          updateUser(profile.user);
+        }
+      } catch {
+        // Keep existing auth state if refresh fails.
+      }
+
+      try {
+        const listings = await getJson('/properties/mine', token);
+        if (!ignore) {
+          setMyListings(Array.isArray(listings) ? listings : []);
+        }
+      } catch {
+        if (!ignore) {
+          setMyListings([]);
+        }
+      }
+    };
+
+    if (token) {
+      load();
     }
-  ];
+
+    return () => {
+      ignore = true;
+    };
+  }, [token, updateUser]);
 
   return (
     <div className="min-h-screen bg-[#030712]">
@@ -80,7 +103,11 @@ const Profile = () => {
                   <Settings size={18} />
                   Edit Profile
                 </button>
-                <button className="btn-secondary w-full justify-start gap-3 text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/20">
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="btn-secondary w-full justify-start gap-3 text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/20"
+                >
                   <LogOut size={18} />
                   Sign Out
                 </button>
@@ -108,9 +135,18 @@ const Profile = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {activeTab === 'listings' && mockListings.map(p => (
+              {activeTab === 'listings' && myListings.map(p => (
                 <PropertyCard key={p.id} property={p} />
               ))}
+              {activeTab === 'listings' && myListings.length === 0 && (
+                <div className="col-span-2 py-20 text-center">
+                  <div className="w-20 h-20 bg-slate-900/50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                    <HomeIcon className="w-10 h-10 text-slate-700" />
+                  </div>
+                  <h3 className="text-xl font-bold text-white mb-2">No Saved Properties</h3>
+                  <p className="text-slate-500 mb-8">Your saved or listed properties will appear here once you add them.</p>
+                </div>
+              )}
               {activeTab === 'favorites' && (
                 <div className="col-span-2 py-20 text-center">
                   <div className="w-20 h-20 bg-slate-900/50 rounded-3xl flex items-center justify-center mx-auto mb-6">

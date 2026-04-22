@@ -4,27 +4,15 @@
     "slug": "realuxia-gold",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#1a1a1a"
-    },
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#1a1a1a"
-      },
       "package": "com.realuxia.gold",
       "versionCode": 1,
       "permissions": ["INTERNET"]
     },
-    "extra": {
-      "eas": { "projectId": "your-project-id" }
-    }
+    "extra": {}
   }
 }
