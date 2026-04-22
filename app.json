@@ -11,8 +11,14 @@
     "android": {
       "package": "com.realuxia.gold",
       "versionCode": 1,
-      "permissions": ["INTERNET"]
+      "permissions": [
+        "INTERNET"
+      ]
     },
-    "extra": {}
+    "extra": {
+      "eas": {
+        "projectId": "bca871e8-6109-4f8a-aa67-165766d80025"
+      }
+    }
   }
 }

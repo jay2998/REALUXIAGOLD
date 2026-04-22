@@ -1,25 +1,46 @@
 import React, { useState, useEffect } from 'react';
-import LoadingScreen from './LoadingScreen';
-import { View, Text } from 'react-native';
-import Colors from './Colors';
+import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import apiClient from './apiClient';
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Simulate checking authentication or fetching data
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 3000);
+    apiClient.get('/health')
+      .then((response) => {
+        setData(response.data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError('Failed to connect to backend');
+        setLoading(false);
+      });
   }, []);
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={{ color: Colors.gold, fontSize: 20 }}>Welcome to Realuxia Gold Dashboard</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>REALUXIA GOLD</Text>
+      {loading ? (
+        <ActivityIndicator size="large" color="#D4AF37" />
+      ) : error ? (
+        <Text style={{ color: 'red' }}>{error}</Text>
+      ) : (
+        <Text style={styles.message}>{data?.message}</Text>
+      )}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
+  message: { fontSize: 16, color: '#333' }
+});
