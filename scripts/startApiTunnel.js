@@ -8,7 +8,7 @@ delete process.env.ALL_PROXY;
 delete process.env.NO_PROXY;
 
 const envPath = path.join(process.cwd(), '.env.local');
-const BACKEND_PORT = process.env.BACKEND_PORT || 5002;
+const BACKEND_PORT = process.env.PORT || 5000;
 
 async function main() {
   const localUrl = `http://localhost:${BACKEND_PORT}`;

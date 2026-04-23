@@ -1,33 +1,37 @@
 {
   "name": "realuxiagold",
   "version": "1.0.0",
-  "main": "expo/AppEntry",
+  "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "start": "set USERPROFILE=%cd%&& set HOME=%cd%&& set HTTP_PROXY=&& set HTTPS_PROXY=&& set ALL_PROXY=&& npx expo start",
-    "go": "set USERPROFILE=%cd%&& set HOME=%cd%&& set HTTP_PROXY=&& set HTTPS_PROXY=&& set ALL_PROXY=&& npx expo start --go",
-    "tunnel": "set USERPROFILE=%cd%&& set HOME=%cd%&& set HTTP_PROXY=&& set HTTPS_PROXY=&& set ALL_PROXY=&& npx expo start --tunnel",
+    "start": "npx expo start",
+    "clean": "npx expo start --clear",
+    "clean:all": "taskkill /f /im node.exe /t & taskkill /f /im ngrok.exe /t & rd /s /q .expo & rd /s /q node_modules & del package-lock.json & npm install --legacy-peer-deps & npx expo install --fix",
+    "go": "npx expo start --go",
+    "tunnel": "npx expo start --tunnel",
     "dev": "set NODE_ENV=development&& nodemon index.js",
+    "dev:tunnel": "node scripts/startApiTunnel.js",
     "server": "set NODE_ENV=production&& node index.js",
-    "app": "set USERPROFILE=%cd%&& set HOME=%cd%&& set HTTP_PROXY=&& set HTTPS_PROXY=&& set ALL_PROXY=&& npx expo start",
-    "android": "set USERPROFILE=%cd%&& set HOME=%cd%&& set HTTP_PROXY=&& set HTTPS_PROXY=&& set ALL_PROXY=&& npx expo start --android",
-    "ios": "set USERPROFILE=%cd%&& set HOME=%cd%&& set HTTP_PROXY=&& set HTTPS_PROXY=&& set ALL_PROXY=&& npx expo start --ios",
-    "apk": "set USERPROFILE=%cd%&& set HOME=%cd%&& npx eas build -p android --profile apk"
+    "app": "npx expo start --tunnel",
+    "android": "npx expo start --android --tunnel",
+    "ios": "npx expo start --ios --tunnel",
+    "apk": "npx eas build -p android --profile apk"
   },
   "dependencies": {
     "axios": "^1.6.0",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
-    "expo": "~52.0.32",
+    "expo": "~52.0.37",
     "expo-image-picker": "~16.0.5",
     "expo-secure-store": "~15.0.2",
     "express": "^4.18.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-native": "0.76.7",
+    "react-native": "0.76.9",
     "react-native-web": "~0.19.13"
   },
   "devDependencies": {
     "@expo/ngrok": "^4.1.0",
-    "nodemon": "^3.1.0"
+    "nodemon": "^3.1.0",
+    "cloudflared": "^0.7.0"
   }
 }
