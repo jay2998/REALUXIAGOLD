@@ -5,8 +5,10 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const fs = require('fs/promises');
+const fsSync = require('fs');
 const path = require('path');
 const { randomUUID } = require('crypto');
+const multer = require('multer');
 require('dotenv').config();
 
 const app = express();
@@ -16,13 +18,32 @@ const io = new Server(server, {
 });
 
 const DATA_DIR = path.join(__dirname, 'data');
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const PROPERTIES_FILE = path.join(DATA_DIR, 'properties.json');
 const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      try {
+        fsSync.mkdirSync(UPLOADS_DIR, { recursive: true });
+        cb(null, UPLOADS_DIR);
+      } catch (error) {
+        cb(error);
+      }
+    },
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+      cb(null, `${randomUUID()}${ext}`);
+    },
+  }),
+});
+
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
+app.use('/uploads', express.static(UPLOADS_DIR));
 
 const ensureFile = async (filePath) => {
   try {
@@ -34,6 +55,7 @@ const ensureFile = async (filePath) => {
 
 const ensureStore = async () => {
   await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.mkdir(UPLOADS_DIR, { recursive: true });
   await Promise.all([ensureFile(USERS_FILE), ensureFile(PROPERTIES_FILE), ensureFile(MESSAGES_FILE)]);
 };
 
@@ -68,6 +90,23 @@ const attachAgent = (property, users) => ({
 
 const signToken = (user) =>
   jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '30d' });
+
+const parseImagesField = (images) => {
+  if (!images) return [];
+  if (Array.isArray(images)) return images.filter(Boolean);
+  if (typeof images === 'string') {
+    try {
+      const parsed = JSON.parse(images);
+      return Array.isArray(parsed) ? parsed.filter(Boolean) : [images];
+    } catch {
+      return [images];
+    }
+  }
+  return [];
+};
+
+const getUploadedImageUrls = (req) =>
+  (req.files || []).map((file) => `${req.protocol}://${req.get('host')}/uploads/${file.filename}`);
 
 const protect = async (req, res, next) => {
   const authHeader = req.headers.authorization || '';
@@ -281,7 +320,7 @@ app.get('/api/properties/:id', async (req, res) => {
   }
 });
 
-app.post('/api/properties', protect, async (req, res) => {
+app.post('/api/properties', protect, upload.array('images', 6), async (req, res) => {
   try {
     if (req.user.role !== 'agent') {
       return res.status(403).json({ message: 'Only agents can list properties' });
@@ -319,7 +358,7 @@ app.post('/api/properties', protect, async (req, res) => {
       baths: baths !== undefined && baths !== '' ? Number(baths) : 0,
       size: String(size || '').trim(),
       description: String(description || '').trim(),
-      images: Array.isArray(images) ? images.filter(Boolean) : [],
+      images: [...parseImagesField(images), ...getUploadedImageUrls(req)],
       isVerified: false,
       createdAt: new Date().toISOString(),
     };

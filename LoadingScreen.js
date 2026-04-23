@@ -1,17 +1,18 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, StatusBar, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, StatusBar, SafeAreaView, Image } from 'react-native';
 import Colors from './Colors';
+
+const brandIcon = require('./assets/images/realuxia-icon.png');
 
 const LoadingScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
-      <View style={styles.logoPlaceholder}>
-        <Text style={styles.logoMark}>RG</Text>
+      <View style={styles.logoFrame}>
+        <Image source={brandIcon} style={styles.logoIcon} />
       </View>
-
-      {/* Title fixed: no longer pure white, using Gold for visibility */}
-      <Text style={styles.title}>Realuxia Gold</Text>
+      <Text style={styles.title}>REALUXIA GOLD</Text>
+      <Text style={styles.subtitle}>Luxury Property Marketplace</Text>
       
       <ActivityIndicator size="large" color={Colors.gold} />
     </SafeAreaView>
@@ -24,37 +25,40 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: 24,
   },
-  logo: {
-    width: 180,
-    height: 180,
-    marginBottom: 20,
-  },
-  logoPlaceholder: {
-    width: 180,
-    height: 180,
-    borderRadius: 36,
+  logoFrame: {
+    width: 140,
+    height: 140,
+    borderRadius: 40,
     borderWidth: 1,
     borderColor: 'rgba(212, 175, 55, 0.25)',
-    backgroundColor: '#222222',
+    backgroundColor: '#0f1625',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 18,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
   },
-  logoMark: {
-    fontSize: 54,
-    fontWeight: '800',
-    color: Colors.gold,
-    letterSpacing: 2,
+  logoIcon: {
+    width: 118,
+    height: 118,
+    borderRadius: 30,
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
+    fontSize: 30,
+    fontWeight: '900',
     color: Colors.gold,
-    textShadowColor: Colors.textShadow,
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 5,
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
+  subtitle: {
+    color: '#c5ceda',
+    fontSize: 14,
     marginBottom: 20,
+    letterSpacing: 1.5,
   },
 });
 

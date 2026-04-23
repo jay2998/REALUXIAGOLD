@@ -5,20 +5,40 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "icon": "./assets/images/realuxia-icon.png",
+    "splash": {
+      "image": "./assets/images/realuxia-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#09101b"
+    },
+    "backgroundColor": "#09101b",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "icon": "./assets/images/realuxia-icon.png"
     },
     "android": {
       "package": "com.realuxia.gold",
       "versionCode": 1,
       "permissions": [
         "INTERNET"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/realuxia-adaptive.png",
+        "backgroundColor": "#09101b"
+      },
+      "icon": "./assets/images/realuxia-icon.png"
     },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "extra": {
       "eas": {
         "projectId": "bca871e8-6109-4f8a-aa67-165766d80025"
       }
-    }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-image-picker"
+    ]
   }
 }

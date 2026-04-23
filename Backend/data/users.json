@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "ec91f9e8-9b45-4bf0-a6fa-6f9e8e51246e",
+    "name": "Jahangir",
+    "email": "jahangir.ali2993@gmail.com",
+    "password": "$2a$10$lhriJOvR2YlwWnwe9yPhNOyt0kGR4rziM7Pu.Ug06ARWMCZBmbIPC",
+    "role": "agent",
+    "phone": "",
+    "city": "Lahore",
+    "createdAt": "2026-04-23T07:14:41.645Z"
+  }
+]
