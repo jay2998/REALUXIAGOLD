@@ -12,9 +12,90 @@ import { formatPrice } from '../lib/utils';
 
 const Home = () => {
   const navigate = useNavigate();
-  const [featuredProperties, setFeaturedProperties] = useState([]);
+  const fallbackProperties = [
+    {
+      id: 'fallback-1',
+      title: 'Luxury 5 Marla House in DHA Phase 6',
+      price: '2.8 Crore',
+      location: 'DHA Phase 6',
+      city: 'Lahore',
+      beds: 4,
+      baths: 5,
+      size: '5 Marla',
+      type: 'sale',
+      category: 'House',
+      image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80'
+    },
+    {
+      id: 'fallback-2',
+      title: 'Modern Apartment in Bahria Town',
+      price: '1.5 Crore',
+      location: 'Bahria Town Sector C',
+      city: 'Islamabad',
+      beds: 3,
+      baths: 3,
+      size: '1,800 sq ft',
+      type: 'sale',
+      category: 'Flat',
+      image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80'
+    },
+    {
+      id: 'fallback-3',
+      title: '10 Marla Corner Plot for Sale',
+      price: '75 Lakh',
+      location: 'Gulberg III',
+      city: 'Lahore',
+      beds: 0,
+      baths: 0,
+      size: '10 Marla',
+      type: 'sale',
+      category: 'Plot',
+      image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80'
+    },
+    {
+      id: 'fallback-4',
+      title: '2 Kanal Farmhouse with Pool',
+      price: '12 Crore',
+      location: 'Raiwind Road',
+      city: 'Lahore',
+      beds: 6,
+      baths: 7,
+      size: '2 Kanal',
+      type: 'sale',
+      category: 'House',
+      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&q=80'
+    },
+    {
+      id: 'fallback-5',
+      title: 'Commercial Shop in Saddar',
+      price: '45 Lakh',
+      location: 'Saddar Bazaar',
+      city: 'Rawalpindi',
+      beds: 0,
+      baths: 1,
+      size: '250 sq ft',
+      type: 'sale',
+      category: 'Commercial',
+      image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80'
+    },
+    {
+      id: 'fallback-6',
+      title: 'Furnished Studio for Rent',
+      price: '35,000/month',
+      location: 'Clifton Block 5',
+      city: 'Karachi',
+      beds: 1,
+      baths: 1,
+      size: '600 sq ft',
+      type: 'rent',
+      category: 'Flat',
+      image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80'
+    }
+  ];
+
+  const [featuredProperties, setFeaturedProperties] = useState(fallbackProperties);
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({ total: 0, cities: 0, agents: 0 });
+  const [stats, setStats] = useState({ total: fallbackProperties.length, cities: 4, agents: 6 });
 
   useEffect(() => {
     let ignore = false;

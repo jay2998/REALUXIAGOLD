@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
 const STORAGE_KEY = 'realuxia_auth';
 
@@ -48,12 +48,12 @@ export const AuthProvider = ({ children }) => {
     });
   };
 
-  const updateUser = (updates) => {
+  const updateUser = useCallback((updates) => {
     setAuth((current) => ({
       ...current,
       user: current.user ? { ...current.user, ...updates } : current.user,
     }));
-  };
+  }, []);
 
   const signOut = () => {
     setAuth({ token: '', user: null });

@@ -15,9 +15,9 @@ const Login = () => {
   });
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, continueAsDemo } = useAuth();
+  const { signIn } = useAuth();
 
-  const redirectTo = location.state?.from?.pathname || '/profile';
+  const redirectTo = location.state?.from?.pathname || '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,11 +33,6 @@ const Login = () => {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleDemoAccess = () => {
-    continueAsDemo('tenant');
-    navigate('/profile', { replace: true });
   };
 
   return (
@@ -119,10 +114,6 @@ const Login = () => {
               {error}
             </div>
           )}
-
-          <button type="button" onClick={handleDemoAccess} className="btn-secondary w-full mt-4 py-4 text-lg">
-            Continue in Demo Mode
-          </button>
 
           <div className="mt-8 pt-8 border-t border-slate-800 text-center">
             <p className="text-slate-400">

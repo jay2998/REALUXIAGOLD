@@ -30,4 +30,9 @@
 - [x] Better empty states with CTAs  
 - [x] Safety tips on property details  
   
+## Bug Fixes Applied
+- [x] Fixed Profile blinking - wrapped updateUser in useCallback in AuthContext
+- [x] Fixed Login/Register redirects - all auth flows now go to Home (/) not Profile
+
 ## Remaining  
+

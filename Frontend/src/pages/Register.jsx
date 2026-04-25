@@ -17,7 +17,7 @@ const Register = () => {
     phone: ''
   });
   const navigate = useNavigate();
-  const { signIn, continueAsDemo } = useAuth();
+  const { signIn } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,17 +37,12 @@ const Register = () => {
           phone: formData.phone,
         },
       });
-      navigate('/profile', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err.message || 'Unable to create your account.');
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleDemoAccess = () => {
-    continueAsDemo(userType);
-    navigate('/profile', { replace: true });
   };
 
   return (
@@ -74,7 +69,7 @@ const Register = () => {
             </span>
           </Link>
           <h1 className="text-3xl font-bold text-white mb-2">Create Account</h1>
-          <p className="text-slate-400">Join Pakistan's most premium property network</p>
+          <p className="text-slate-400">Join Pakistan&apos;s most premium property network</p>
         </div>
 
         <div className="glass-card p-8 rounded-3xl">
@@ -87,7 +82,7 @@ const Register = () => {
                 userType === 'tenant' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
               }`}
             >
-              I'm a Customer
+              I&apos;m a Customer
             </button>
             <button 
               type="button"
@@ -96,7 +91,7 @@ const Register = () => {
                 userType === 'agent' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
               }`}
             >
-              I'm an Agent
+              I&apos;m an Agent
             </button>
           </div>
 
@@ -190,10 +185,6 @@ const Register = () => {
             </div>
           )}
 
-          <button type="button" onClick={handleDemoAccess} className="btn-secondary w-full mt-4 py-4 text-lg">
-            Continue in Demo Mode
-          </button>
-
           <div className="mt-8 pt-8 border-t border-slate-800 text-center">
             <p className="text-slate-400">
               Already have an account? {' '}
@@ -212,3 +203,4 @@ const Register = () => {
 };
 
 export default Register;
+
