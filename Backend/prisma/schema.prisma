@@ -1,0 +1,62 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider   = "prisma-client-js"
+  output     = "../generated/prisma"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String     @id @default(auto()) @map("_id") @db.ObjectId
+  email      String     @unique
+  password   String
+  name       String
+  role       String     @default("tenant")
+  phone      String?
+  city       String?
+  createdAt  DateTime   @default(now())
+  properties Property[]
+}
+
+model Property {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  type        String
+  category    String
+  price       String
+  city        String
+  location    String
+  address     String?
+  beds        Int      @default(0)
+  baths       Int      @default(0)
+  size        String?
+  description String?
+  amenities   String[] @default([])
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  agentId     String   @db.ObjectId
+  agent       User     @relation(fields: [agentId], references: [id])
+  images      Image[]
+}
+
+model Image {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  url        String
+  propertyId String   @db.ObjectId
+  property   Property @relation(fields: [propertyId], references: [id])
+}
+
+model Message {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  text       String
+  senderId   String
+  receiverId String?
+  createdAt  DateTime @default(now())
+}
+

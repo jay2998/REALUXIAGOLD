@@ -33,6 +33,22 @@ export const postJson = async (path, body, token) => {
   return response.json();
 };
 
+export const postFormData = async (path, formData, token) => {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+
+  return response.json();
+};
+
 export const patchJson = async (path, body, token) => {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'PATCH',
@@ -41,6 +57,23 @@ export const patchJson = async (path, body, token) => {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+
+  return response.json();
+};
+
+export const deleteJson = async (path, token) => {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'DELETE',
+    headers: token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {},
   });
 
   if (!response.ok) {

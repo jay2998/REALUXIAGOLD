@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X, User, Home, Search, MessageSquare, PlusCircle, LogIn } from 'lucide-react';
+import { Menu, X, User, Crown, Home, Search, MessageSquare, PlusCircle, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 
@@ -39,12 +39,13 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-accent-gold rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-              <Home className="text-white w-6 h-6" />
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="w-11 h-11 bg-[#1e3a8a] rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform border-2 border-[#d4af37]">
+              <Crown className="text-[#d4af37] w-6 h-6" />
             </div>
-            <span className="text-2xl font-outfit font-extrabold premium-gradient-text tracking-tight">
-              REALUXIA<span className="text-white">GOLD</span>
+            <span className="text-2xl font-outfit font-extrabold tracking-tight">
+              <span className="text-white">REALUXIA</span>
+              <span className="text-[#d4af37]">GOLD</span>
             </span>
           </Link>
 

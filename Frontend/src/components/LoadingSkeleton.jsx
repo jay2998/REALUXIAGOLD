@@ -1,0 +1,96 @@
+import React from 'react';
+
+export const PropertyCardSkeleton = ({ horizontal = false }) => {
+  if (horizontal) {
+    return (
+      <div className="glass-card rounded-2xl overflow-hidden animate-pulse flex flex-col md:flex-row">
+        <div className="w-full md:w-64 h-48 md:h-auto bg-slate-800/60 shrink-0" />
+        <div className="p-6 flex-1 space-y-4">
+          <div className="h-6 bg-slate-800/60 rounded w-3/4" />
+          <div className="h-4 bg-slate-800/60 rounded w-1/2" />
+          <div className="flex gap-6 pt-4">
+            <div className="h-4 bg-slate-800/60 rounded w-16" />
+            <div className="h-4 bg-slate-800/60 rounded w-16" />
+            <div className="h-4 bg-slate-800/60 rounded w-16" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="glass-card rounded-2xl overflow-hidden animate-pulse">
+      <div className="h-64 bg-slate-800/60" />
+      <div className="p-6 space-y-4">
+        <div className="flex justify-between items-start">
+          <div className="h-6 bg-slate-800/60 rounded w-3/4" />
+          <div className="h-6 bg-slate-800/60 rounded w-20" />
+        </div>
+        <div className="h-4 bg-slate-800/60 rounded w-1/2" />
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800">
+          <div className="h-4 bg-slate-800/60 rounded w-12" />
+          <div className="h-4 bg-slate-800/60 rounded w-12" />
+          <div className="h-4 bg-slate-800/60 rounded w-12" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const PropertyDetailsSkeleton = () => (
+  <div className="min-h-screen bg-[#030712]">
+    <div className="pt-28 pb-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_0.9fr] gap-10">
+        <section className="space-y-6">
+          <div className="w-full h-[420px] bg-slate-800/60 rounded-[2rem] animate-pulse" />
+          <div className="glass-card p-8 rounded-[2rem] space-y-6 animate-pulse">
+            <div className="h-8 bg-slate-800/60 rounded w-1/3" />
+            <div className="h-12 bg-slate-800/60 rounded w-2/3" />
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-20 bg-slate-800/60 rounded-2xl" />
+              ))}
+            </div>
+            <div className="h-32 bg-slate-800/60 rounded-2xl" />
+          </div>
+        </section>
+        <aside className="glass-card p-8 rounded-[2rem] h-fit space-y-6 animate-pulse">
+          <div className="h-8 bg-slate-800/60 rounded w-1/2" />
+          <div className="h-20 bg-slate-800/60 rounded-2xl" />
+          <div className="h-12 bg-slate-800/60 rounded-xl" />
+          <div className="h-12 bg-slate-800/60 rounded-xl" />
+        </aside>
+      </div>
+    </div>
+  </div>
+);
+
+export const ProfileSkeleton = () => (
+  <div className="min-h-screen bg-[#030712]">
+    <div className="pt-32 pb-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+      <div className="flex flex-col lg:flex-row gap-12">
+        <aside className="lg:w-80 shrink-0">
+          <div className="glass-card p-8 rounded-3xl space-y-6 animate-pulse">
+            <div className="w-32 h-32 mx-auto bg-slate-800/60 rounded-2xl" />
+            <div className="h-6 bg-slate-800/60 rounded w-3/4 mx-auto" />
+            <div className="h-4 bg-slate-800/60 rounded w-1/2 mx-auto" />
+            <div className="space-y-4 pt-8">
+              <div className="h-4 bg-slate-800/60 rounded w-full" />
+              <div className="h-4 bg-slate-800/60 rounded w-full" />
+              <div className="h-4 bg-slate-800/60 rounded w-full" />
+            </div>
+          </div>
+        </aside>
+        <div className="flex-1 space-y-6">
+          <div className="h-10 bg-slate-800/60 rounded w-1/3" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {[...Array(4)].map((_, i) => (
+              <PropertyCardSkeleton key={i} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+

@@ -1,27 +1,20 @@
 import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import SearchFilters from '../components/SearchFilters';
+import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
 import { motion } from 'framer-motion';
-import { ArrowRight, Shield, Award, Users } from 'lucide-react';
+import { ArrowRight, Shield, Award, Users, Search, TrendingUp, Building2 } from 'lucide-react';
 import { getJson } from '../lib/api';
+import { formatPrice } from '../lib/utils';
 
 const Home = () => {
-  const [featuredProperties, setFeaturedProperties] = useState([
-    {
-      id: 'fallback-1',
-      title: 'Modern Villa in DHA Phase 6',
-      price: '8.5 Crore',
-      location: 'DHA Phase 6',
-      city: 'Lahore',
-      beds: 5,
-      baths: 6,
-      size: '1 Kanal',
-      type: 'sale',
-      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&q=80'
-    }
-  ]);
+  const navigate = useNavigate();
+  const [featuredProperties, setFeaturedProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({ total: 0, cities: 0, agents: 0 });
 
   useEffect(() => {
     let ignore = false;
@@ -29,11 +22,20 @@ const Home = () => {
     const load = async () => {
       try {
         const response = await getJson('/properties');
-        if (!ignore && Array.isArray(response) && response.length > 0) {
-          setFeaturedProperties(response.slice(0, 3));
+        if (!ignore && Array.isArray(response)) {
+          setFeaturedProperties(response.slice(0, 6));
+          const uniqueCities = new Set(response.map(p => p.city).filter(Boolean));
+          const uniqueAgents = new Set(response.map(p => p.agentId).filter(Boolean));
+          setStats({
+            total: response.length,
+            cities: uniqueCities.size,
+            agents: uniqueAgents.size,
+          });
         }
       } catch {
-        // Keep fallback cards if the backend is not reachable.
+        // Keep fallback state
+      } finally {
+        if (!ignore) setLoading(false);
       }
     };
 
@@ -48,7 +50,7 @@ const Home = () => {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative h-screen flex items-center justify-center pt-20 overflow-hidden">
+      <section className="relative min-h-[85vh] flex items-center justify-center pt-20 overflow-hidden">
         {/* Animated Background Gradient */}
         <div className="absolute inset-0 bg-gradient-to-b from-primary-900/20 via-transparent to-transparent z-0" />
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary-600/10 rounded-full blur-[120px] animate-pulse" />
@@ -56,12 +58,12 @@ const Home = () => {
         
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10 w-full">
           <div className="text-center mb-12">
-            <motion.span 
+            <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-block px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 font-medium text-sm mb-6"
+              className="inline-block px-4 py-1.5 rounded-full bg-[#d4af37]/10 border border-[#d4af37]/20 text-[#d4af37] font-medium text-sm mb-6"
             >
-              Premium Real Estate in Pakistan
+              #1 Real Estate Platform in Pakistan
             </motion.span>
             <motion.h1 
               initial={{ opacity: 0, scale: 0.95 }}
@@ -78,8 +80,8 @@ const Home = () => {
               transition={{ delay: 0.2 }}
               className="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-10"
             >
-              Discover exclusive listings in Lahore, Islamabad, Karachi and beyond. 
-              The most trusted platform for buying, selling and renting premium properties.
+              Discover exclusive listings in DHA, Bahria Town, Gulberg & more. 
+              The most trusted platform for buying, selling and renting premium properties across Pakistan.
             </motion.p>
           </div>
 
@@ -87,9 +89,30 @@ const Home = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="max-w-4xl mx-auto"
+            className="max-w-5xl mx-auto"
           >
             <SearchFilters horizontal={true} />
+          </motion.div>
+
+          {/* Quick Stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="flex flex-wrap justify-center gap-8 mt-12"
+          >
+            <div className="flex items-center gap-2 text-slate-400">
+              <Building2 className="w-4 h-4 text-[#d4af37]" />
+              <span className="text-sm"><strong className="text-white">{stats.total}+</strong> Listings</span>
+            </div>
+            <div className="flex items-center gap-2 text-slate-400">
+              <MapPinIcon className="w-4 h-4 text-[#d4af37]" />
+              <span className="text-sm"><strong className="text-white">{stats.cities}</strong> Cities</span>
+            </div>
+            <div className="flex items-center gap-2 text-slate-400">
+              <Users className="w-4 h-4 text-[#d4af37]" />
+              <span className="text-sm"><strong className="text-white">{stats.agents}</strong> Agents</span>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -98,25 +121,25 @@ const Home = () => {
       <section className="py-20 border-y border-slate-900 bg-slate-950/30">
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-12 text-center text-slate-400">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4">
-              <Shield className="w-8 h-8 text-primary-500" />
+            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4 border-[#d4af37]/20">
+              <Shield className="w-8 h-8 text-[#d4af37]" />
             </div>
-            <h3 className="text-white text-xl font-bold">Trusted Platforms</h3>
-            <p>Verified listings and agents ensuring a safe transaction every time.</p>
+            <h3 className="text-white text-xl font-bold">Verified Listings</h3>
+            <p>Every property is manually verified to ensure authentic details and real photos.</p>
           </div>
           <div className="flex flex-col items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4">
-              <Award className="w-8 h-8 text-primary-500" />
+            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4 border-[#d4af37]/20">
+              <Award className="w-8 h-8 text-[#d4af37]" />
             </div>
             <h3 className="text-white text-xl font-bold">Premium Locations</h3>
-            <p>Access to properties in Pakistan's most elite housing societies.</p>
+            <p>Access to properties in Pakistan's most elite housing societies and commercial hubs.</p>
           </div>
           <div className="flex flex-col items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4">
-              <Users className="w-8 h-8 text-primary-500" />
+            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4 border-[#d4af37]/20">
+              <Users className="w-8 h-8 text-[#d4af37]" />
             </div>
-            <h3 className="text-white text-xl font-bold">Dedicated Support</h3>
-            <p>Our experts are here to help you at every step of your journey.</p>
+            <h3 className="text-white text-xl font-bold">Direct Agent Contact</h3>
+            <p>Chat or call verified agents directly via WhatsApp. No middlemen, no hidden fees.</p>
           </div>
         </div>
       </section>
@@ -125,18 +148,63 @@ const Home = () => {
       <section className="py-24 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
           <div>
-            <span className="text-primary-500 font-bold uppercase tracking-widest text-sm">Featured</span>
-            <h2 className="text-4xl font-bold mt-2">Latest Exclusive <span className="text-primary-400">Listings</span></h2>
+            <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Featured</span>
+            <h2 className="text-4xl font-bold mt-2">Latest Exclusive <span className="text-[#d4af37]">Listings</span></h2>
           </div>
-          <button className="btn-secondary">
+          <button onClick={() => navigate('/search')} className="btn-secondary">
             View All Properties
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {featuredProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, i) => (
+              <PropertyCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : featuredProperties.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredProperties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20">
+            <Search className="w-12 h-12 text-slate-700 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-white mb-2">No properties yet</h3>
+            <p className="text-slate-500 mb-6">Be the first to list a property on Realuxia Gold.</p>
+            <button onClick={() => navigate('/post-property')} className="btn-primary">
+              List Your Property
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Popular Cities */}
+      <section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        <div className="mb-12">
+          <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Explore</span>
+          <h2 className="text-4xl font-bold mt-2">Popular <span className="text-[#d4af37]">Cities</span></h2>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {[
+            { name: 'Lahore', count: '1,200+' },
+            { name: 'Islamabad', count: '850+' },
+            { name: 'Karachi', count: '2,100+' },
+            { name: 'Rawalpindi', count: '600+' },
+            { name: 'Gujranwala', count: '300+' },
+            { name: 'Multan', count: '250+' },
+          ].map((city) => (
+            <button
+              key={city.name}
+              onClick={() => navigate(`/search?city=${city.name}&type=sale`)}
+              className="glass-card p-6 rounded-2xl text-center hover:border-[#d4af37]/40 transition-all group"
+            >
+              <MapPinIcon className="w-8 h-8 text-[#d4af37] mx-auto mb-3 group-hover:scale-110 transition-transform" />
+              <h4 className="text-white font-bold">{city.name}</h4>
+              <p className="text-slate-500 text-sm mt-1">{city.count} listings</p>
+            </button>
           ))}
         </div>
       </section>
@@ -149,15 +217,15 @@ const Home = () => {
             className="absolute inset-0 w-full h-full object-cover grayscale-[0.2]"
             alt="CTA"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-primary-950 via-primary-950/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#030712] via-[#030712]/80 to-transparent" />
           <div className="relative z-10 p-12 md:p-24 max-w-2xl">
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Are you a Real Estate Agent?</h2>
             <p className="text-slate-200 text-lg mb-8">
               Join Pakistan's fastest growing property network and showcase your listings to thousands of premium buyers.
             </p>
             <div className="flex flex-wrap gap-4">
-              <button className="btn-primary">Become an Agent</button>
-              <button className="btn-secondary">Learn More</button>
+              <Link to="/register" className="btn-primary">Become an Agent</Link>
+              <button onClick={() => navigate('/search')} className="btn-secondary">Browse Listings</button>
             </div>
           </div>
         </div>
@@ -168,4 +236,13 @@ const Home = () => {
   );
 };
 
+// Inline icon to avoid import conflict
+const MapPinIcon = ({ className }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+  </svg>
+);
+
 export default Home;
+

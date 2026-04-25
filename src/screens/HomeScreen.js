@@ -1,0 +1,356 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleSheet, Dimensions } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { Search, MapPin, Bed, Bath, Square, ChevronRight, Shield, Award, Users, Home, Crown, Building2 } from 'lucide-react-native';
+import { getJson, formatPrice } from '../lib/api';
+
+const { width } = Dimensions.get('window');
+
+const GOLD = '#d4af37';
+const ROYAL_BLUE = '#1e3a8a';
+
+const citiesData = [
+  {
+    name: 'Lahore',
+    societies: ['DHA', 'Bahria Town', 'Gulberg', 'Model Town', 'Johar Town'],
+    image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&q=80',
+    count: 120,
+  },
+  {
+    name: 'Islamabad',
+    societies: ['DHA', 'Bahria Town', 'G-11', 'F-10', 'E-11'],
+    image: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=80',
+    count: 85,
+  },
+  {
+    name: 'Karachi',
+    societies: ['DHA', 'Clifton', 'Gulshan', 'North Nazimabad', 'Malir'],
+    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80',
+    count: 95,
+  },
+  {
+    name: 'Rawalpindi',
+    societies: ['Bahria Town', 'DHA', 'Gulrez', 'Westridge', 'Airport Society'],
+    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80',
+    count: 60,
+  },
+];
+
+const PropertyCard = ({ property, onPress }) => {
+  const imageUrl = property.images?.[0]?.url || property.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80';
+
+  return (
+    <TouchableOpacity onPress={onPress} style={styles.card}>
+      <Image source={{ uri: imageUrl }} style={styles.cardImage} resizeMode="cover" />
+      <View style={styles.typeBadge}>
+        <Text style={styles.typeText}>For {property.type === 'sale' ? 'Sale' : 'Rent'}</Text>
+      </View>
+      <View style={styles.cardContent}>
+        <Text style={styles.cardPrice}>{formatPrice(property.price)}</Text>
+        <Text style={styles.cardTitle} numberOfLines={1}>{property.title}</Text>
+        <View style={styles.cardLocation}>
+          <MapPin size={12} color="#94a3b8" />
+          <Text style={styles.cardLocationText}>{property.location}, {property.city}</Text>
+        </View>
+        <View style={styles.cardSpecs}>
+          <View style={styles.specItem}>
+            <Bed size={14} color={GOLD} />
+            <Text style={styles.specText}>{property.beds}</Text>
+          </View>
+          <View style={styles.specItem}>
+            <Bath size={14} color={GOLD} />
+            <Text style={styles.specText}>{property.baths}</Text>
+          </View>
+          <View style={styles.specItem}>
+            <Square size={14} color={GOLD} />
+            <Text style={styles.specText}>{property.size || 'N/A'}</Text>
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const SkeletonCard = () => (
+  <View style={[styles.card, { backgroundColor: '#0f172a' }]}>
+    <View style={[styles.cardImage, { backgroundColor: '#1e293b' }]} />
+    <View style={{ padding: 12 }}>
+      <View style={{ height: 18, backgroundColor: '#1e293b', borderRadius: 4, width: '60%', marginBottom: 8 }} />
+      <View style={{ height: 14, backgroundColor: '#1e293b', borderRadius: 4, width: '80%', marginBottom: 8 }} />
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ height: 14, backgroundColor: '#1e293b', borderRadius: 4, width: 50 }} />
+        <View style={{ height: 14, backgroundColor: '#1e293b', borderRadius: 4, width: 50 }} />
+        <View style={{ height: 14, backgroundColor: '#1e293b', borderRadius: 4, width: 50 }} />
+      </View>
+    </View>
+  </View>
+);
+
+const CityCard = ({ city, onPress }) => (
+  <TouchableOpacity onPress={onPress} style={styles.cityCard}>
+    <Image source={{ uri: city.image }} style={styles.cityImage} resizeMode="cover" />
+    <View style={styles.cityOverlay} />
+    <View style={styles.cityContent}>
+      <Text style={styles.cityName}>{city.name}</Text>
+      <Text style={styles.cityCount}>{city.count}+ Properties</Text>
+      <View style={styles.societiesRow}>
+        {city.societies.slice(0, 3).map((s, i) => (
+          <View key={i} style={styles.societyChip}>
+            <Text style={styles.societyText}>{s}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  </TouchableOpacity>
+);
+
+const Logo = () => (
+  <View style={styles.logoContainer}>
+    <View style={styles.logoIcon}>
+      <Crown size={28} color={GOLD} />
+    </View>
+    <View style={styles.logoTextContainer}>
+      <Text style={styles.logoText}>REALUXIA</Text>
+      <Text style={styles.logoGold}>GOLD</Text>
+    </View>
+  </View>
+);
+
+export default function HomeScreen() {
+  const navigation = useNavigation();
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadProperties = async () => {
+    try {
+      const response = await getJson('/properties?limit=6');
+      setProperties(Array.isArray(response) ? response.slice(0, 6) : []);
+    } catch {
+      setProperties([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadProperties();
+    setRefreshing(false);
+  }, []);
+
+  useEffect(() => {
+    loadProperties();
+  }, []);
+
+  return (
+    <ScrollView style={styles.container} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={GOLD} />}>
+      {/* Hero Section */}
+      <View style={styles.hero}>
+        <View style={styles.heroOverlay} />
+        <Image
+          source={{ uri: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80' }}
+          style={styles.heroImage}
+          resizeMode="cover"
+        />
+        <View style={styles.heroContent}>
+          <Logo />
+          <Text style={styles.heroTag}>Premium Real Estate in Pakistan</Text>
+          <Text style={styles.heroTitle}>Find Your Dream Home</Text>
+          <Text style={styles.heroSubtitle}>Discover exclusive listings in Lahore, Islamabad, Karachi and beyond</Text>
+          
+          <TouchableOpacity 
+            style={styles.searchButton}
+            onPress={() => navigation.navigate('SearchTab')}
+          >
+            <Search size={18} color="#030712" />
+            <Text style={styles.searchButtonText}>Search Properties</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Trust Badges */}
+      <View style={styles.badgeRow}>
+        <View style={styles.badge}>
+          <Shield size={24} color={GOLD} />
+          <Text style={styles.badgeTitle}>Verified</Text>
+          <Text style={styles.badgeDesc}>Trusted listings</Text>
+        </View>
+        <View style={styles.badge}>
+          <Award size={24} color={GOLD} />
+          <Text style={styles.badgeTitle}>Premium</Text>
+          <Text style={styles.badgeDesc}>Elite locations</Text>
+        </View>
+        <View style={styles.badge}>
+          <Users size={24} color={GOLD} />
+          <Text style={styles.badgeTitle}>Support</Text>
+          <Text style={styles.badgeDesc}>24/7 assistance</Text>
+        </View>
+      </View>
+
+      {/* Cities Section */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTag}>EXPLORE CITIES</Text>
+            <Text style={styles.sectionTitle}>Popular Locations</Text>
+          </View>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -4 }}>
+          {citiesData.map((city) => (
+            <View key={city.name} style={{ width: 260, marginHorizontal: 4 }}>
+              <CityCard
+                city={city}
+                onPress={() => navigation.navigate('SearchTab', { city: city.name })}
+              />
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Featured Properties */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTag}>FEATURED</Text>
+            <Text style={styles.sectionTitle}>Latest Listings</Text>
+          </View>
+          <TouchableOpacity onPress={() => navigation.navigate('SearchTab')}>
+            <Text style={styles.seeAll}>See All <ChevronRight size={14} color={GOLD} /></Text>
+          </TouchableOpacity>
+        </View>
+
+        {loading ? (
+          <View style={{ gap: 12 }}>
+            <SkeletonCard />
+            <SkeletonCard />
+          </View>
+        ) : properties.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Home size={40} color="#334155" />
+            <Text style={styles.emptyTitle}>No Properties Yet</Text>
+            <Text style={styles.emptyDesc}>Properties will appear here once agents add them.</Text>
+          </View>
+        ) : (
+          <View style={{ gap: 12 }}>
+            {properties.map((p) => (
+              <PropertyCard
+                key={p.id}
+                property={p}
+                onPress={() => navigation.navigate('PropertyDetails', { propertyId: p.id })}
+              />
+            ))}
+          </View>
+        )}
+      </View>
+
+      {/* CTA */}
+      <View style={styles.ctaSection}>
+        <Image
+          source={{ uri: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&q=80' }}
+          style={styles.ctaImage}
+          resizeMode="cover"
+        />
+        <View style={styles.ctaOverlay} />
+        <View style={styles.ctaContent}>
+          <Building2 size={32} color={GOLD} />
+          <Text style={styles.ctaTitle}>Are you a Real Estate Agent?</Text>
+          <Text style={styles.ctaDesc}>Join Pakistan's fastest growing property network</Text>
+          <TouchableOpacity style={styles.ctaButton} onPress={() => navigation.navigate('Register')}>
+            <Text style={styles.ctaButtonText}>Become an Agent</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <View style={{ height: 20 }} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#030712' },
+  
+  // Logo
+  logoContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
+  logoIcon: { 
+    width: 48, 
+    height: 48, 
+    borderRadius: 14, 
+    backgroundColor: ROYAL_BLUE, 
+    alignItems: 'center', 
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: GOLD,
+    shadowColor: GOLD,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  logoTextContainer: { marginLeft: 10 },
+  logoText: { color: '#fff', fontSize: 20, fontWeight: '800', letterSpacing: 1 },
+  logoGold: { color: GOLD, fontSize: 20, fontWeight: '800', letterSpacing: 2 },
+
+  // Hero
+  hero: { height: 480, position: 'relative' },
+  heroImage: { ...StyleSheet.absoluteFillObject },
+  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(3,7,18,0.8)', zIndex: 1 },
+  heroContent: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, zIndex: 2 },
+  heroTag: { color: GOLD, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 12 },
+  heroTitle: { color: '#fff', fontSize: 32, fontWeight: '800', textAlign: 'center', marginBottom: 12 },
+  heroSubtitle: { color: '#94a3b8', fontSize: 15, textAlign: 'center', marginBottom: 24, lineHeight: 22 },
+  searchButton: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: GOLD, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 12 },
+  searchButtonText: { color: '#030712', fontSize: 15, fontWeight: '700' },
+  
+  // Badges
+  badgeRow: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 24, borderBottomWidth: 1, borderBottomColor: '#0f172a' },
+  badge: { alignItems: 'center', gap: 6 },
+  badgeTitle: { color: '#fff', fontSize: 14, fontWeight: '700', marginTop: 4 },
+  badgeDesc: { color: '#64748b', fontSize: 11 },
+  
+  // Cities
+  cityCard: { height: 180, borderRadius: 20, overflow: 'hidden', position: 'relative' },
+  cityImage: { ...StyleSheet.absoluteFillObject },
+  cityOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(30,58,138,0.6)' },
+  cityContent: { flex: 1, justifyContent: 'flex-end', padding: 16 },
+  cityName: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  cityCount: { color: GOLD, fontSize: 12, fontWeight: '700', marginTop: 2 },
+  societiesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  societyChip: { backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  societyText: { color: '#fff', fontSize: 10, fontWeight: '600' },
+  
+  // Section
+  section: { padding: 16, paddingTop: 24 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 16 },
+  sectionTag: { color: GOLD, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
+  sectionTitle: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 4 },
+  seeAll: { color: GOLD, fontSize: 13, fontWeight: '600' },
+  
+  // Card
+  card: { backgroundColor: '#0f172a', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#1e293b' },
+  cardImage: { width: '100%', height: 180 },
+  typeBadge: { position: 'absolute', top: 12, left: 12, backgroundColor: ROYAL_BLUE, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1, borderColor: GOLD },
+  typeText: { color: '#fff', fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
+  cardContent: { padding: 14 },
+  cardPrice: { color: GOLD, fontSize: 17, fontWeight: '800', marginBottom: 4 },
+  cardTitle: { color: '#fff', fontSize: 15, fontWeight: '700', marginBottom: 4 },
+  cardLocation: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 10 },
+  cardLocationText: { color: '#64748b', fontSize: 12 },
+  cardSpecs: { flexDirection: 'row', gap: 16 },
+  specItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  specText: { color: '#94a3b8', fontSize: 12, fontWeight: '500' },
+  emptyState: { alignItems: 'center', paddingVertical: 40 },
+  emptyTitle: { color: '#94a3b8', fontSize: 16, fontWeight: '700', marginTop: 12 },
+  emptyDesc: { color: '#475569', fontSize: 13, marginTop: 4, textAlign: 'center' },
+  
+  // CTA
+  ctaSection: { margin: 16, borderRadius: 20, overflow: 'hidden', height: 300, position: 'relative' },
+  ctaImage: { ...StyleSheet.absoluteFillObject },
+  ctaOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(30,58,138,0.75)' },
+  ctaContent: { flex: 1, justifyContent: 'flex-end', padding: 24 },
+  ctaTitle: { color: '#fff', fontSize: 22, fontWeight: '800', marginBottom: 8, marginTop: 12 },
+  ctaDesc: { color: '#94a3b8', fontSize: 14, marginBottom: 16 },
+  ctaButton: { backgroundColor: GOLD, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 10, alignSelf: 'flex-start' },
+  ctaButtonText: { color: '#030712', fontSize: 14, fontWeight: '700' },
+});
+

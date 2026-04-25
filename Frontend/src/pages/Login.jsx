@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, Home, ArrowLeft } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Crown, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { postJson } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -54,12 +54,13 @@ const Login = () => {
         className="w-full max-w-md relative z-10"
       >
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6 group">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-accent-gold rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-              <Home className="text-white w-6 h-6" />
+          <Link to="/" className="inline-flex items-center gap-2.5 mb-6 group">
+            <div className="w-11 h-11 bg-[#1e3a8a] rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform border-2 border-[#d4af37]">
+              <Crown className="text-[#d4af37] w-6 h-6" />
             </div>
-            <span className="text-2xl font-outfit font-extrabold premium-gradient-text">
-              REALUXIA<span className="text-white">GOLD</span>
+            <span className="text-2xl font-outfit font-extrabold tracking-tight">
+              <span className="text-white">REALUXIA</span>
+              <span className="text-[#d4af37]">GOLD</span>
             </span>
           </Link>
           <h1 className="text-3xl font-bold text-white mb-2">Welcome Back</h1>
@@ -86,7 +87,7 @@ const Login = () => {
             <div className="space-y-2">
               <div className="flex items-center justify-between ml-1">
                 <label className="text-sm font-medium text-slate-300">Password</label>
-                <Link to="#" className="text-sm text-primary-400 hover:text-primary-300">Forgot password?</Link>
+<button type="button" onClick={() => alert('Password reset coming soon. Contact support@realuxiagold.com for assistance.')} className="text-sm text-[#d4af37] hover:text-[#e5c158] transition-colors">Forgot password?</button>
               </div>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />

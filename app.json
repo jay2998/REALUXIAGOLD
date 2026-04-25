@@ -4,7 +4,7 @@
     "slug": "realuxia-gold",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "icon": "./assets/images/realuxia-icon.png",
     "splash": {
       "image": "./assets/images/realuxia-icon.png",

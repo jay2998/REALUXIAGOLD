@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, Phone, Eye, EyeOff, Home, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, User, Phone, Eye, EyeOff, Crown, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { postJson } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -64,12 +64,13 @@ const Register = () => {
         className="w-full max-w-lg relative z-10"
       >
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6 group">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-accent-gold rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-              <Home className="text-white w-6 h-6" />
+          <Link to="/" className="inline-flex items-center gap-2.5 mb-6 group">
+            <div className="w-11 h-11 bg-[#1e3a8a] rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform border-2 border-[#d4af37]">
+              <Crown className="text-[#d4af37] w-6 h-6" />
             </div>
-            <span className="text-2xl font-outfit font-extrabold premium-gradient-text">
-              REALUXIA<span className="text-white">GOLD</span>
+            <span className="text-2xl font-outfit font-extrabold tracking-tight">
+              <span className="text-white">REALUXIA</span>
+              <span className="text-[#d4af37]">GOLD</span>
             </span>
           </Link>
           <h1 className="text-3xl font-bold text-white mb-2">Create Account</h1>

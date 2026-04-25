@@ -1,40 +1,70 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import SearchFilters from '../components/SearchFilters';
-import { Filter, Grid, List as ListIcon, X, SearchX, RefreshCcw } from 'lucide-react';
+import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
+import { Filter, Grid, List as ListIcon, X, SearchX, RefreshCcw, TrendingUp } from 'lucide-react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { getJson } from '../lib/api';
 
-const Search = () => {
+const SearchPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [viewMode, setViewMode] = useState('grid');
   const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [sortBy, setSortBy] = useState('Newest');
-  const [searchParams, setSearchParams] = useState({
-    city: 'All Cities',
-    category: 'All Categories',
-    purpose: 'sale',
-    maxPrice: 500000000, // Default 50 Crore
-    amenities: []
+
+  // Filters state synced with URL
+  const [filters, setFilters] = useState({
+    city: searchParams.get('city') || 'All Cities',
+    category: searchParams.get('category') || 'All Categories',
+    type: searchParams.get('type') || 'sale',
+    maxPrice: searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')) : 500000000,
+    amenities: searchParams.get('amenities') ? searchParams.get('amenities').split(',') : [],
+    beds: searchParams.get('beds') || 'Any',
+    baths: searchParams.get('baths') || 'Any',
+    location: searchParams.get('location') || '',
+    q: searchParams.get('q') || '',
+    minPrice: searchParams.get('minPrice') || '',
   });
 
+  // Build query string for backend from filters
+  const buildQueryString = (f) => {
+    const params = new URLSearchParams();
+    if (f.city && f.city !== 'All Cities') params.set('city', f.city);
+    if (f.category && f.category !== 'All Categories') params.set('category', f.category);
+    if (f.type && f.type !== 'all') params.set('type', f.type);
+    if (f.beds && f.beds !== 'Any') params.set('beds', f.beds === '5+' ? '5' : f.beds);
+    if (f.baths && f.baths !== 'Any') params.set('baths', f.baths === '4+' ? '4' : f.baths);
+    if (f.minPrice) params.set('minPrice', f.minPrice);
+    if (f.maxPrice && f.maxPrice < 500000000) params.set('maxPrice', f.maxPrice);
+    if (f.amenities && f.amenities.length > 0) params.set('amenities', f.amenities.join(','));
+    if (f.location) params.set('location', f.location);
+    if (f.q) params.set('q', f.q);
+    return params.toString();
+  };
+
+  // Fetch properties from backend with filters
   useEffect(() => {
     let ignore = false;
+    setLoading(true);
 
     const load = async () => {
       try {
-        // Fetches all properties; filtering is now handled on the client via useMemo
-        const response = await getJson('/properties');
+        const qs = buildQueryString(filters);
+        const response = await getJson(`/properties${qs ? '?' + qs : ''}`);
         if (!ignore) {
-          setProperties(Array.isArray(response) && response.length > 0 ? response : []);
+          setProperties(Array.isArray(response) ? response : []);
         }
       } catch (err) {
-        console.error("Failed to fetch properties:", err);
-        if (!ignore) {
-          setProperties([]);
-        }
+        console.error('Failed to fetch properties:', err);
+        if (!ignore) setProperties([]);
+      } finally {
+        if (!ignore) setLoading(false);
       }
     };
 
@@ -42,15 +72,31 @@ const Search = () => {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [JSON.stringify(filters)]);
+
+  // Sync filters back to URL
+  useEffect(() => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value && value !== 'Any' && value !== 'All Cities' && value !== 'All Categories' && value !== '') {
+        if (Array.isArray(value)) {
+          if (value.length > 0) params.set(key, value.join(','));
+        } else if (key === 'maxPrice' && value === 500000000) {
+          // Skip default max price
+        } else {
+          params.set(key, String(value));
+        }
+      }
+    });
+    setSearchParams(params, { replace: true });
+  }, [JSON.stringify(filters)]);
 
   const handleFilterChange = (field, value) => {
-    setSearchParams(prev => ({ ...prev, [field]: value }));
+    setFilters(prev => ({ ...prev, [field]: value }));
   };
 
-
   const toggleAmenity = (amenity) => {
-    setSearchParams(prev => {
+    setFilters(prev => {
       const amenities = prev.amenities.includes(amenity)
         ? prev.amenities.filter(a => a !== amenity)
         : [...prev.amenities, amenity];
@@ -59,54 +105,41 @@ const Search = () => {
   };
 
   const resetFilters = () => {
-    setSearchParams({
+    setFilters({
       city: 'All Cities',
       category: 'All Categories',
-      purpose: 'sale',
+      type: 'sale',
       maxPrice: 500000000,
-      amenities: []
+      amenities: [],
+      beds: 'Any',
+      baths: 'Any',
+      location: '',
+      q: '',
+      minPrice: '',
     });
     setIsFilterOpen(false);
   };
 
-  // Combined logic for filtering and sorting
-  const sortedAndFilteredProperties = useMemo(() => {
-    let result = properties.filter(property => {
-      const matchesCity = searchParams.city === 'All Cities' || property.city === searchParams.city;
-      const matchesCategory = searchParams.category === 'All Categories' || property.category === searchParams.category;
-      const matchesPurpose = property.type === searchParams.purpose;
-      
-      const parsePrice = (p) => {
-        if (typeof p === 'number') return p;
-        if (!p) return 0;
-        const val = parseFloat(p.replace(/[^0-9.]/g, ''));
-        if (p.toLowerCase().includes('crore')) return val * 10000000;
-        if (p.toLowerCase().includes('lakh')) return val * 100000;
-        return val;
-      };
-
-      const numericPrice = parsePrice(property.price);
-      const matchesPrice = numericPrice <= searchParams.maxPrice;
-
-      return matchesCity && matchesCategory && matchesPurpose && matchesPrice;
-    });
-
+  // Client-side sorting only (filtering is server-side)
+  const sortedProperties = useMemo(() => {
+    let result = [...properties];
     if (sortBy === 'Price: Low to High') {
       result.sort((a, b) => {
-        const pa = parseFloat(a.price.replace(/[^0-9.]/g, '')) || 0;
-        const pb = parseFloat(b.price.replace(/[^0-9.]/g, '')) || 0;
+        const pa = parseFloat(String(a.price).replace(/[^0-9.]/g, '')) || 0;
+        const pb = parseFloat(String(b.price).replace(/[^0-9.]/g, '')) || 0;
         return pa - pb;
       });
     } else if (sortBy === 'Price: High to Low') {
       result.sort((a, b) => {
-        const pa = parseFloat(a.price.replace(/[^0-9.]/g, '')) || 0;
-        const pb = parseFloat(b.price.replace(/[^0-9.]/g, '')) || 0;
+        const pa = parseFloat(String(a.price).replace(/[^0-9.]/g, '')) || 0;
+        const pb = parseFloat(String(b.price).replace(/[^0-9.]/g, '')) || 0;
         return pb - pa;
       });
     }
-    
     return result;
-  }, [properties, searchParams, sortBy]);
+  }, [properties, sortBy]);
+
+  const amenityOptions = ['Security', 'Pool', 'Gym', 'Parking', 'Gas', 'Electricity', 'Water', 'Garden'];
 
   return (
     <div className="min-h-screen bg-[#030712]">
@@ -153,7 +186,7 @@ const Search = () => {
               </div>
               
               <SearchFilters 
-                filters={searchParams} 
+                filters={filters} 
                 onChange={handleFilterChange} 
               />
               
@@ -165,14 +198,14 @@ const Search = () => {
                     min="0"
                     max="500000000"
                     step="1000000"
-                    value={searchParams.maxPrice}
+                    value={filters.maxPrice}
                     onChange={(e) => handleFilterChange('maxPrice', parseInt(e.target.value))}
                     className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-primary-600" 
                   />
                   <div className="flex justify-between text-sm text-slate-400">
                     <span>Rs. 0</span>
                     <span className="text-primary-400 font-bold">
-                      Up to {searchParams.maxPrice >= 10000000 ? `${(searchParams.maxPrice / 10000000).toFixed(1)} Cr` : `${(searchParams.maxPrice / 100000).toFixed(0)} Lakh`}
+                      Up to {filters.maxPrice >= 10000000 ? `${(filters.maxPrice / 10000000).toFixed(1)} Cr` : `${(filters.maxPrice / 100000).toFixed(0)} Lakh`}
                     </span>
                   </div>
                 </div>
@@ -180,16 +213,16 @@ const Search = () => {
 
               <div className="glass-card p-6 rounded-2xl">
                 <h3 className="text-white font-bold mb-4">Amenities</h3>
-                <div className="space-y-3">
-                  {['Security', 'Pool', 'Gym', 'Parking', 'Gas'].map(item => (
+                <div className="grid grid-cols-2 gap-3">
+                  {amenityOptions.map(item => (
                     <label key={item} className="flex items-center gap-3 cursor-pointer group">
                       <div className="w-5 h-5 rounded border border-slate-700 flex items-center justify-center group-hover:border-primary-500 transition-colors">
-                        <div className="w-2.5 h-2.5 rounded-sm bg-primary-500 opacity-0 group-has-[:checked]:opacity-100" />
+                        <div className={`w-2.5 h-2.5 rounded-sm bg-primary-500 transition-opacity ${filters.amenities.includes(item) ? 'opacity-100' : 'opacity-0'}`} />
                       </div>
                       <input 
                         type="checkbox" 
                         className="hidden" 
-                        checked={searchParams.amenities.includes(item)}
+                        checked={filters.amenities.includes(item)}
                         onChange={() => toggleAmenity(item)}
                       />
                       <span className="text-slate-400 group-hover:text-slate-200 transition-colors text-sm">{item}</span>
@@ -219,7 +252,13 @@ const Search = () => {
           <div className="flex-1">
             <div className="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
               <h1 className="text-2xl font-bold text-white">
-                <span className="text-primary-500">{sortedAndFilteredProperties.length}</span> Properties found
+                {loading ? (
+                  <span className="text-primary-500">Loading...</span>
+                ) : (
+                  <>
+                    <span className="text-primary-500">{sortedProperties.length}</span> Properties found
+                  </>
+                )}
               </h1>
               
               <div className="flex items-center gap-4">
@@ -250,11 +289,45 @@ const Search = () => {
               </div>
             </div>
 
+            {/* Active Filter Chips */}
+            <div className="flex flex-wrap gap-2 mb-6">
+              {filters.city !== 'All Cities' && (
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-medium">
+                  {filters.city}
+                  <button onClick={() => handleFilterChange('city', 'All Cities')}><X size={12} /></button>
+                </span>
+              )}
+              {filters.category !== 'All Categories' && (
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-medium">
+                  {filters.category}
+                  <button onClick={() => handleFilterChange('category', 'All Categories')}><X size={12} /></button>
+                </span>
+              )}
+              {filters.type && (
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-medium capitalize">
+                  For {filters.type}
+                  <button onClick={() => handleFilterChange('type', 'sale')}><X size={12} /></button>
+                </span>
+              )}
+              {filters.amenities.map(a => (
+                <span key={a} className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-medium">
+                  {a}
+                  <button onClick={() => toggleAmenity(a)}><X size={12} /></button>
+                </span>
+              ))}
+            </div>
+
             <div className={`grid gap-8 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
               <AnimatePresence mode='wait'>
-                {sortedAndFilteredProperties.length > 0 ? (
+                {loading ? (
+                  <>
+                    {[...Array(4)].map((_, i) => (
+                      <PropertyCardSkeleton key={i} horizontal={viewMode === 'list'} />
+                    ))}
+                  </>
+                ) : sortedProperties.length > 0 ? (
                   <LayoutGroup>
-                    {sortedAndFilteredProperties.map((property, idx) => (
+                    {sortedProperties.map((property) => (
                       <motion.div
                         key={property.id}
                         layout
@@ -275,22 +348,20 @@ const Search = () => {
                   >
                     <SearchX size={48} className="mb-4 text-slate-700" />
                     <p className="text-xl font-medium text-slate-400">No properties match your filters</p>
-                    <button onClick={resetFilters} className="mt-4 flex items-center gap-2 text-primary-500 hover:text-primary-400 transition-colors">
-                      <RefreshCcw size={16} /> Reset all filters
-                    </button>
+                    <p className="text-sm text-slate-600 mt-2 mb-6">Try adjusting your search criteria or browse all listings.</p>
+                    <div className="flex gap-3">
+                      <button onClick={resetFilters} className="flex items-center gap-2 text-primary-500 hover:text-primary-400 transition-colors btn-secondary">
+                        <RefreshCcw size={16} /> Reset all filters
+                      </button>
+                      <button onClick={() => navigate('/')} className="btn-primary">
+                        Back to Home
+                      </button>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-
-            {/* Pagination */}
-            <div className="mt-16 flex justify-center items-center gap-2">
-              <button className="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-slate-400 hover:bg-slate-800 transition-colors">1</button>
-              <button className="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center font-bold">2</button>
-              <button className="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-slate-400 hover:bg-slate-800 transition-colors">3</button>
-            </div>
           </div>
-
         </div>
       </main>
 
@@ -299,7 +370,5 @@ const Search = () => {
   );
 };
 
-// Update PropertyCard to support horizontal layout if needed
-// Note: I'll leave it for now as Grid is standard, but the prop is there.
+export default SearchPage;
 
-export default Search;
