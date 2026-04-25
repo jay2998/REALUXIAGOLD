@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const path = require('path');
+const os = require('os');
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
@@ -9,6 +10,19 @@ const { PrismaClient } = require('./generated/prisma');
 const { uploadImage } = require('./utils/cloudinary');
 const multer = require('multer');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
+
+// ─── Get Local Network IP for mobile access ────────────────────────────────
+const getLocalIp = () => {
+  const interfaces = os.networkInterfaces();
+  for (const name of Object.keys(interfaces)) {
+    for (const iface of interfaces[name]) {
+      if (iface.family === 'IPv4' && !iface.internal) {
+        return iface.address;
+      }
+    }
+  }
+  return '127.0.0.1';
+};
 
 const prisma = new PrismaClient();
 const app = express();
@@ -261,4 +275,14 @@ app.get('/api/messages', protect, async (req, res) => {
 // ─── Server Start ──────────────────────────────────────────────────────────
 
 const PORT = process.env.PORT || 5002;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const LOCAL_IP = getLocalIp();
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`╔══════════════════════════════════════════════════════════╗`);
+  console.log(`║  REALUXIA GOLD Backend Server                            ║`);
+  console.log(`╠══════════════════════════════════════════════════════════╣`);
+  console.log(`║  Local:      http://localhost:${PORT}/api                ║`);
+  console.log(`║  Network:     http://${LOCAL_IP}:${PORT}/api             ║`);
+  console.log(`╚══════════════════════════════════════════════════════════╝`);
+  console.log(`\nUse http://${LOCAL_IP}:${PORT}/api in your mobile app .env.local`);
+});

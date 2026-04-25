@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StatusBar, View, Text, SafeAreaView } from 'react-native';
+import { StatusBar, View, Text, SafeAreaView, ScrollView } from 'react-native';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import HomeScreen from './src/screens/HomeScreen';
 import SearchScreen from './src/screens/SearchScreen';
@@ -12,7 +12,7 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import ChatScreen from './src/screens/ChatScreen';
-import { Home, Search, PlusCircle, MessageCircle, User } from 'lucide-react-native';
+import { Home, Search, Plus, MessageSquare, User } from 'lucide-react-native';
 
 const GOLD = '#d4af37';
 const ROYAL_BLUE = '#1e3a8a';
@@ -20,6 +20,32 @@ const SLATE_500 = '#64748b';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+
+// Error Boundary to catch icon/import crashes
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#030712', padding: 24, justifyContent: 'center' }}>
+          <Text style={{ color: '#f87171', fontSize: 20, fontWeight: '800', marginBottom: 12 }}>Something went wrong</Text>
+          <ScrollView>
+            <Text style={{ color: '#94a3b8', fontSize: 13, fontFamily: 'monospace' }}>
+              {this.state.error?.toString?.() || 'Unknown error'}
+            </Text>
+          </ScrollView>
+        </SafeAreaView>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function TabBarIcon({ icon: Icon, focused, label }) {
   return (
@@ -78,7 +104,7 @@ function MainTabs() {
           component={PostPropertyScreen}
           options={{
             tabBarLabel: '',
-            tabBarIcon: ({ focused }) => <TabBarIcon icon={PlusCircle} focused={focused} label="List" />,
+            tabBarIcon: ({ focused }) => <TabBarIcon icon={Plus} focused={focused} label="List" />,
           }}
         />
       )}
@@ -87,7 +113,7 @@ function MainTabs() {
         component={ChatScreen}
         options={{
           tabBarLabel: '',
-          tabBarIcon: ({ focused }) => <TabBarIcon icon={MessageCircle} focused={focused} label="Chat" />,
+          tabBarIcon: ({ focused }) => <TabBarIcon icon={MessageSquare} focused={focused} label="Chat" />,
         }}
       />
       <Tab.Screen
@@ -106,7 +132,6 @@ function RootNavigator() {
   const { isAuthenticated } = useAuth();
   const [isReady, setIsReady] = useState(false);
 
-  // Delay initial render slightly so auth state loads from storage
   useEffect(() => {
     const timer = setTimeout(() => setIsReady(true), 150);
     return () => clearTimeout(timer);
@@ -130,39 +155,25 @@ function RootNavigator() {
         contentStyle: { backgroundColor: '#030712' },
       }}
     >
-      <Stack.Screen
-        name="Login"
-        component={LoginScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="Register"
-        component={RegisterScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="MainTabs"
-        component={MainTabs}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="PropertyDetails"
-        component={PropertyDetailsScreen}
-        options={{ title: 'Property Details' }}
-      />
+      <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
+      <Stack.Screen name="PropertyDetails" component={PropertyDetailsScreen} options={{ title: 'Property Details' }} />
     </Stack.Navigator>
   );
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#030712' }}>
-        <StatusBar barStyle="light-content" backgroundColor="#030712" translucent={false} />
-        <NavigationContainer>
-          <RootNavigator />
-        </NavigationContainer>
-      </SafeAreaView>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#030712' }}>
+          <StatusBar barStyle="light-content" backgroundColor="#030712" translucent={false} />
+          <NavigationContainer>
+            <RootNavigator />
+          </NavigationContainer>
+        </SafeAreaView>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

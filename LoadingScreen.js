@@ -1,20 +1,25 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, StatusBar, SafeAreaView, Image } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, StatusBar, SafeAreaView } from 'react-native';
+import { Crown } from 'lucide-react-native';
 import Colors from './Colors';
-
-const brandIcon = require('./assets/images/realuxia-icon.png');
 
 const LoadingScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
       <View style={styles.logoFrame}>
-        <Image source={brandIcon} style={styles.logoIcon} />
+        <View style={styles.logoIcon}>
+          <Crown size={56} color={Colors.gold} strokeWidth={1.5} />
+        </View>
       </View>
-      <Text style={styles.title}>REALUXIA GOLD</Text>
-      <Text style={styles.subtitle}>Luxury Property Marketplace</Text>
+      <View style={styles.brandRow}>
+        <Text style={styles.brandText}>REALUXIA</Text>
+        <Text style={styles.brandGold}>GOLD</Text>
+      </View>
+      <Text style={styles.subtitle}>Premium Real Estate in Pakistan</Text>
       
-      <ActivityIndicator size="large" color={Colors.gold} />
+      <ActivityIndicator size="large" color={Colors.gold} style={styles.spinner} />
+      <Text style={styles.loadingText}>Loading your experience...</Text>
     </SafeAreaView>
   );
 };
@@ -28,37 +33,62 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   logoFrame: {
-    width: 140,
-    height: 140,
-    borderRadius: 40,
-    borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.25)',
-    backgroundColor: '#0f1625',
+    width: 120,
+    height: 120,
+    borderRadius: 28,
+    borderWidth: 2,
+    borderColor: 'rgba(212, 175, 55, 0.3)',
+    backgroundColor: Colors.royalBlue,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 18,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
+    marginBottom: 24,
+    shadowColor: Colors.gold,
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 10,
   },
   logoIcon: {
-    width: 118,
-    height: 118,
-    borderRadius: 30,
+    width: 120,
+    height: 120,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  title: {
-    fontSize: 30,
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  brandText: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#ffffff',
+    letterSpacing: 2,
+  },
+  brandGold: {
+    fontSize: 28,
     fontWeight: '900',
     color: Colors.gold,
-    letterSpacing: 1.5,
-    marginBottom: 4,
+    letterSpacing: 2,
+    marginLeft: 4,
   },
   subtitle: {
-    color: '#c5ceda',
+    color: '#94a3b8',
     fontSize: 14,
-    marginBottom: 20,
-    letterSpacing: 1.5,
+    marginBottom: 32,
+    letterSpacing: 1,
+    fontWeight: '500',
+  },
+  spinner: {
+    marginBottom: 12,
+  },
+  loadingText: {
+    color: '#64748b',
+    fontSize: 12,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    fontWeight: '600',
   },
 });
 

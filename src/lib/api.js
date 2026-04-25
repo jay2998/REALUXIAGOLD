@@ -1,20 +1,36 @@
-let API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || 'https://36a9-39-58-160-253.ngrok-free.app/api').replace(/\/$/, '');
-// Fix if tunnel script appended /v1
+// API base URL - reads from env or uses local network fallback
+// For mobile testing, set EXPO_PUBLIC_API_BASE_URL to your computer's local IP + :5002
+// Example: http://192.168.1.100:5002/api
+let API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:5002/api').replace(/\/$/, '');
 if (API_BASE_URL.endsWith('/api/v1')) {
   API_BASE_URL = API_BASE_URL.replace('/api/v1', '/api');
 }
 
+// DEBUG: log the actual URL being used (visible in Metro logs)
+console.log('[API] Using base URL:', API_BASE_URL);
+
 const parseError = async (response) => {
   try {
     const data = await response.json();
-    return data?.message || 'Request failed';
+    return data?.message || `Server error (${response.status})`;
   } catch {
-    return 'Request failed';
+    return `Server error (${response.status})`;
   }
 };
 
+// Fetch with timeout to prevent infinite loading
+const fetchWithTimeout = (url, options, timeout = 15000) => {
+  console.log('[API] Requesting:', url);
+  return Promise.race([
+    fetch(url, options),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`Request timed out. Could not reach: ${url}`)), timeout)
+    ),
+  ]);
+};
+
 export const getJson = async (path, token) => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!response.ok) throw new Error(await parseError(response));
@@ -22,7 +38,7 @@ export const getJson = async (path, token) => {
 };
 
 export const postJson = async (path, body, token) => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -35,7 +51,7 @@ export const postJson = async (path, body, token) => {
 };
 
 export const postFormData = async (path, formData, token) => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
@@ -45,7 +61,7 @@ export const postFormData = async (path, formData, token) => {
 };
 
 export const deleteJson = async (path, token) => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     method: 'DELETE',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
@@ -82,3 +98,4 @@ export const getWhatsAppLink = (phone, message = '') => {
   if (!cleaned.startsWith('92')) cleaned = '92' + cleaned;
   return `https://wa.me/${cleaned}?text=${encodeURIComponent(message)}`;
 };
+
