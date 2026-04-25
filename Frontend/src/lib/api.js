@@ -1,7 +1,11 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL ||
-  '/api'
-).replace(/\/$/, '');
+const getApiUrl = () => {
+  if (typeof process !== 'undefined' && process.env && process.env.EXPO_PUBLIC_API_BASE_URL) {
+    return process.env.EXPO_PUBLIC_API_BASE_URL;
+  }
+  return '/api';
+};
+
+const API_BASE_URL = getApiUrl().replace(/\/$/, '');
 
 const parseErrorMessage = async (response) => {
   try {

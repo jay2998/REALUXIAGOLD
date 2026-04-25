@@ -8,5 +8,15 @@
     "phone": "",
     "city": "Lahore",
     "createdAt": "2026-04-23T07:14:41.645Z"
+  },
+  {
+    "id": "98661770-785f-4e03-834d-b272b814587f",
+    "name": "Jay Ali",
+    "email": "jay@agent.com",
+    "password": "$2a$10$7bzrSbxUbQqxGx/9njzHF.kJnaCoMlM59ZJZzs57X4gAxJL4Gcd0K",
+    "role": "agent",
+    "phone": "",
+    "city": "Lahore",
+    "createdAt": "2026-04-24T05:29:35.597Z"
   }
 ]

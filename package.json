@@ -5,10 +5,10 @@
   "scripts": {
     "start": "npx expo start",
     "clean": "npx expo start --clear",
-    "clean:all": "taskkill /f /im node.exe /t & taskkill /f /im ngrok.exe /t & rd /s /q .expo & rd /s /q node_modules & del package-lock.json & npm install --legacy-peer-deps & npx expo install --fix",
+    "clean:all": "taskkill /f /im node.exe /t 2>nul & taskkill /f /im ngrok.exe /t 2>nul & if exist app.js del /f /q app.js & if exist .expo rd /s /q .expo & if exist node_modules (rd /s /q node_modules) & if exist package-lock.json (del /f /q package-lock.json) & npm install --legacy-peer-deps && npx expo install --fix",
     "go": "npx expo start --go",
     "tunnel": "npx expo start --tunnel",
-    "dev": "set NODE_ENV=development&& nodemon index.js",
+    "dev": "set NODE_ENV=development&& npx nodemon Backend/server.js",
     "dev:tunnel": "node scripts/startApiTunnel.js",
     "server": "set NODE_ENV=production&& node index.js",
     "app": "npx expo start --tunnel",
@@ -20,18 +20,20 @@
     "axios": "^1.6.0",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
-    "expo": "~52.0.37",
-    "expo-image-picker": "~16.0.5",
-    "expo-secure-store": "~15.0.2",
+    "expo": "~54.0.0",
+    "expo-image-picker": "~17.0.10",
+    "expo-secure-store": "~15.0.0",
     "express": "^4.18.2",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "react-native": "0.76.9",
-    "react-native-web": "~0.19.13"
+    "ngrok": "^5.0.0-beta.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-web": "~0.21.0"
   },
   "devDependencies": {
     "@expo/ngrok": "^4.1.0",
-    "nodemon": "^3.1.0",
-    "cloudflared": "^0.7.0"
+    "babel-plugin-transform-import-meta": "^2.3.3",
+    "cloudflared": "^0.7.0",
+    "nodemon": "^3.1.0"
   }
 }

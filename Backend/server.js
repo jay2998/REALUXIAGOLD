@@ -105,8 +105,8 @@ const parseImagesField = (images) => {
   return [];
 };
 
-const getUploadedImageUrls = (req) =>
-  (req.files || []).map((file) => `${req.protocol}://${req.get('host')}/uploads/${file.filename}`);
+const getUploadedImagePaths = (req) =>
+  (req.files || []).map((file) => `/uploads/${file.filename}`);
 
 const protect = async (req, res, next) => {
   const authHeader = req.headers.authorization || '';
@@ -337,7 +337,7 @@ app.post('/api/properties', protect, upload.array('images', 6), async (req, res)
       baths,
       size,
       description,
-      images = [],
+      images: existingImages,
     } = req.body;
 
     if (!title || !type || !category || !price || !city || !location) {
@@ -358,7 +358,7 @@ app.post('/api/properties', protect, upload.array('images', 6), async (req, res)
       baths: baths !== undefined && baths !== '' ? Number(baths) : 0,
       size: String(size || '').trim(),
       description: String(description || '').trim(),
-      images: [...parseImagesField(images), ...getUploadedImageUrls(req)],
+      images: [...parseImagesField(existingImages), ...getUploadedImagePaths(req)],
       isVerified: false,
       createdAt: new Date().toISOString(),
     };
