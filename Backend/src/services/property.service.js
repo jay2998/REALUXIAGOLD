@@ -1,0 +1,332 @@
+const { uploadImage } = require('../../utils/cloudinary');
+const { geocodeAddress } = require('../../utils/geocodingService');
+
+const propertyRepository = require('../repositories/property.repository');
+const { parsePriceToNumber } = require('./priceParser.service');
+
+function parseAmenities(amenities) {
+  if (!amenities) return [];
+  try {
+    const parsed = typeof amenities === 'string' ? JSON.parse(amenities) : amenities;
+    if (!Array.isArray(parsed)) return [parsed];
+    return parsed;
+  } catch {
+    return [];
+  }
+}
+
+async function searchProperties(reqQuery) {
+  const { city, type, category, minPrice, maxPrice, beds, baths, amenities, q, status, featured, sortBy, page = 1, limit = 20, excludeId } = reqQuery;
+
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const take = parseInt(limit);
+
+  const where = {};
+  if (city && city !== 'All Cities') where.city = { equals: city, mode: 'insensitive' };
+  if (type && type !== 'all') where.type = { equals: type, mode: 'insensitive' };
+  if (category && category !== 'All Categories') where.category = { equals: category, mode: 'insensitive' };
+  if (beds && beds !== 'Any' && beds !== '0') where.beds = { gte: parseInt(beds) };
+  if (baths && baths !== 'Any' && baths !== '0') where.baths = { gte: parseInt(baths) };
+  if (status) where.status = status;
+  if (excludeId) where.id = { not: excludeId };
+  if (featured === 'true') where.isFeatured = true;
+
+  if (minPrice || maxPrice) {
+    where.price = {};
+    if (minPrice) where.price.gte = parseFloat(minPrice);
+    if (maxPrice) where.price.lte = parseFloat(maxPrice);
+  }
+
+  if (amenities) {
+    const ams = Array.isArray(amenities) ? amenities : amenities.split(',');
+    where.amenities = { hasEvery: ams };
+  }
+
+  if (q) {
+    where.OR = [
+      { title: { contains: q, mode: 'insensitive' } },
+      { location: { contains: q, mode: 'insensitive' } },
+      { city: { contains: q, mode: 'insensitive' } },
+      { address: { contains: q, mode: 'insensitive' } },
+    ];
+  }
+
+  let orderBy = { createdAt: 'desc' };
+  if (sortBy === 'price_asc') orderBy = { price: 'asc' };
+  if (sortBy === 'price_desc') orderBy = { price: 'desc' };
+
+  return propertyRepository.searchProperties({ where, orderBy, skip, take });
+}
+
+function getIsFeaturedForRole({ role, isFeatured }) {
+  if (role !== 'ADMIN') return false;
+  return isFeatured === 'true' || isFeatured === true;
+}
+
+async function getCoordsForAddress(address) {
+  if (!address) return { lat: null, lng: null };
+  
+  // Support Urdu addresses by ensuring region context
+  const query = address.toLowerCase().includes('pakistan') ? address : `${address}, Pakistan`;
+  const coords = await geocodeAddress(query);
+  return coords ? { lat: coords.lat, lng: coords.lng } : { lat: null, lng: null };
+}
+
+function validatePropertyData(data) {
+  if (!data.title || data.title.length < 10 || data.title.length > 200) 
+    throw { statusCode: 400, message: 'Title must be between 10 and 200 characters' };
+  if (!data.price || parseFloat(data.price) <= 0) 
+    throw { statusCode: 400, message: 'Price must be greater than 0' };
+  const beds = parseInt(data.beds);
+  const baths = parseInt(data.baths);
+  if (beds < 0 || beds > 10 || baths < 0 || baths > 10)
+    throw { statusCode: 400, message: 'Beds/Baths must be between 0 and 10' };
+}
+
+async function createProperty({ user, files, body }) {
+  validatePropertyData(body);
+  if (!files || files.length === 0) throw { statusCode: 400, message: 'At least 1 image is required' };
+
+  const {
+    title,
+    type,
+    category,
+    price,
+    city,
+    location,
+    address,
+    beds,
+    baths,
+    size,
+    description,
+    amenities,
+    status,
+    isFeatured,
+  } = body;
+
+  const imageUrls = [];
+  if (files && files.length > 0) {
+    for (const file of files) {
+      imageUrls.push(await uploadImage(file.path));
+    }
+  }
+
+  const parsedAmenities = parseAmenities(amenities);
+
+  const { lat, lng } = await getCoordsForAddress(address);
+
+  return propertyRepository.createProperty({
+    data: {
+      title,
+      type,
+      category,
+      price: parsePriceToNumber(price),
+      city,
+      location,
+      address: address || null,
+      beds: parseInt(beds) || 0,
+      lat,
+      lng,
+      baths: parseInt(baths) || 0,
+      size: size || null,
+      description: description || null,
+      status: status || 'Available',
+      isFeatured: getIsFeaturedForRole({ role: user.role, isFeatured }),
+      amenities: parsedAmenities,
+      agentId: user.id,
+      images: imageUrls.length > 0 ? { create: imageUrls.map((url) => ({ url })) } : undefined,
+    },
+  });
+}
+
+async function updateProperty({ user, propertyId, files, body }) {
+  validatePropertyData(body);
+
+  const { keepImages } = body;
+
+  const existing = await propertyRepository.getPropertyById(propertyId);
+  if (!existing) {
+    const err = new Error('Property not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existing.agentId !== user.id && user.role !== 'ADMIN') {
+    const err = new Error('Not authorized');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  const imageUrls = [];
+  if (files && files.length > 0) {
+    for (const file of files) {
+      imageUrls.push(await uploadImage(file.path));
+    }
+  }
+
+  const { address } = body;
+  let lat = existing.lat;
+  let lng = existing.lng;
+
+  if (address && address !== existing.address) {
+    const coords = await geocodeAddress(address);
+    if (coords) {
+      lat = coords.lat;
+      lng = coords.lng;
+    }
+  }
+
+  const parsedAmenities = parseAmenities(body.amenities);
+
+  const updateData = {
+    title: body.title,
+    type: body.type,
+    category: body.category,
+    price: parsePriceToNumber(body.price),
+    city: body.city,
+    location: body.location,
+    address,
+    lat,
+    lng,
+    beds: parseInt(body.beds) || 0,
+    baths: parseInt(body.baths) || 0,
+    size: body.size,
+    description: body.description,
+    status: body.status,
+    amenities: parsedAmenities,
+  };
+
+  if (user.role === 'admin') {
+    updateData.isFeatured = getIsFeaturedForRole({ role: user.role, isFeatured: body.isFeatured });
+  }
+
+  let finalImages = [];
+  if (keepImages) {
+    finalImages = (() => {
+      try {
+        const toKeep = typeof keepImages === 'string' ? JSON.parse(keepImages) : keepImages;
+        return toKeep.map((url) => ({ url }));
+      } catch {
+        return [];
+      }
+    })();
+  }
+
+  if (imageUrls.length > 0 || keepImages) {
+    // Sync logic mirrors previous server.js
+    await propertyRepository.replaceImagesForProperty({
+      propertyId,
+      keepImages: finalImages,
+      newImageUrls: imageUrls,
+    });
+
+    updateData.images = {
+      create: [...finalImages, ...imageUrls.map((url) => ({ url }))],
+    };
+  }
+
+  return propertyRepository.updateProperty({
+    propertyId,
+    data: updateData,
+  });
+}
+
+async function toggleStatus({ user, propertyId, status }) {
+  const validStatuses = ['AVAILABLE', 'SOLD', 'RENTED'];
+  if (!validStatuses.includes(status)) {
+    const err = new Error('Invalid status');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const existing = await propertyRepository.getPropertyById(propertyId);
+  if (!existing) {
+    const err = new Error('Property not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existing.agentId !== user.id && user.role !== 'ADMIN') {
+    const err = new Error('Not authorized');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  return propertyRepository.updateProperty({ propertyId, data: { status } });
+}
+
+async function toggleFeatured({ user, propertyId, isFeatured }) {
+  if (user.role !== 'ADMIN') {
+    const err = new Error('Not authorized - Admin only');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  const existing = await propertyRepository.getPropertyById(propertyId);
+  if (!existing) {
+    const err = new Error('Property not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  return propertyRepository.updateProperty({
+    propertyId,
+    data: { isFeatured: !!isFeatured },
+  });
+}
+
+async function deleteProperty({ user, propertyId }) {
+  const existing = await propertyRepository.getPropertyById(propertyId);
+  if (!existing) {
+    const err = new Error('Property not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existing.agentId !== user.id && user.role !== 'ADMIN') {
+    const err = new Error('Not authorized');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  await propertyRepository.softDeleteProperty(propertyId);
+  return { message: 'Property archived successfully' };
+}
+
+async function getMine({ user }) {
+  return propertyRepository.getMyProperties(user.id);
+}
+
+async function getSaved({ user, query }) {
+  const page = parseInt(query.page) || 1;
+  const limit = parseInt(query.limit) || 20;
+  const skip = (page - 1) * limit;
+  return propertyRepository.getSavedPropertiesByUserId(user.id, { skip, take: limit });
+}
+
+async function saveToggle({ user, propertyId }) {
+  return propertyRepository.toggleSavedProperty({ userId: user.id, propertyId });
+}
+
+async function getById({ propertyId }) {
+  const property = await propertyRepository.getPropertyById(propertyId);
+  if (!property) {
+    const err = new Error('Property not found');
+    err.statusCode = 404;
+    throw err;
+  }
+  return property;
+}
+
+module.exports = {
+  searchProperties,
+  getSaved,
+  saveToggle,
+  getById,
+  getMine,
+  createProperty,
+  updateProperty,
+  toggleStatus,
+  toggleFeatured,
+  deleteProperty,
+};

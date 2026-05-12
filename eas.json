@@ -1,4 +1,7 @@
 {
+  "cli": {
+    "version": ">= 5.0.0"
+  },
   "build": {
     "development": {
       "developmentClient": true,
@@ -10,6 +13,9 @@
     "preview": {
       "android": {
         "buildType": "apk"
+      },
+      "ios": {
+        "buildType": "simulator"
       },
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://your-staging-api.com/api"

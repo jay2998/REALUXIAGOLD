@@ -5,6 +5,8 @@ import { motion } from 'framer-motion';
 import { postJson } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
+const cities = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'];
+
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [userType, setUserType] = useState('tenant');
@@ -14,7 +16,8 @@ const Register = () => {
     name: '',
     email: '',
     password: '',
-    phone: ''
+    phone: '',
+    city: ''
   });
   const navigate = useNavigate();
   const { signIn } = useAuth();
@@ -46,7 +49,8 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-theme-bg flex items-center justify-center p-4 relative overflow-hidden">
+
       {/* Background Orbs */}
       <div className="absolute top-0 left-0 w-full h-full z-0 overflow-hidden">
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary-600/10 rounded-full blur-[120px]" />
@@ -56,7 +60,8 @@ const Register = () => {
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-lg relative z-10"
+        className="w-full relative z-10"
+        style={{ maxWidth: typeof window !== 'undefined' ? 450 : undefined }}
       >
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2.5 mb-6 group">
@@ -108,6 +113,26 @@ const Register = () => {
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                   required
                 />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-300 ml-1">City</label>
+              <div className="flex flex-wrap gap-2">
+                {cities.map(c => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setFormData({...formData, city: c})}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                      formData.city === c 
+                        ? 'bg-primary-600 border-[#d4af37] text-white' 
+                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -203,4 +228,3 @@ const Register = () => {
 };
 
 export default Register;
-

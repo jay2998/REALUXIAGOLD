@@ -1,90 +1,89 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   Bath, Bed, Building2, MapPin, Phone, Square, ChevronLeft,
   CheckCircle2, ShieldCheck, Mail, MessageCircle, Share2, Heart,
-  ImageOff, Loader2
+  ImageOff, Loader2, CalendarDays, MessageSquareText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { PropertyDetailsSkeleton } from '../components/LoadingSkeleton';
 import { getJson } from '../lib/api';
-import { formatPrice, formatPhone, getWhatsAppLink, truncate } from '../lib/utils';
+import { formatPrice, formatPhone, getWhatsAppLink, truncate, formatDate } from '../lib/utils';
+import { useQuery } from '@tanstack/react-query';
+import Lightbox from 'yet-another-react-lightbox';
+import 'yet-another-react-lightbox/styles.css';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css'; // Import Leaflet CSS
+import L from 'leaflet'; // Import Leaflet library
+import moment from 'moment'; // For date formatting
+import PropertyCard from '../components/PropertyCard';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80';
 
 const PropertyDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [property, setProperty] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [activeImage, setActiveImage] = useState(0);
-  const [liked, setLiked] = useState(false);
-  const [imgError, setImgError] = useState({});
+  const mapRef = useRef();
 
+  const { 
+    data: property, 
+    isLoading: loading, 
+    error: queryError 
+  } = useQuery({
+    queryKey: ['property', id],
+    queryFn: () => getJson(`/properties/${id}`),
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  });
+
+  const [activeImage, setActiveImage] = useState(0);
+  const [isSaved, setIsSaved] = useState(false);
+  const [imgError, setImgError] = useState({});
+  const [isOpen, setIsOpen] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const [similarProperties, setSimilarProperties] = useState([]);
+  const [loadingSimilar, setLoadingSimilar] = useState(true);
+
+  // Reset UI state when navigating to a different property
   useEffect(() => {
-    let ignore = false;
-    setLoading(true);
-    setError('');
     setActiveImage(0);
     setImgError({});
-
-    const load = async () => {
-      try {
-        const response = await getJson(`/properties/${id}`);
-        if (!ignore) {
-          setProperty(response);
-        }
-      } catch (err) {
-        if (!ignore) {
-          setError(err.message || 'Property not found');
-          setProperty(null);
-        }
-      } finally {
-        if (!ignore) setLoading(false);
-      }
-    };
-
-    load();
-    return () => {
-      ignore = true;
-    };
+    setIsSaved(false);
   }, [id]);
+
+  const error = queryError?.message;
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#030712]">
+      // Use a fragment to avoid extra div if Navbar/Footer are already full-width
+      <>
         <Navbar />
-        <PropertyDetailsSkeleton />
+        <div className="min-h-screen bg-[#030712]">
+          <PropertyDetailsSkeleton />
+        </div>
         <Footer />
-      </div>
+      </>
     );
   }
+
+  // Fetch similar properties
+  useEffect(() => {
+    if (property?.city && id) {
+      setLoadingSimilar(true);
+      getJson(`/properties?city=${property.city}&limit=4&excludeId=${id}`)
+        .then(data => setSimilarProperties(data.filter(p => p.id !== id))) // Ensure current property is excluded
+        .catch(err => console.error("Failed to fetch similar properties:", err))
+        .finally(() => setLoadingSimilar(false));
+    }
+  }, [property?.city, id]);
 
   if (error || !property) {
     return (
       <div className="min-h-screen bg-[#030712]">
         <Navbar />
-        <main className="pt-28 pb-20 flex items-center justify-center min-h-[60vh]">
-          <div className="text-center max-w-md mx-auto px-4">
-            <div className="w-20 h-20 bg-slate-900/50 rounded-3xl flex items-center justify-center mx-auto mb-6">
-              <ImageOff className="w-10 h-10 text-slate-700" />
-            </div>
-            <h2 className="text-2xl font-bold text-white mb-3">Property Not Found</h2>
-            <p className="text-slate-500 mb-8">{error || 'This property may have been removed or the link is incorrect.'}</p>
-            <div className="flex gap-3 justify-center">
-              <button onClick={() => navigate(-1)} className="btn-secondary">
-                <ChevronLeft className="w-4 h-4" />
-                Go Back
-              </button>
-              <button onClick={() => navigate('/search')} className="btn-primary">
-                Browse Listings
-              </button>
-            </div>
-          </div>
-        </main>
+        <PropertyDetailsSkeleton />
         <Footer />
       </div>
     );
@@ -96,6 +95,11 @@ const PropertyDetails = () => {
 
   const agent = property.agent;
   const priceDisplay = formatPrice(property.price);
+
+  // Custom marker icon for Leaflet
+  const customMarkerIcon = new L.Icon({
+    iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
+    iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41] });
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -111,6 +115,11 @@ const PropertyDetails = () => {
     } else {
       navigator.clipboard.writeText(window.location.href);
     }
+  };
+
+  const handleSaveToggle = () => {
+    // TODO: Implement API call to save/unsave property
+    setIsSaved(!isSaved);
   };
 
   return (
@@ -131,10 +140,10 @@ const PropertyDetails = () => {
             <span className="text-slate-400 truncate max-w-[200px]">{property.title}</span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_0.9fr] gap-10">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_0.9fr] gap-10 relative">
             <section className="space-y-6">
               {/* Image Gallery */}
-              <div className="space-y-3">
+              <div className="space-y-3 relative">
                 <div className="relative rounded-[2rem] overflow-hidden bg-slate-900 aspect-[16/10]">
                   <AnimatePresence mode="wait">
                     <motion.img
@@ -144,7 +153,7 @@ const PropertyDetails = () => {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.3 }}
                       src={images[activeImage]}
-                      alt={property.title}
+                      alt={`${property.title} - Image ${activeImage + 1}`}
                       onError={() => setImgError((prev) => ({ ...prev, [activeImage]: true }))}
                       className="w-full h-full object-cover"
                     />
@@ -154,6 +163,13 @@ const PropertyDetails = () => {
                       <ImageOff className="w-12 h-12 text-slate-600" />
                     </div>
                   )}
+                  {/* Lightbox Trigger */}
+                  <button
+                    onClick={() => { setPhotoIndex(activeImage); setIsOpen(true); }}
+                    className="absolute inset-0 z-10 cursor-pointer"
+                    aria-label="View full screen image"
+                  />
+
                   <div className="absolute top-4 right-4 flex gap-2">
                     <button
                       onClick={handleShare}
@@ -162,12 +178,12 @@ const PropertyDetails = () => {
                       <Share2 className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => setLiked(!liked)}
+                      onClick={handleSaveToggle}
                       className={`w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-colors ${
-                        liked ? 'bg-rose-500 text-white' : 'bg-black/40 text-white hover:bg-primary-600'
+                        isSaved ? 'bg-rose-500 text-white' : 'bg-black/40 text-white hover:bg-primary-600'
                       }`}
                     >
-                      <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
+                      <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
                     </button>
                   </div>
                   <div className="absolute bottom-4 left-4">
@@ -194,6 +210,16 @@ const PropertyDetails = () => {
                       </button>
                     ))}
                   </div>
+                )}
+
+                {/* Lightbox */}
+                {isOpen && (
+                  <Lightbox
+                    open={isOpen}
+                    close={() => setIsOpen(false)}
+                    index={photoIndex}
+                    slides={images.map(src => ({ src }))}
+                  />
                 )}
               </div>
 
@@ -224,6 +250,10 @@ const PropertyDetails = () => {
                         Verified Listing
                       </span>
                     )}
+                    <div className="flex items-center gap-2 text-slate-500 text-sm mt-2">
+                      <CalendarDays className="w-3 h-3" />
+                      <span>Listed: {moment(property.createdAt).format('MMM DD, YYYY')}</span>
+                    </div>
                   </div>
                 </div>
 
@@ -250,10 +280,25 @@ const PropertyDetails = () => {
                   </div>
                 </div>
 
-                {/* Amenities */}
-                {property.amenities && property.amenities.length > 0 && (
-                  <div className="mt-8">
-                    <h2 className="text-xl font-bold text-white mb-4">Amenities</h2>
+                <div className="mt-8">
+                  <h2 className="text-2xl font-bold text-white mb-4">About This Property</h2>
+                  <p className="text-slate-400 leading-7 whitespace-pre-line">
+                    {showFullDescription ? property.description : truncate(property.description, 300)}
+                  </p>
+                  {property.description && property.description.length > 300 && (
+                    <button
+                      onClick={() => setShowFullDescription(!showFullDescription)}
+                      className="text-primary-500 hover:underline mt-2 text-sm"
+                    >
+                      {showFullDescription ? 'Show Less' : 'Read More'}
+                    </button>
+                  )}
+                </div>
+
+                {/* Amenities Section */}
+                {property.amenities?.length > 0 && (
+                  <div className="mt-8 border-t border-slate-800 pt-8">
+                    <h2 className="text-xl font-bold text-white mb-4">Key Amenities</h2>
                     <div className="flex flex-wrap gap-3">
                       {property.amenities.map((amenity) => (
                         <span
@@ -268,12 +313,29 @@ const PropertyDetails = () => {
                   </div>
                 )}
 
-                <div className="mt-8">
-                  <h2 className="text-2xl font-bold text-white mb-4">About This Property</h2>
-                  <p className="text-slate-400 leading-7 whitespace-pre-line">
-                    {property.description || 'No description provided for this property.'}
-                  </p>
-                </div>
+                {/* Map Section */}
+                {property.lat && property.lng && (
+                  <div className="mt-8 border-t border-slate-800 pt-8">
+                    <h2 className="text-xl font-bold text-white mb-4">Location on Map</h2>
+                    <div className="h-80 rounded-2xl overflow-hidden">
+                      <MapContainer
+                        center={[property.lat, property.lng]}
+                        zoom={15}
+                        scrollWheelZoom={false}
+                        style={{ height: '100%', width: '100%' }}
+                        ref={mapRef}
+                      >
+                        <TileLayer
+                          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        />
+                        <Marker position={[property.lat, property.lng]} icon={customMarkerIcon}>
+                          <Popup>{property.address || property.location}</Popup>
+                        </Marker>
+                      </MapContainer>
+                    </div>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -291,7 +353,7 @@ const PropertyDetails = () => {
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="text-lg font-bold text-white">{agent.name}</h3>
-                          {agent.role === 'agent' && (
+                          {agent.role === 'AGENT' && (
                             <ShieldCheck className="w-4 h-4 text-primary-500" />
                           )}
                         </div>
@@ -313,10 +375,17 @@ const PropertyDetails = () => {
                     </div>
 
                     <div className="space-y-3 pt-2">
+                      <button // Changed to navigate to chat
+                        onClick={() => navigate('/chat', { state: { recipientId: agent._id, name: agent.name } })}
+                        className="btn-primary w-full"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        Message Agent
+                      </button>
                       {agent.phone && (
                         <a
                           href={`tel:${agent.phone}`}
-                          className="btn-primary w-full"
+                          className="btn-secondary w-full"
                         >
                           <Phone className="w-4 h-4" />
                           Call Agent
@@ -372,7 +441,59 @@ const PropertyDetails = () => {
             </aside>
           </div>
         </div>
+
+        {/* Similar Properties Section */}
+        {similarProperties.length > 0 && (
+          <section className="mt-16 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
+              <div>
+                <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">More Options</span>
+                <h2 className="text-3xl font-bold text-white mt-2">Similar Properties in {property.city}</h2>
+              </div>
+              <button onClick={() => navigate(`/search?city=${property.city}`)} className="btn-secondary">
+                View All
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {loadingSimilar ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {[...Array(3)].map((_, i) => (
+                  <PropertyDetailsSkeleton key={i} />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {similarProperties.map((prop) => (
+                  <PropertyCard key={prop.id} property={prop} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </main>
+
+      {/* Sticky Mobile CTA (appears on small screens) */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#030712] border-t border-slate-800 p-4 z-50 shadow-lg">
+        <div className="flex gap-3">
+          <button
+            onClick={() => navigate('/chat', { state: { recipientId: agent?.id, name: agent?.name } })}
+            className="btn-primary flex-1"
+          >
+            <MessageSquareText className="w-4 h-4" /> Message
+          </button>
+          {agent?.phone && (
+            <a
+              href={getWhatsAppLink(agent.phone, `Hi ${agent.name}, I am interested in your property "${property.title}" on Realuxia Gold.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary flex-1 border-emerald-500/30 hover:bg-emerald-500/10 hover:border-emerald-500/40"
+            >
+              <MessageCircle className="w-4 h-4 text-emerald-400" /> WhatsApp
+            </a>
+          )}
+        </div>
+      </div>
 
       <Footer />
     </div>
@@ -380,4 +501,3 @@ const PropertyDetails = () => {
 };
 
 export default PropertyDetails;
-

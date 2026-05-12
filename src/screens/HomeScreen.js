@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleSheet, Dimensions, FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Search, MapPin, Bed, Bath, Square, ChevronRight, Shield, Award, Users, Home, Crown, Building2 } from 'lucide-react-native';
+import { Search, MapPin, Bed, Bath, Square, ChevronRight, Shield, Award, Users, Home, Crown, Building2, LayoutGrid } from 'lucide-react-native';
 import { getJson, formatPrice } from '../lib/api';
 
 const { width } = Dimensions.get('window');
@@ -34,6 +34,14 @@ const citiesData = [
     image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80',
     count: 60,
   },
+];
+
+const categories = [
+  { name: 'House', icon: Home, value: 'HOUSE' },
+  { name: 'Flat', icon: Building2, value: 'FLAT' },
+  { name: 'Plot', icon: MapPin, value: 'PLOT' },
+  { name: 'Commercial', icon: Building2, value: 'COMMERCIAL' },
+  { name: 'Room', icon: Users, value: 'ROOM' },
 ];
 
 const PropertyCard = ({ property, onPress }) => {
@@ -169,6 +177,44 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      {/* Browse by Category */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTag}>CATEGORIES</Text>
+            <Text style={styles.sectionTitle}>Browse by Type</Text>
+          </View>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -4 }}>
+          {categories.map((cat, i) => (
+            <TouchableOpacity 
+              key={i} 
+              style={styles.categoryCard}
+              onPress={() => navigation.navigate('SearchTab', { category: cat.value })}
+            >
+              <View style={styles.categoryIcon}>
+                <cat.icon size={24} color={GOLD} />
+              </View>
+              <Text style={styles.categoryName}>{cat.name}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Stats Section */}
+      <View style={styles.statsSection}>
+        {[
+          { label: 'Listings', val: '1.2K+' },
+          { label: 'Cities', val: '15+' },
+          { label: 'Agents', val: '250+' }
+        ].map((stat, i) => (
+          <View key={i} style={stat.label === 'Cities' ? styles.statsBorder : null}>
+            <Text style={styles.statValue}>{stat.val}</Text>
+            <Text style={styles.statLabel}>{stat.label}</Text>
+          </View>
+        ))}
+      </View>
+
       {/* Trust Badges */}
       <View style={styles.badgeRow}>
         <View style={styles.badge}>
@@ -232,17 +278,33 @@ export default function HomeScreen() {
             <Text style={styles.emptyDesc}>Properties will appear here once agents add them.</Text>
           </View>
         ) : (
-          <View style={{ gap: 12 }}>
-            {properties.map((p) => (
-              <PropertyCard
-                key={p.id}
-                property={p}
-                onPress={() => navigation.navigate('PropertyDetails', { propertyId: p.id })}
-              />
-            ))}
-          </View>
+          <FlatList
+            data={properties}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item) => item.id}
+            removeClippedSubviews={true}
+            initialNumToRender={3}
+            maxToRenderPerBatch={5}
+            renderItem={({ item }) => (
+              <View style={{ width: width * 0.85, marginRight: 16 }}>
+                <PropertyCard
+                  property={item}
+                  onPress={() => navigation.navigate('PropertyDetails', { propertyId: item.id })}
+                />
+              </View>
+            )}
+          />
         )}
       </View>
+
+      <TouchableOpacity 
+        style={styles.browseNowCTA}
+        onPress={() => navigation.navigate('SearchTab')}
+      >
+        <Text style={styles.browseNowText}>Browse All Listings Now</Text>
+        <ChevronRight size={18} color="#030712" />
+      </TouchableOpacity>
 
       {/* CTA */}
       <View style={styles.ctaSection}>
@@ -353,4 +415,3 @@ const styles = StyleSheet.create({
   ctaButton: { backgroundColor: GOLD, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 10, alignSelf: 'flex-start' },
   ctaButtonText: { color: '#030712', fontSize: 14, fontWeight: '700' },
 });
-

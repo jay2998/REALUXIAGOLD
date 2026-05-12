@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Mail, Lock, User, Phone, Crown, Eye, EyeOff } from 'lucide-react-native';
+import { Mail, Lock, User, Phone, Crown, Eye, EyeOff, MapPin } from 'lucide-react-native';
 import { postJson } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 const GOLD = '#d4af37';
 const ROYAL_BLUE = '#1e3a8a';
+
+const cities = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'];
 
 export default function RegisterScreen() {
   const navigation = useNavigation();
@@ -14,6 +16,7 @@ export default function RegisterScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('Lahore');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState('tenant');
@@ -28,7 +31,7 @@ export default function RegisterScreen() {
     setError('');
     setLoading(true);
     try {
-      const response = await postJson('/auth/register', { name, email, password, phone, role });
+      const response = await postJson('/auth/register', { name, email, password, phone, role, city });
       signIn(response);
       navigation.navigate('MainTabs');
     } catch (err) {
@@ -66,6 +69,21 @@ export default function RegisterScreen() {
         <View style={styles.inputWrap}>
           <Mail size={18} color="#64748b" />
           <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#475569" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+        </View>
+
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>Select Your City</Text>
+          <View style={styles.cityRow}>
+            {cities.map(c => (
+              <TouchableOpacity 
+                key={c} 
+                style={[styles.cityChip, city === c && styles.cityChipActive]} 
+                onPress={() => setCity(c)}
+              >
+                <Text style={[styles.cityText, city === c && styles.cityTextActive]}>{c}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
 
         <View style={styles.inputWrap}>

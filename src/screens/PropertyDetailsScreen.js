@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, Linking, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, Linking, StyleSheet, Dimensions, ActivityIndicator } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { MapPin, Bed, Bath, Square, Phone, MessageCircle, ShieldCheck, Calendar } from 'lucide-react-native';
 import { getJson, formatPrice, getWhatsAppLink } from '../lib/api';
+import Toast from 'react-native-toast-message';
 
 const { width } = Dimensions.get('window');
 const GOLD = '#d4af37';
@@ -18,9 +19,15 @@ export default function PropertyDetailsScreen() {
   useEffect(() => {
     const load = async () => {
       try {
+        setLoading(true);
         const response = await getJson(`/properties/${propertyId}`);
         setProperty(response);
-      } catch {
+      } catch (err) {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Could not load property details.'
+        });
         setProperty(null);
       } finally {
         setLoading(false);
@@ -207,4 +214,3 @@ const styles = StyleSheet.create({
   waBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#22c55e', padding: 12, borderRadius: 12 },
   waBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
 });
-

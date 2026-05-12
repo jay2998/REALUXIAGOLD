@@ -29,14 +29,19 @@ const Login = () => {
       signIn(response);
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setError(err.message || 'Unable to sign in right now.');
+      if (err.message.includes('timed out') || err.message.includes('Network Error')) {
+        setError('Cannot reach server. Please check if the Backend is running and Firewall is open.');
+      } else {
+        setError(err.message || 'Unable to sign in right now.');
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-theme-bg flex items-center justify-center p-4 relative overflow-hidden">
+
       {/* Background Orbs */}
       <div className="absolute top-0 left-0 w-full h-full z-0 overflow-hidden">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary-600/10 rounded-full blur-[120px]" />
@@ -46,7 +51,8 @@ const Login = () => {
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md relative z-10"
+        className="w-full relative z-10"
+        style={{ maxWidth: typeof window !== 'undefined' ? 450 : undefined }}
       >
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2.5 mb-6 group">

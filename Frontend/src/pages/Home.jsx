@@ -6,7 +6,7 @@ import PropertyCard from '../components/PropertyCard';
 import SearchFilters from '../components/SearchFilters';
 import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
 import { motion } from 'framer-motion';
-import { ArrowRight, Shield, Award, Users, Search, TrendingUp, Building2 } from 'lucide-react';
+import { ArrowRight, Shield, Award, Users, Search, TrendingUp, Building2, MessageSquare, CheckCircle2, Star } from 'lucide-react';
 import { getJson } from '../lib/api';
 import { formatPrice } from '../lib/utils';
 
@@ -96,8 +96,44 @@ const Home = () => {
   const [featuredProperties, setFeaturedProperties] = useState(fallbackProperties);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({ total: fallbackProperties.length, cities: 4, agents: 6 });
+  
+  const howItWorks = [
+    {
+      title: 'Search Your Property',
+      description: 'Browse thousands of verified listings in Pakistan\'s most elite societies using advanced filters.',
+      icon: Search,
+      color: 'text-blue-500'
+    },
+    {
+      title: 'Connect with Agents',
+      description: 'Contact verified agents directly via WhatsApp or our built-in secure messaging system.',
+      icon: MessageSquare,
+      color: 'text-[#d4af37]'
+    },
+    {
+      title: 'Close Your Deal',
+      description: 'Finalize the paperwork with professional guidance and step into your new dream property.',
+      icon: CheckCircle2,
+      color: 'text-emerald-500'
+    }
+  ];
+
+  const testimonials = [
+    { name: 'Ahmed Hassan', role: 'Premium Agent', content: 'Realuxia Gold has transformed my real estate business. The quality of leads is unparalleled in Pakistan.', avatar: 'https://i.pravatar.cc/150?u=ahmed' },
+    { name: 'Sara Khan', role: 'Home Buyer', content: 'I found my dream house in Bahria Town within a week. The manual verification gives so much peace of mind.', avatar: 'https://i.pravatar.cc/150?u=sara' },
+    { name: 'Zaid Malik', role: 'Property Consultant', content: 'The most user-friendly platform for agents. Listing properties is seamless and the interface is premium.', avatar: 'https://i.pravatar.cc/150?u=zaid' },
+    { name: 'Maria Ali', role: 'Tenant', content: 'Renting an apartment in DHA was never this easy. I messaged the agent directly and got a response in minutes.', avatar: 'https://i.pravatar.cc/150?u=maria' },
+    { name: 'Bilal Sheikh', role: 'Agency Owner', content: 'Our agency has seen a 40% growth since we started using Realuxia Gold. It is the gold standard.', avatar: 'https://i.pravatar.cc/150?u=bilal' }
+  ];
 
   useEffect(() => {
+    // SEO: Set document title and meta description
+    document.title = 'Realuxia Gold | #1 Real Estate Platform in Pakistan';
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', 'Discover exclusive luxury listings in DHA, Bahria Town, and Gulberg. Buy, sell, and rent premium properties across Pakistan.');
+    }
+
     let ignore = false;
 
     const load = async () => {
@@ -225,6 +261,34 @@ const Home = () => {
         </div>
       </section>
 
+      {/* How It Works Section */}
+      <section className="py-24 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        <div className="text-center mb-16">
+          <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Process</span>
+          <h2 className="text-4xl font-bold mt-2">How Realuxia <span className="text-[#d4af37]">Works</span></h2>
+          <p className="text-slate-500 mt-4 max-w-xl mx-auto">Three simple steps to find, visit, and secure your next premium property investment.</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+          {/* Connector Line (Desktop Only) */}
+          <div className="hidden lg:block absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-slate-800 to-transparent -z-10" />
+          
+          {howItWorks.map((step, index) => (
+            <motion.div 
+              key={index}
+              whileHover={{ y: -5 }}
+              className="glass-card p-10 rounded-[2.5rem] text-center border-slate-900"
+            >
+              <div className={`w-20 h-20 rounded-3xl bg-slate-900 flex items-center justify-center mx-auto mb-8 shadow-2xl`}>
+                <step.icon className={`w-10 h-10 ${step.color}`} />
+              </div>
+              <h3 className="text-white text-xl font-bold mb-4">{step.title}</h3>
+              <p className="text-slate-400 leading-relaxed">{step.description}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
       {/* Featured Properties */}
       <section className="py-24 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
@@ -290,6 +354,42 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Testimonials Section */}
+      <section className="py-24 bg-slate-950/50">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Reviews</span>
+            <h2 className="text-4xl font-bold mt-2">What Our <span className="text-[#d4af37]">Clients Say</span></h2>
+          </div>
+
+          <div className="flex overflow-x-auto pb-12 gap-6 no-scrollbar snap-x snap-mandatory">
+            {testimonials.map((t, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                className="min-w-[300px] md:min-w-[400px] glass-card p-8 rounded-3xl snap-center"
+              >
+                <div className="flex items-center gap-1 mb-6">
+                  {[...Array(5)].map((_, j) => (
+                    <Star key={j} className="w-4 h-4 text-[#d4af37] fill-[#d4af37]" />
+                  ))}
+                </div>
+                <p className="text-slate-300 italic mb-8 leading-relaxed">"{t.content}"</p>
+                <div className="flex items-center gap-4">
+                  <img src={t.avatar} alt={t.name} className="w-12 h-12 rounded-full object-cover ring-2 ring-[#d4af37]/30" />
+                  <div>
+                    <h4 className="text-white font-bold">{t.name}</h4>
+                    <p className="text-[#d4af37] text-xs font-semibold uppercase">{t.role}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="py-12 px-4">
         <div className="max-w-7xl mx-auto rounded-[2rem] overflow-hidden relative">
@@ -326,4 +426,3 @@ const MapPinIcon = ({ className }) => (
 );
 
 export default Home;
-

@@ -1,22 +1,25 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import SearchFilters from '../components/SearchFilters';
+// import PropertyMap from '../components/PropertyMap'; // Assuming this exists or will be created
 import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
-import { Filter, Grid, List as ListIcon, X, SearchX, RefreshCcw, TrendingUp } from 'lucide-react';
+import { Filter, Grid, List as ListIcon, X, SearchX, RefreshCcw, TrendingUp, Map as MapIcon, MapPin } from 'lucide-react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { getJson } from '../lib/api';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 
 const SearchPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
   const [viewMode, setViewMode] = useState('grid');
-  const [properties, setProperties] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [sortBy, setSortBy] = useState('Newest');
+  const [sortBy, setSortBy] = useState('Featured');
+  const loadMoreRef = useRef(null);
 
   // Filters state synced with URL
   const [filters, setFilters] = useState({
@@ -48,31 +51,44 @@ const SearchPage = () => {
     return params.toString();
   };
 
-  // Fetch properties from backend with filters
+  // Fetch properties using TanStack Query with Infinite Scroll
+  const { 
+    data, 
+    fetchNextPage, 
+    hasNextPage, 
+    isFetchingNextPage, 
+    isLoading: loading 
+  } = useInfiniteQuery({
+    queryKey: ['properties', filters],
+    queryFn: ({ pageParam = 1 }) => {
+      const qs = buildQueryString(filters);
+      return getJson(`/properties?${qs}&page=${pageParam}&limit=20`);
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      return lastPage.length === 20 ? allPages.length + 1 : undefined;
+    },
+    initialPageParam: 1,
+  });
+
+  const properties = data?.pages.flat() || [];
+
+  // Lazy loading observer
   useEffect(() => {
-    let ignore = false;
-    setLoading(true);
-
-    const load = async () => {
-      try {
-        const qs = buildQueryString(filters);
-        const response = await getJson(`/properties${qs ? '?' + qs : ''}`);
-        if (!ignore) {
-          setProperties(Array.isArray(response) ? response : []);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
         }
-      } catch (err) {
-        console.error('Failed to fetch properties:', err);
-        if (!ignore) setProperties([]);
-      } finally {
-        if (!ignore) setLoading(false);
-      }
-    };
+      },
+      { threshold: 0.1 }
+    );
 
-    load();
-    return () => {
-      ignore = true;
-    };
-  }, [JSON.stringify(filters)]);
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   // Sync filters back to URL
   useEffect(() => {
@@ -90,6 +106,15 @@ const SearchPage = () => {
     });
     setSearchParams(params, { replace: true });
   }, [JSON.stringify(filters)]);
+
+  // Logic for pre-fetching property details on hover
+  const prefetchProperty = (id) => {
+    queryClient.prefetchQuery({
+      queryKey: ['property', String(id)],
+      queryFn: () => getJson(`/properties/${id}`),
+      staleTime: 1000 * 60 * 5,
+    });
+  };
 
   const handleFilterChange = (field, value) => {
     setFilters(prev => ({ ...prev, [field]: value }));
@@ -123,18 +148,18 @@ const SearchPage = () => {
   // Client-side sorting only (filtering is server-side)
   const sortedProperties = useMemo(() => {
     let result = [...properties];
-    if (sortBy === 'Price: Low to High') {
+    if (sortBy === 'Featured') {
+      result.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
+    } else if (sortBy === 'Price: Low to High') {
       result.sort((a, b) => {
-        const pa = parseFloat(String(a.price).replace(/[^0-9.]/g, '')) || 0;
-        const pb = parseFloat(String(b.price).replace(/[^0-9.]/g, '')) || 0;
-        return pa - pb;
+        return (a.price || 0) - (b.price || 0);
       });
     } else if (sortBy === 'Price: High to Low') {
       result.sort((a, b) => {
-        const pa = parseFloat(String(a.price).replace(/[^0-9.]/g, '')) || 0;
-        const pb = parseFloat(String(b.price).replace(/[^0-9.]/g, '')) || 0;
-        return pb - pa;
+        return (b.price || 0) - (a.price || 0);
       });
+    } else if (sortBy === 'Newest') {
+      result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
     return result;
   }, [properties, sortBy]);
@@ -185,12 +210,14 @@ const SearchPage = () => {
                 </div>
               </div>
               
-              <SearchFilters 
-                filters={filters} 
-                onChange={handleFilterChange} 
-              />
+              <div className="hidden lg:block">
+                <SearchFilters 
+                  filters={filters} 
+                  onChange={handleFilterChange} 
+                />
+              </div>
               
-              <div className="glass-card p-6 rounded-2xl">
+              <div className="glass-card p-6 rounded-2xl border-slate-800">
                 <h3 className="text-white font-bold mb-4">Price Range</h3>
                 <div className="space-y-4">
                   <input 
@@ -211,7 +238,7 @@ const SearchPage = () => {
                 </div>
               </div>
 
-              <div className="glass-card p-6 rounded-2xl">
+              <div className="glass-card p-6 rounded-2xl border-slate-800">
                 <h3 className="text-white font-bold mb-4">Amenities</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {amenityOptions.map(item => (
@@ -250,6 +277,13 @@ const SearchPage = () => {
 
           {/* Results Area */}
           <div className="flex-1">
+            {/* Sticky Top Filter Component */}
+            <div className="sticky top-24 z-50 mb-8 hidden lg:block">
+              <div className="glass-card p-4 rounded-2xl border-slate-800 backdrop-blur-xl">
+                <SearchFilters filters={filters} onChange={handleFilterChange} horizontal={true} />
+              </div>
+            </div>
+
             <div className="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
               <h1 className="text-2xl font-bold text-white">
                 {loading ? (
@@ -275,6 +309,12 @@ const SearchPage = () => {
                   >
                     <ListIcon size={20} />
                   </button>
+                  <button 
+                    onClick={() => setViewMode('map')}
+                    className={`p-2 rounded-lg transition-all ${viewMode === 'map' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                  >
+                    <MapIcon size={20} />
+                  </button>
                 </div>
                 
                 <select 
@@ -282,6 +322,7 @@ const SearchPage = () => {
                   onChange={(e) => setSortBy(e.target.value)}
                   className="bg-slate-900 border border-slate-800 text-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary-500"
                 >
+                  <option>Sort by: Featured</option>
                   <option>Sort by: Newest</option>
                   <option>Price: Low to High</option>
                   <option>Price: High to Low</option>
@@ -317,9 +358,17 @@ const SearchPage = () => {
               ))}
             </div>
 
-            <div className={`grid gap-8 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
+            <div className={`
+              ${viewMode === 'map' ? 'h-[70vh] rounded-3xl overflow-hidden border border-slate-800' : 
+                `grid gap-8 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}
+            `}>
               <AnimatePresence mode='wait'>
-                {loading ? (
+                {viewMode === 'map' ? (
+                   <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-500">
+                     <MapPin size={48} className="mb-4 animate-bounce" />
+                     <p>Map View coming soon with LocationIQ integration</p>
+                   </div>
+                ) : loading ? (
                   <>
                     {[...Array(4)].map((_, i) => (
                       <PropertyCardSkeleton key={i} horizontal={viewMode === 'list'} />
@@ -335,6 +384,7 @@ const SearchPage = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ duration: 0.2 }}
+                        onMouseEnter={() => prefetchProperty(property.id)}
                       >
                         <PropertyCard property={property} horizontal={viewMode === 'list'} />
                       </motion.div>
@@ -361,6 +411,16 @@ const SearchPage = () => {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* Loading More / Intersection Target */}
+            {(hasNextPage || isFetchingNextPage) && (
+              <div ref={loadMoreRef} className="py-12 flex justify-center">
+                <div className="flex items-center gap-3 text-primary-500 font-medium">
+                  <div className="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
+                  Loading more properties...
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </main>
@@ -371,4 +431,3 @@ const SearchPage = () => {
 };
 
 export default SearchPage;
-

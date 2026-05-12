@@ -1,64 +1,144 @@
 import axios from 'axios';
 
-// Expo tunnel hostnames are not your backend host. Keep this pointed at the PC running
-// the backend so Expo Go can reach http://<PC_IP>:5002/api/health.
-// Override with EXPO_PUBLIC_DEV_IP if your LAN IP changes.
-const DEV_IP = process.env.EXPO_PUBLIC_DEV_IP || '192.168.100.250'; // Replace with your actual IPv4
-const DEV_PORT = process.env.EXPO_PUBLIC_DEV_PORT || '5002';
+/**
+ * Unified API Client for Realuxia Gold
+ * Handles: Base URL, JWT Injection, and Multipart Data
+ */
 
-const normalizeApiBaseUrl = (url) => {
-  if (!url) return '';
-  // Ensures the URL ends with /api to match your server.js routes
-  const cleanUrl = url.replace(/\/+$/, '');
-  if (cleanUrl.endsWith('/api')) return cleanUrl; // If it already ends with /api, keep it
-  return `${cleanUrl.replace(/\/api(\/v1)?\/?$/, '')}/api`; // Otherwise, ensure it ends with /api
+// Detection for Web vs React Native environments
+const isWeb = typeof window !== 'undefined';
+
+// Environment-specific Base URL fallback (10.0.2.2 for Android Emulator, localhost for iOS/Web)
+const BASE_URL = isWeb 
+  ? (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:5002/api')
+  : (process.env?.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:5002/api');
+
+/**
+ * Cross-platform Token Helpers
+ * Mobile relies on the environment or global shims for localStorage 
+ * or explicit injection from the Auth provider.
+ */
+const getStoredToken = () => {
+  try {
+    return isWeb ? localStorage.getItem('token') : null;
+  } catch (e) {
+    return null;
+  }
 };
 
-// In development, we use the Local IP of your PC. 
-let rawBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL || 'https://lemon-windows-press.loca.lt';
-
-if (__DEV__ && (!rawBaseUrl || rawBaseUrl.includes('localhost'))) {
-  // Fallback to local IP only works if phone and PC are on the same Wi-Fi
-  rawBaseUrl = rawBaseUrl || `http://${DEV_IP}:${DEV_PORT}`;
-}
-
-const BASE_URL = normalizeApiBaseUrl(rawBaseUrl || 'https://your-production-url.com/api');
+const getStoredRefreshToken = () => {
+  try {
+    return isWeb ? localStorage.getItem('refreshToken') : null;
+  } catch (e) {
+    return null;
+  }
+};
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
-  timeout: 5000,
+  timeout: 15000, // 15s timeout for mobile networks
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
   },
 });
 
-// Basic logger to help debug connections on physical devices
-apiClient.interceptors.request.use(request => {
-  const fullUrl = `${request.baseURL || ''}${request.url || ''}`;
-  console.log(`📡 [Axios] ${request.method?.toUpperCase()} -> ${fullUrl}`);
-  
-  if (__DEV__) {
-    if (!request.baseURL || request.baseURL.includes('undefined')) {
-      console.warn('⚠️  [Axios] API Base URL is undefined. Is .env.local missing?');
+apiClient.interceptors.request.use(
+  async (config) => {
+    const token = getStoredToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
-    if (fullUrl.includes('localhost')) {
-      console.warn('⚠️  [Axios] Requesting "localhost" from a physical device will fail. Use the Tunnel URL or your LAN IP.');
-    }
-  }
-  return request;
-});
 
-apiClient.interceptors.response.use(
-  response => response,
-  error => {
-    if (error.response?.status === 502) {
-      console.error('🚀 [Axios] 502 Bad Gateway: The tunnel is active, but your Backend is NOT running. Please run "npm run dev" in a separate terminal.');
-    } else {
-      console.error('API error:', error.message, error.response?.status || '');
+    if (config.data instanceof FormData) {
+      /**
+       * React Native FormData requires 'Content-Type' to be undefined 
+       * so the environment can set the boundary correctly.
+       */
+      if (!isWeb) {
+        config.headers['Content-Type'] = 'multipart/form-data';
+      }
     }
-    return Promise.reject(error);
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response Interceptor: Global Error Handling
+apiClient.interceptors.response.use(
+  (response) => response.data,
+  async (error) => {
+    const originalRequest = error.config;
+    const status = error.response?.status;
+    
+    // 1. Automatic Token Refresh on 401
+    if (status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+      const refreshToken = getStoredRefreshToken();
+      
+      if (refreshToken) {
+        try {
+          const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
+          if (isWeb) {
+            localStorage.setItem('token', data.accessToken);
+            localStorage.setItem('refreshToken', data.refreshToken);
+          }
+          originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+          return apiClient(originalRequest);
+        } catch (refreshError) {
+          if (isWeb) localStorage.clear();
+          return Promise.reject(new Error('Session expired. Please login again.'));
+        }
+      }
+    }
+
+    // 2. Exponential Backoff Retry (Max 3 attempts for 5xx errors or timeouts)
+    if (!status || status >= 500) {
+      originalRequest.__retryCount = originalRequest.__retryCount || 0;
+      if (originalRequest.__retryCount < 3) {
+        originalRequest.__retryCount += 1;
+        const delay = Math.pow(2, originalRequest.__retryCount) * 1000;
+        await new Promise(res => setTimeout(resolve, delay));
+        return apiClient(originalRequest);
+      }
+    }
+
+    // 3. Centralized Error Parsing
+    let errorMessage = 'Something went wrong. Please try again.';
+    if (error.response?.data) {
+      errorMessage = error.response.data.error || error.response.data.message || errorMessage;
+    } else if (error.request) {
+      errorMessage = 'Unable to reach the server. Please check your internet connection.';
+    }
+
+    if (status === 502) {
+      errorMessage = 'Backend server is currently down. We are working to fix it.';
+    }
+
+    const customError = new Error(errorMessage);
+    customError.status = status;
+    return Promise.reject(customError);
   }
 );
+
+/**
+ * Core API Utilities
+ */
+export const api = {
+  get: (url, config = {}) => apiClient.get(url, { ...config }),
+  post: (url, data, config = {}) => apiClient.post(url, data, config),
+  put: (url, data, config = {}) => apiClient.put(url, data, config),
+  patch: (url, data, config = {}) => apiClient.patch(url, data, config),
+  
+  delete: (url, config = {}) => apiClient.delete(url, config),
+
+  /**
+   * Helper for file uploads (PostProperty.jsx)
+   */
+  postMultipart: (url, formData) => {
+    return apiClient.post(url, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  }
+};
 
 export default apiClient;

@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { User, Mail, Phone, MapPin, LogOut, Home, Heart, ShieldCheck, Trash2, Crown } from 'lucide-react-native';
 import { getJson, deleteJson, formatPrice } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import Toast from 'react-native-toast-message';
 
 const GOLD = '#d4af37';
 const ROYAL_BLUE = '#1e3a8a';
@@ -48,9 +49,15 @@ export default function ProfileScreen() {
 
   const loadData = async () => {
     try {
+      setLoading(true);
       const listings = await getJson('/properties/mine', token);
       setMyListings(Array.isArray(listings) ? listings : []);
-    } catch {
+    } catch (err) {
+      Toast.show({
+        type: 'error',
+        text1: 'Load Error',
+        text2: 'Failed to sync your profile data'
+      });
       setMyListings([]);
     } finally {
       setLoading(false);
@@ -76,9 +83,14 @@ export default function ProfileScreen() {
         onPress: async () => {
           try {
             await deleteJson(`/properties/${propertyId}`, token);
+            Toast.show({ type: 'success', text1: 'Listing Removed' });
             setMyListings(prev => prev.filter(p => p.id !== propertyId));
           } catch (err) {
-            Alert.alert('Error', err.message || 'Failed to delete');
+            Toast.show({
+              type: 'error',
+              text1: 'Delete Failed',
+              text2: err.message
+            });
           }
         }
       }

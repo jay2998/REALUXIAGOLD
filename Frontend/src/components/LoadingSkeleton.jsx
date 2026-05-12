@@ -94,3 +94,36 @@ export const ProfileSkeleton = () => (
   </div>
 );
 
+export const ChatSkeleton = () => (
+  <div className="flex h-screen bg-[#030712] animate-pulse">
+    <div className="w-80 border-r border-slate-800 p-4 space-y-4">
+      {[...Array(6)].map((_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <div className="w-12 h-12 bg-slate-800/60 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 bg-slate-800/60 rounded w-1/2" />
+            <div className="h-3 bg-slate-800/60 rounded w-3/4" />
+          </div>
+        </div>
+      ))}
+    </div>
+    <div className="flex-1 flex flex-col p-6 space-y-6">
+      <div className="h-16 bg-slate-800/60 rounded-2xl w-full" />
+      <div className="flex-1 space-y-4">
+        <div className="h-20 bg-slate-800/60 rounded-2xl w-1/3" />
+        <div className="h-20 bg-slate-800/60 rounded-2xl w-1/3 ml-auto" />
+        <div className="h-20 bg-slate-800/60 rounded-2xl w-1/2" />
+      </div>
+      <div className="h-12 bg-slate-800/60 rounded-xl w-full" />
+    </div>
+  </div>
+);
+
+export const SearchFiltersSkeleton = ({ horizontal = false }) => (
+// Default export used by pages that render a generic loading placeholder.
+// Kept as a wrapper to avoid breaking existing named exports.
+const LoadingSkeleton = ({ horizontal = false }) => (
+  <PropertyCardSkeleton horizontal={horizontal} />
+);
+
+export default LoadingSkeleton;

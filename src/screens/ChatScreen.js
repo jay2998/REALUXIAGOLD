@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, RefreshControl, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, RefreshControl, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { MessageSquare, Send } from 'lucide-react-native';
 import { getJson, postJson } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import Toast from 'react-native-toast-message';
 
 export default function ChatScreen() {
   const { user, token } = useAuth();
@@ -13,9 +14,15 @@ export default function ChatScreen() {
 
   const loadMessages = async () => {
     try {
+      setLoading(true);
       const data = await getJson('/messages', token);
       setMessages(Array.isArray(data) ? data.reverse() : []);
-    } catch {
+    } catch (err) {
+      Toast.show({
+        type: 'error',
+        text1: 'Sync Error',
+        text2: 'Could not load message history'
+      });
       setMessages([]);
     } finally {
       setLoading(false);
@@ -34,13 +41,20 @@ export default function ChatScreen() {
 
   const sendMessage = async () => {
     if (!text.trim()) return;
-    const newMsg = { id: Date.now(), text: text.trim(), senderId: user?.id, createdAt: new Date().toISOString() };
+    const messageText = text.trim();
+    const newMsg = { id: Date.now(), text: messageText, senderId: user?.id, createdAt: new Date().toISOString() };
+    
     setMessages(prev => [...prev, newMsg]);
     setText('');
+    
     try {
-      await postJson('/messages', { text: text.trim() }, token);
-    } catch {
-      // silent fail
+      await postJson('/messages', { text: messageText }, token);
+    } catch (err) {
+      Toast.show({
+        type: 'error',
+        text1: 'Send Failed',
+        text2: 'Message was not delivered'
+      });
     }
   };
 
@@ -107,4 +121,3 @@ const styles = StyleSheet.create({
   input: { flex: 1, backgroundColor: '#0f172a', borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, color: '#fff', fontSize: 14, borderWidth: 1, borderColor: '#1e293b', maxHeight: 100 },
   sendBtn: { width: 44, height: 44, backgroundColor: '#d4af37', borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginLeft: 10 },
 });
-

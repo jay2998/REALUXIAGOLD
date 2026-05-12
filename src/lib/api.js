@@ -60,6 +60,29 @@ export const postFormData = async (path, formData, token) => {
   return response.json();
 };
 
+export const putFormData = async (path, formData, token) => {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+    method: 'PUT',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+  if (!response.ok) throw new Error(await parseError(response));
+  return response.json();
+};
+
+export const patchJson = async (path, body, token) => {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(await parseError(response));
+  return response.json();
+};
+
 export const deleteJson = async (path, token) => {
   const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     method: 'DELETE',
@@ -98,4 +121,3 @@ export const getWhatsAppLink = (phone, message = '') => {
   if (!cleaned.startsWith('92')) cleaned = '92' + cleaned;
   return `https://wa.me/${cleaned}?text=${encodeURIComponent(message)}`;
 };
-

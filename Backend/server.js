@@ -1,288 +1,152 @@
 const express = require('express');
 const http = require('http');
-const cors = require('cors');
-const path = require('path');
-const os = require('os');
 const { Server } = require('socket.io');
-const jwt = require('jsonwebtoken');
-const bcrypt = require('bcryptjs');
-const { PrismaClient } = require('./generated/prisma');
-const { uploadImage } = require('./utils/cloudinary');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const dotenv = require('dotenv');
+const rateLimit = require('express-rate-limit');
 const multer = require('multer');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+const { PrismaClient } = require('./generated/prisma');
+const logger = require('./utils/logger');
+const errorHandler = require('./utils/errorHandler');
 
-// ─── Get Local Network IP for mobile access ────────────────────────────────
-const getLocalIp = () => {
-  const interfaces = os.networkInterfaces();
-  for (const name of Object.keys(interfaces)) {
-    for (const iface of interfaces[name]) {
-      if (iface.family === 'IPv4' && !iface.internal) {
-        return iface.address;
-      }
-    }
-  }
-  return '127.0.0.1';
-};
+dotenv.config();
 
-const prisma = new PrismaClient();
+process.on('uncaughtException', (err) => {
+  logger.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
+  logger.error(err);
+  process.exit(1);
+});
+
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
-
-const upload = multer({ dest: 'uploads/' });
-
-app.use(cors());
-app.use(express.json({ limit: '2mb' }));
-
-// ─── Helpers ───────────────────────────────────────────────────────────────
-
-const protect = async (req, res, next) => {
-  const authHeader = req.headers.authorization || '';
-  if (!authHeader.startsWith('Bearer ')) return res.status(401).json({ message: 'No token' });
-
-  try {
-    const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await prisma.user.findUnique({ where: { id: decoded.id } });
-    if (!user) return res.status(401).json({ message: 'Not authorized' });
-
-    req.user = { id: user.id, email: user.email, name: user.name, role: user.role, phone: user.phone };
-    next();
-  } catch {
-    res.status(401).json({ message: 'Not authorized' });
-  }
-};
-
-// Parse PKR price strings like "8.5 Crore", "45 Lakh", "1500000" to number
-const parsePriceToNumber = (priceStr) => {
-  if (typeof priceStr === 'number') return priceStr;
-  if (!priceStr) return 0;
-  const val = parseFloat(String(priceStr).replace(/[^0-9.]/g, ''));
-  const lower = String(priceStr).toLowerCase();
-  if (lower.includes('crore')) return val * 10000000;
-  if (lower.includes('lakh')) return val * 100000;
-  return val;
-};
-
-// ─── Auth Routes ───────────────────────────────────────────────────────────
-
-app.post('/api/auth/register', async (req, res) => {
-  try {
-    const { name, email, password, role, phone, city } = req.body;
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await prisma.user.create({
-      data: { name, email, password: hashedPassword, role, phone, city },
-    });
-    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '30d' });
-    res.status(201).json({ token, user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+// Initialize Socket.io
+const io = new Server(server, {
+  cors: {
+    origin: ["http://localhost:5173", "http://localhost:3000"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    credentials: true
   }
 });
 
-app.post('/api/auth/login', async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const user = await prisma.user.findUnique({ where: { email } });
-    if (!user || !(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '30d' });
-    res.json({ token, user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
+// Inject Socket.io into app locals for use in controllers
+app.locals.io = io;
 
-app.get('/api/auth/me', protect, async (req, res) => {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-      select: { id: true, name: true, email: true, role: true, phone: true, city: true, createdAt: true },
-    });
-    if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json({ user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// ─── Property Routes ───────────────────────────────────────────────────────
-
-app.get('/api/properties', async (req, res) => {
-  try {
-    const { city, type, category, minPrice, maxPrice, beds, baths, amenities, q } = req.query;
-
-    const where = {};
-    if (city && city !== 'All Cities') where.city = { equals: city, mode: 'insensitive' };
-    if (type && type !== 'all') where.type = { equals: type, mode: 'insensitive' };
-    if (category && category !== 'All Categories') where.category = { equals: category, mode: 'insensitive' };
-    if (beds && beds !== 'Any' && beds !== '0') where.beds = { gte: parseInt(beds) };
-    if (baths && baths !== 'Any' && baths !== '0') where.baths = { gte: parseInt(baths) };
-    if (amenities) {
-      const ams = Array.isArray(amenities) ? amenities : amenities.split(',');
-      where.amenities = { hasEvery: ams };
-    }
-    if (q) {
-      where.OR = [
-        { title: { contains: q, mode: 'insensitive' } },
-        { location: { contains: q, mode: 'insensitive' } },
-        { city: { contains: q, mode: 'insensitive' } },
-        { address: { contains: q, mode: 'insensitive' } },
-      ];
-    }
-
-    let properties = await prisma.property.findMany({
-      where,
-      include: { agent: true, images: true },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    // Filter by price in-memory since Prisma MongoDB can't do complex expressions on string fields easily
-    if (minPrice || maxPrice) {
-      properties = properties.filter((p) => {
-        const num = parsePriceToNumber(p.price);
-        const min = minPrice ? parseFloat(minPrice) : 0;
-        const max = maxPrice ? parseFloat(maxPrice) : Infinity;
-        return num >= min && num <= max;
-      });
-    }
-
-    res.json(properties);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-app.get('/api/properties/:id', async (req, res) => {
-  try {
-    const property = await prisma.property.findUnique({
-      where: { id: req.params.id },
-      include: { agent: true, images: true },
-    });
-    if (!property) return res.status(404).json({ message: 'Property not found' });
-    res.json(property);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-app.get('/api/properties/mine', protect, async (req, res) => {
-  try {
-    const properties = await prisma.property.findMany({
-      where: { agentId: req.user.id },
-      include: { agent: true, images: true },
-      orderBy: { createdAt: 'desc' },
-    });
-    res.json(properties);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-app.post('/api/properties', protect, upload.array('images', 6), async (req, res) => {
-  try {
-    const { title, type, category, price, city, location, address, beds, baths, size, description, amenities } = req.body;
-
-    const imageUrls = [];
-    if (req.files && req.files.length > 0) {
-      for (const file of req.files) {
-        imageUrls.push(await uploadImage(file.path));
-      }
-    }
-
-    let parsedAmenities = [];
-    if (amenities) {
-      try {
-        parsedAmenities = typeof amenities === 'string' ? JSON.parse(amenities) : amenities;
-        if (!Array.isArray(parsedAmenities)) parsedAmenities = [parsedAmenities];
-      } catch {
-        parsedAmenities = [];
-      }
-    }
-
-    const property = await prisma.property.create({
-      data: {
-        title,
-        type,
-        category,
-        price,
-        city,
-        location,
-        address: address || null,
-        beds: parseInt(beds) || 0,
-        baths: parseInt(baths) || 0,
-        size: size || null,
-        description: description || null,
-        amenities: parsedAmenities,
-        agentId: req.user.id,
-        images: imageUrls.length > 0 ? { create: imageUrls.map((url) => ({ url })) } : undefined,
-      },
-      include: { agent: true, images: true },
-    });
-    res.status(201).json(property);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-app.delete('/api/properties/:id', protect, async (req, res) => {
-  try {
-    const existing = await prisma.property.findUnique({ where: { id: req.params.id } });
-    if (!existing) return res.status(404).json({ message: 'Property not found' });
-    if (existing.agentId !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'Not authorized' });
-    }
-    await prisma.image.deleteMany({ where: { propertyId: req.params.id } });
-    await prisma.property.delete({ where: { id: req.params.id } });
-    res.json({ message: 'Property deleted' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// ─── Messages / Chat ───────────────────────────────────────────────────────
-
-app.post('/api/messages', protect, async (req, res) => {
-  try {
-    const { text, receiverId } = req.body;
-    const message = await prisma.message.create({
-      data: { text, senderId: req.user.id, receiverId },
-    });
-    res.status(201).json(message);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-app.get('/api/messages', protect, async (req, res) => {
-  try {
-    const messages = await prisma.message.findMany({
-      where: {
-        OR: [{ senderId: req.user.id }, { receiverId: req.user.id }],
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
-    res.json(messages);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// ─── Server Start ──────────────────────────────────────────────────────────
-
+const prisma = new PrismaClient();
 const PORT = process.env.PORT || 5002;
-const LOCAL_IP = getLocalIp();
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`╔══════════════════════════════════════════════════════════╗`);
-  console.log(`║  REALUXIA GOLD Backend Server                            ║`);
-  console.log(`╠══════════════════════════════════════════════════════════╣`);
-  console.log(`║  Local:      http://localhost:${PORT}/api                ║`);
-  console.log(`║  Network:     http://${LOCAL_IP}:${PORT}/api             ║`);
-  console.log(`╚══════════════════════════════════════════════════════════╝`);
-  console.log(`\nUse http://${LOCAL_IP}:${PORT}/api in your mobile app .env.local`);
+// 1. Security & Logging Middleware
+app.use(helmet());
+app.use(cors({
+  origin: ["http://localhost:5173", "http://localhost:3000"],
+  credentials: true
+}));
+
+// Request logging with unique ID for debugging
+app.use((req, res, next) => {
+  req.requestId = Math.random().toString(36).substring(7);
+  next();
 });
+app.use(morgan('[:date[iso]] :requestId :method :url :status :response-time ms'));
+
+// 2. Body Parsers with limits
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
+
+// 3. Multer configuration for image uploads
+const upload = multer({
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit per file
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) cb(null, true);
+    else cb(new Error('Only images are allowed'), false);
+  }
+});
+app.set('multer', upload);
+
+// 4. Rate Limiting for Auth
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { message: "Too many attempts, please try again in 15 minutes" }
+});
+app.use('/api/auth', authLimiter);
+
+// 5. Import & Mount Routes
+const authRoutes = require('./authRoutes');
+const propertyRoutes = require('./propertyRoutes');
+const messageRoutes = require('./messageRoutes');
+
+app.use('/api/auth', authRoutes);
+app.use('/api/properties', propertyRoutes);
+app.use('/api/messages', messageRoutes);
+
+// Health Check
+app.get('/api/health', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({ status: 'OK', database: 'Connected', uptime: process.uptime() });
+  } catch (error) {
+    res.status(500).json({ status: 'Error', database: 'Disconnected', error: error.message });
+  }
+});
+
+// Track online users locally for status broadcasting
+const onlineUsers = new Set();
+
+// 6. Socket.io Events
+io.on('connection', (socket) => {
+  console.log('🔌 New client connected:', socket.id);
+  
+  socket.on('join', (userId) => {
+    socket.join(userId);
+    onlineUsers.add(userId);
+    console.log(`👤 User ${userId} joined their room`);
+    io.emit('user_online', { userId, status: 'online' });
+  });
+
+  socket.on('typing_start', ({ receiverId, senderId }) => {
+    socket.to(receiverId).emit('typing', { senderId, isTyping: true });
+  });
+
+  socket.on('typing_stop', ({ receiverId, senderId }) => {
+    socket.to(receiverId).emit('typing', { senderId, isTyping: false });
+  });
+
+  socket.on('disconnect_user', (userId) => {
+    onlineUsers.delete(userId);
+    io.emit('user_offline', { userId, status: 'offline' });
+  });
+
+  socket.on('disconnect', () => {
+    console.log('🔌 Socket disconnected');
+  });
+});
+
+// 7. Global Error Handling
+app.use(errorHandler);
+
+// 8. Graceful Shutdown Implementation
+const shutdown = async () => {
+  console.log('🛑 Shutting down gracefully...');
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+};
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
+
+const runningServer = server.listen(PORT, () => {
+  logger.info(`🚀 Realuxia Gold Backend running on http://localhost:${PORT}`);
+  logger.info(`📡 Socket.io features enabled`);
+});
+
+process.on('unhandledRejection', (err) => {
+  logger.error('UNHANDLED REJECTION! 💥 Shutting down...');
+  logger.error(err);
+  runningServer.close(() => process.exit(1));
+});
+
+module.exports = { prisma, upload };

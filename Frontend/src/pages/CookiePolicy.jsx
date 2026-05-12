@@ -1,9 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { Cookie, Info, Settings, CheckCircle2, X } from 'lucide-react';
+import { Cookie, Info, Settings, CheckCircle2, X, ShieldCheck } from 'lucide-react';
+import CookieConsent, { Cookies } from "react-cookie-consent";
 
 const CookiePolicy = () => {
+  // GDPR State Management: Default to false (opt-in required) or retrieve from storage
+  const [preferences, setPreferences] = useState({
+    functional: localStorage.getItem('cookie_pref_functional') === 'true',
+    analytics: localStorage.getItem('cookie_pref_analytics') === 'true',
+  });
+
+  const updatePreference = (type, value) => {
+    setPreferences(prev => ({ ...prev, [type]: value }));
+    localStorage.setItem(`cookie_pref_${type}`, value);
+
+    if (type === 'analytics' && !value) {
+      // GDPR Compliance: Remove Google Analytics cookies if opted out
+      Cookies.remove("_ga");
+      Cookies.remove("_gid");
+      Cookies.remove("_gat");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#030712] text-white">
       <Navbar />
@@ -53,6 +73,50 @@ const CookiePolicy = () => {
                 <span><strong className="text-white">Marketing:</strong> We do not use cookies for advertising or tracking across other websites.</span>
               </li>
             </ul>
+          </section>
+
+          <section className="glass-card p-8 rounded-3xl border border-primary-500/20">
+            <div className="flex items-center gap-3 mb-6">
+              <ShieldCheck className="w-6 h-6 text-[#d4af37]" />
+              <h2 className="text-2xl font-bold">Manage Your Preferences</h2>
+            </div>
+            <div className="space-y-6">
+              <div className="flex items-center justify-between p-4 bg-slate-900/50 rounded-2xl border border-slate-800">
+                <div>
+                  <h3 className="font-bold text-white">Essential Cookies</h3>
+                  <p className="text-sm text-slate-500">Required for technical functionality. Cannot be disabled.</p>
+                </div>
+                <div className="w-12 h-6 bg-primary-600/30 rounded-full flex items-center justify-end px-1 cursor-not-allowed">
+                  <div className="w-4 h-4 bg-white/50 rounded-full" />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-4 bg-slate-900/50 rounded-2xl border border-slate-800">
+                <div>
+                  <h3 className="font-bold text-white">Functional Cookies</h3>
+                  <p className="text-sm text-slate-500">Remember your settings and city preferences.</p>
+                </div>
+                <button 
+                  onClick={() => updatePreference('functional', !preferences.functional)}
+                  className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors ${preferences.functional ? 'bg-primary-600' : 'bg-slate-700'}`}
+                >
+                  <div className={`w-4 h-4 bg-white rounded-full transition-transform ${preferences.functional ? 'translate-x-6' : 'translate-x-0'}`} />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between p-4 bg-slate-900/50 rounded-2xl border border-slate-800">
+                <div>
+                  <h3 className="font-bold text-white">Analytics (Google Analytics)</h3>
+                  <p className="text-sm text-slate-500">Help us improve our service by collecting anonymous site traffic data.</p>
+                </div>
+                <button 
+                  onClick={() => updatePreference('analytics', !preferences.analytics)}
+                  className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors ${preferences.analytics ? 'bg-primary-600' : 'bg-slate-700'}`}
+                >
+                  <div className={`w-4 h-4 bg-white rounded-full transition-transform ${preferences.analytics ? 'translate-x-6' : 'translate-x-0'}`} />
+                </button>
+              </div>
+            </div>
           </section>
 
           <section className="glass-card p-8 rounded-3xl">
@@ -108,10 +172,31 @@ const CookiePolicy = () => {
           </section>
         </div>
       </main>
+
+      <CookieConsent
+        location="bottom"
+        buttonText="Accept All"
+        declineButtonText="Manage Settings"
+        enableDeclineButton
+        cookieName="realuxia_gdpr_consent"
+        style={{ background: "#030712", borderTop: "1px solid #1e293b", padding: "1.5rem" }}
+        buttonStyle={{ backgroundColor: "#d4af37", color: "#000", fontWeight: "bold", borderRadius: "0.75rem", padding: "0.75rem 2rem" }}
+        declineButtonStyle={{ backgroundColor: "transparent", border: "1px solid #334155", color: "#94a3b8", borderRadius: "0.75rem" }}
+        expires={150}
+        onAccept={() => {
+          updatePreference('analytics', true);
+          updatePreference('functional', true);
+        }}
+      >
+        <span className="text-sm text-slate-300">
+          We use cookies to ensure you get the best experience on Pakistan's #1 Real Estate platform. 
+          <Link to="/cookie-policy" className="text-[#d4af37] ml-1 underline">Read Policy</Link>
+        </span>
+      </CookieConsent>
+
       <Footer />
     </div>
   );
 };
 
 export default CookiePolicy;
-

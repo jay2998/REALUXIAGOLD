@@ -1,178 +1,97 @@
 import React, { useState } from 'react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import { MessageCircle, Mail, Phone, ChevronDown, HelpCircle, Send, CheckCircle2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { MessageSquare, Mail, Phone, ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
 
-const FAQs = [
-  { q: "How do I list my property?", a: "Go to Post Property, fill in the details, upload photos, and publish. Your listing will be live instantly." },
-  { q: "Can I upload videos of the property?", a: "Currently we support up to 6 high-quality photos per listing. Video support is coming soon!" },
-  { q: "Is there a service fee?", a: "Basic listings are completely free. Premium featured slots will be available soon." },
-  { q: "How do I contact an agent?", a: "Every property listing has a Contact Agent section with Call and WhatsApp buttons for instant communication." },
-  { q: "Is my data secure?", a: "Yes, we use industry-standard encryption and never share your personal information with third parties." },
+const faqs = [
+  {
+    question: "How do I list my property on Realuxia Gold?",
+    answer: "To list a property, you must register as an 'Agent'. Once logged in, click the 'List Property' button in the navbar to fill in your property details and upload photos."
+  },
+  {
+    question: "Is there a fee for listing a property?",
+    answer: "Basic listings are currently free for verified agents. Featured listings, which appear at the top of search results and the home screen, may require a premium subscription."
+  },
+  {
+    question: "How do I contact a property agent?",
+    answer: "Every property listing has a 'Contact Agent' section with buttons for direct Phone calls and WhatsApp messaging. You can also use our built-in chat system."
+  },
+  {
+    question: "How does the 'Featured' listing work?",
+    answer: "Featured listings are hand-picked or promoted properties that get maximum visibility. Admin users can toggle this status for premium listings."
+  }
 ];
 
 const Support = () => {
-  const [openFaq, setOpenFaq] = useState(null);
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setFormSubmitted(true);
-    setTimeout(() => {
-      setFormSubmitted(false);
-      setFormData({ name: '', email: '', subject: '', message: '' });
-    }, 3000);
-  };
-
-  const handleChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
+  const [openIndex, setOpenIndex] = useState(null);
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white font-sans">
-      <Navbar />
-      <main className="pt-28 pb-20 max-w-4xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-extrabold mb-4 text-white">
-            How can we <span className="text-[#d4af37]">help?</span>
-          </h1>
-          <p className="text-slate-400 text-lg">Our team is available to assist with your real estate needs across Pakistan.</p>
+    <div className="min-h-screen bg-[#030712] pt-28 pb-12 px-4 relative overflow-hidden">
+      {/* Background Polish */}
+      <div className="absolute top-0 left-0 w-full h-full z-0 pointer-events-none">
+        <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary-600/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-accent-gold/5 rounded-full blur-[120px]" />
+      </div>
+
+      <div className="max-w-4xl mx-auto relative z-10">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-extrabold text-white mb-4">Support & FAQ</h1>
+          <p className="text-slate-400 text-lg">How can we help you navigate Pakistan's premium property network?</p>
         </div>
 
-        {/* Support Channels */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          <a
-            href="https://wa.me/923001234567?text=Hi%20Realuxia%20Gold%20team%2C%20I%20need%20assistance."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glass-card p-8 rounded-3xl flex flex-col items-center hover:border-[#d4af37]/50 transition-all group"
-          >
-            <MessageCircle className="text-[#d4af37] mb-4 group-hover:scale-110 transition-transform" size={32} />
-            <span className="font-bold text-white">WhatsApp</span>
-            <span className="text-sm text-slate-500">Live Chat</span>
-          </a>
-          <a href="mailto:support@realuxiagold.com" className="glass-card p-8 rounded-3xl flex flex-col items-center hover:border-[#d4af37]/50 transition-all group">
-            <Mail className="text-[#d4af37] mb-4 group-hover:scale-110 transition-transform" size={32} />
-            <span className="font-bold text-white">Email Support</span>
-            <span className="text-sm text-slate-500">24h Response Time</span>
-          </a>
-          <a href="tel:+923001234567" className="glass-card p-8 rounded-3xl flex flex-col items-center hover:border-[#d4af37]/50 transition-all group">
-            <Phone className="text-[#d4af37] mb-4 group-hover:scale-110 transition-transform" size={32} />
-            <span className="font-bold text-white">Call Us</span>
-            <span className="text-sm text-slate-500">Mon-Sat (9am-6pm)</span>
-          </a>
+        {/* Contact Grid */}
+        <div className="grid md:grid-cols-3 gap-6 mb-16">
+          {[
+            { icon: MessageSquare, title: "Live Chat", desc: "Available 24/7", color: "text-blue-400" },
+            { icon: Mail, title: "Email Us", desc: "support@realuxiagold.com", color: "text-[#d4af37]" },
+            { icon: Phone, title: "Call Support", desc: "+92 309 1566664", color: "text-green-400" },
+          ].map((item, i) => (
+            <div key={i} className="glass-card p-6 rounded-2xl border border-slate-800 text-center hover:border-slate-700 transition-colors">
+              <item.icon className={`w-8 h-8 mx-auto mb-4 ${item.color}`} />
+              <h3 className="text-white font-bold mb-1">{item.title}</h3>
+              <p className="text-slate-400 text-sm">{item.desc}</p>
+            </div>
+          ))}
         </div>
 
-        {/* FAQ Section */}
-        <section>
-          <h2 className="text-2xl font-bold mb-8 flex items-center gap-2 text-white">
-            <HelpCircle className="text-[#d4af37]" /> Frequently Asked Questions
+        {/* FAQ Accordion */}
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+            <HelpCircle className="text-[#d4af37]" />
+            Frequently Asked Questions
           </h2>
-          <div className="space-y-4">
-            {FAQs.map((faq, i) => (
-              <div key={i} className="glass-card rounded-2xl overflow-hidden">
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full p-5 flex items-center justify-between text-left hover:bg-slate-900/50 transition-colors"
+          {faqs.map((faq, index) => (
+            <div key={index} className="glass-card rounded-2xl border border-slate-800 overflow-hidden">
+              <button
+                onClick={() => setOpenIndex(openIndex === index ? null : index)}
+                className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-slate-900/50 transition-colors"
+              >
+                <span className="text-white font-semibold">{faq.question}</span>
+                {openIndex === index ? (
+                  <ChevronUp className="text-[#d4af37] w-5 h-5" />
+                ) : (
+                  <ChevronDown className="text-slate-500 w-5 h-5" />
+                )}
+              </button>
+              {openIndex === index && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  className="px-6 pb-5 text-slate-400 text-sm leading-relaxed"
                 >
-                  <span className="font-medium text-slate-200">{faq.q}</span>
-                  <ChevronDown className={`text-slate-500 transition-transform ${openFaq === i ? 'rotate-180' : ''}`} size={20} />
-                </button>
-                <AnimatePresence>
-                  {openFaq === i && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="px-5 pb-5 text-slate-400 text-sm leading-relaxed"
-                    >
-                      {faq.a}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ))}
-          </div>
-        </section>
+                  {faq.answer}
+                </motion.div>
+              )}
+            </div>
+          ))}
+        </div>
 
-        {/* Contact Form Section */}
-        <section className="mt-16">
-          <h2 className="text-2xl font-bold mb-8 flex items-center gap-2 text-white">
-            <Send className="text-[#d4af37]" /> Send Us a Message
-          </h2>
-          <form onSubmit={handleSubmit} className="space-y-6 glass-card p-8 rounded-3xl">
-            {formSubmitted ? (
-              <div className="py-12 text-center">
-                <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
-                <h3 className="text-2xl font-bold text-white mb-2">Message Sent!</h3>
-                <p className="text-slate-400">We will get back to you within 24 hours.</p>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label htmlFor="contactName" className="block text-sm font-medium text-slate-300 mb-2">Your Name</label>
-                    <input
-                      type="text"
-                      id="contactName"
-                      className="input-field"
-                      placeholder="John Doe"
-                      value={formData.name}
-                      onChange={(e) => handleChange('name', e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contactEmail" className="block text-sm font-medium text-slate-300 mb-2">Your Email</label>
-                    <input
-                      type="email"
-                      id="contactEmail"
-                      className="input-field"
-                      placeholder="name@example.com"
-                      value={formData.email}
-                      onChange={(e) => handleChange('email', e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="contactSubject" className="block text-sm font-medium text-slate-300 mb-2">Subject</label>
-                  <input
-                    type="text"
-                    id="contactSubject"
-                    className="input-field"
-                    placeholder="Inquiry about property listing"
-                    value={formData.subject}
-                    onChange={(e) => handleChange('subject', e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label htmlFor="contactMessage" className="block text-sm font-medium text-slate-300 mb-2">Message</label>
-                  <textarea
-                    id="contactMessage"
-                    rows="5"
-                    className="input-field resize-none"
-                    placeholder="Type your message here..."
-                    value={formData.message}
-                    onChange={(e) => handleChange('message', e.target.value)}
-                    required
-                  ></textarea>
-                </div>
-                <button
-                  type="submit"
-                  className="btn-primary w-full py-3 rounded-xl shadow-xl shadow-primary-600/20 flex items-center justify-center gap-2"
-                >
-                  <Send size={20} /> Send Message
-                </button>
-              </>
-            )}
-          </form>
-        </section>
-      </main>
-      <Footer />
+        {/* Final CTA */}
+        <div className="mt-16 p-8 rounded-3xl bg-gradient-to-r from-[#1e3a8a]/20 to-transparent border border-slate-800 text-center">
+          <h3 className="text-xl font-bold text-white mb-2">Still have questions?</h3>
+          <p className="text-slate-400 mb-6 text-sm">Our team is ready to assist you with any inquiries regarding property listings or agent verification.</p>
+          <button className="btn-primary px-8 py-3">Submit a Ticket</button>
+        </div>
+      </div>
     </div>
   );
 };

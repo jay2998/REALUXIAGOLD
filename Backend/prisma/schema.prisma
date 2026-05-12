@@ -1,62 +1,163 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider   = "prisma-client-js"
-  output     = "../generated/prisma"
-  engineType = "library"
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "mongodb"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
+enum Role {
+  TENANT
+  AGENT
+  ADMIN
+}
+
+enum PropertyType {
+  SALE
+  RENT
+}
+
+enum PropertyCategory {
+  HOUSE
+  FLAT
+  PLOT
+  COMMERCIAL
+  ROOM
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  SOLD
+  RENTED
+}
+
+enum RequestStatus {
+  PENDING
+  REPLIED
+  CLOSED
+}
+
 model User {
-  id         String     @id @default(auto()) @map("_id") @db.ObjectId
-  email      String     @unique
+  id         String   @id @default(uuid())
+  email      String   @unique
   password   String
   name       String
-  role       String     @default("tenant")
   phone      String?
   city       String?
-  createdAt  DateTime   @default(now())
-  properties Property[]
+  role       Role     @default(TENANT)
+  isVerified Boolean  @default(false)
+  loginAttempts Int     @default(0)
+  lockUntil    DateTime?
+  refreshToken String?   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  deletedAt  DateTime? // Soft delete field
+
+  // Relationships
+  properties      Property[]       @relation("AgentProperties")
+  sentMessages    Message[]        @relation("SentMessages")
+  receivedMessages Message[]       @relation("ReceivedMessages")
+  savedProperties SavedProperty[]
+  contactRequests ContactRequest[] @relation("UserRequests")
+  agentRequests   ContactRequest[] @relation("AgentRequests")
+
+  @@index([email, city])
 }
 
 model Property {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  id          String           @id @default(uuid())
   title       String
-  type        String
-  category    String
-  price       String
+  type        PropertyType
+  category    PropertyCategory
+  price       Float
   city        String
   location    String
-  address     String?
-  beds        Int      @default(0)
-  baths       Int      @default(0)
-  size        String?
+  address     String
+  lat         Float?
+  lng         Float?
+  beds        Int              @default(0)
+  baths       Int              @default(0)
+  size        String           // e.g., "1200 sqft"
   description String?
-  amenities   String[] @default([])
-  isVerified  Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  agentId     String   @db.ObjectId
-  agent       User     @relation(fields: [agentId], references: [id])
+  status      PropertyStatus   @default(AVAILABLE)
+  isFeatured  Boolean          @default(false)
+  amenities   String[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?        // Soft delete field
+
+  // Relationships
+  agent       User             @relation("AgentProperties", fields: [agentId], references: [id])
+  agentId     String
   images      Image[]
+  savedBy     SavedProperty[]
+  requests    ContactRequest[]
+
+  @@index([city, type, status])
+  @@index([agentId])
+  @@index([address]) // For faster address querying
 }
 
 model Image {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  id         String   @id @default(uuid())
   url        String
-  propertyId String   @db.ObjectId
-  property   Property @relation(fields: [propertyId], references: [id])
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  @@index([propertyId])
 }
 
 model Message {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  id         String   @id @default(uuid())
   text       String
-  senderId   String
-  receiverId String?
   createdAt  DateTime @default(now())
+  readAt     DateTime?
+
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id])
+  senderId   String
+
+  receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  receiverId String
+
+  @@index([senderId, receiverId])
 }
 
+/// Many-to-Many junction for saved properties
+model SavedProperty {
+  id         String   @id @default(uuid())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, propertyId])
+  @@index([userId])
+}
+
+model ContactRequest {
+  id         String        @id @default(uuid())
+  message    String
+  status     RequestStatus @default(PENDING)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  // The person making the inquiry (Tenant/User)
+  user       User          @relation("UserRequests", fields: [userId], references: [id])
+  userId     String
+
+  // The target property
+  property   Property      @relation(fields: [propertyId], references: [id])
+  propertyId String
+
+  // The agent responsible
+  agent      User          @relation("AgentRequests", fields: [agentId], references: [id])
+  agentId    String
+
+  @@index([userId])
+  @@index([agentId])
+  @@index([propertyId])
+}

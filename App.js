@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StatusBar, View, Text, SafeAreaView, ScrollView } from 'react-native';
+import { StatusBar, View, Text, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import HomeScreen from './src/screens/HomeScreen';
 import SearchScreen from './src/screens/SearchScreen';
@@ -30,16 +30,25 @@ class ErrorBoundary extends React.Component {
   static getDerivedStateFromError(error) {
     return { hasError: true, error };
   }
+  handleRetry = () => {
+    this.setState({ hasError: false, error: null });
+  };
   render() {
     if (this.state.hasError) {
       return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#030712', padding: 24, justifyContent: 'center' }}>
-          <Text style={{ color: '#f87171', fontSize: 20, fontWeight: '800', marginBottom: 12 }}>Something went wrong</Text>
-          <ScrollView>
-            <Text style={{ color: '#94a3b8', fontSize: 13, fontFamily: 'monospace' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#030712', padding: 24, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ color: '#f87171', fontSize: 22, fontWeight: '900', marginBottom: 16 }}>Critical Error</Text>
+          <ScrollView style={{ maxHeight: 200, marginBottom: 24 }}>
+            <Text style={{ color: '#94a3b8', fontSize: 13, fontFamily: 'monospace', textAlign: 'center' }}>
               {this.state.error?.toString?.() || 'Unknown error'}
             </Text>
           </ScrollView>
+          <TouchableOpacity 
+            onPress={this.handleRetry}
+            style={{ backgroundColor: ROYAL_BLUE, paddingHorizontal: 32, paddingVertical: 14, borderRadius: 16, borderWidth: 1, borderColor: GOLD }}
+          >
+            <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>Restart Application</Text>
+          </TouchableOpacity>
         </SafeAreaView>
       );
     }
@@ -128,18 +137,33 @@ function MainTabs() {
   );
 }
 
+const linking = {
+  prefixes: ['realuxia://', 'https://realuxiagold.com'],
+  config: {
+    screens: {
+      Login: 'login',
+      Register: 'register',
+      MainTabs: {
+        path: 'app',
+        screens: {
+          HomeTab: 'home',
+          SearchTab: 'search',
+          PostTab: 'post',
+          ChatTab: 'chat',
+          ProfileTab: 'profile',
+        },
+      },
+      PropertyDetails: 'property/:propertyId',
+    },
+  },
+};
+
 function RootNavigator() {
-  const { isAuthenticated } = useAuth();
-  const [isReady, setIsReady] = useState(false);
+  const { isAuthenticated, isLoading } = useAuth();
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsReady(true), 150);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!isReady) {
+  if (isLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#030712', alignItems: 'center', justifyContent: 'center' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#030712', alignItems: 'center', justifyContent: 'center', display: 'flex' }}>
         <Text style={{ color: GOLD, fontSize: 24, fontWeight: '800' }}>REALUXIA GOLD</Text>
       </SafeAreaView>
     );
@@ -147,17 +171,24 @@ function RootNavigator() {
 
   return (
     <Stack.Navigator
-      initialRouteName={isAuthenticated ? 'MainTabs' : 'Login'}
+      initialRouteName="Login"
       screenOptions={{
         headerStyle: { backgroundColor: '#030712' },
-        headerTintColor: '#fff',
-        headerTitleStyle: { fontWeight: 'bold' },
+        headerTintColor: GOLD,
+        headerTitleStyle: { fontWeight: '900', color: '#fff', fontSize: 18 },
+        headerTitleAlign: 'center',
+        headerShadowVisible: false,
         contentStyle: { backgroundColor: '#030712' },
       }}
     >
-      <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
+      {!isAuthenticated ? (
+        <>
+          <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
+        </>
+      ) : (
+        <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
+      )}
       <Stack.Screen name="PropertyDetails" component={PropertyDetailsScreen} options={{ title: 'Property Details' }} />
     </Stack.Navigator>
   );
@@ -169,7 +200,7 @@ export default function App() {
       <AuthProvider>
         <SafeAreaView style={{ flex: 1, backgroundColor: '#030712' }}>
           <StatusBar barStyle="light-content" backgroundColor="#030712" translucent={false} />
-          <NavigationContainer>
+          <NavigationContainer linking={linking}>
             <RootNavigator />
           </NavigationContainer>
         </SafeAreaView>

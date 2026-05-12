@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Search, MapPin, Home, Bed, Bath, Layout, Tag } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Search, MapPin, Home, Bed, Bath, Layout, Tag, X, Filter } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange: externalOnChange }) => {
@@ -17,7 +17,10 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
     maxPrice: '',
     location: '',
     q: '',
+    amenities: [],
   });
+
+  const [searchTerm, setSearchTerm] = useState(localFilters.q);
 
   // Sync with external filters or URL params on mount
   useEffect(() => {
@@ -34,19 +37,70 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
         maxPrice: searchParams.get('maxPrice') || '',
         location: searchParams.get('location') || '',
         q: searchParams.get('q') || '',
+        amenities: searchParams.get('amenities') ? searchParams.get('amenities').split(',') : [],
       };
       setLocalFilters(fromUrl);
+      setSearchTerm(fromUrl.q);
     }
-  }, [isControlled, JSON.stringify(externalFilters)]);
+  }, [isControlled, JSON.stringify(externalFilters), searchParams]);
+
+  // Debounce Keyword Search
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      if (searchTerm !== localFilters.q) {
+        handleChange('q', searchTerm);
+      }
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
 
   const cities = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'];
   const categories = ['House', 'Flat', 'Plot', 'Commercial', 'Room'];
+  const amenityOptions = ['Security', 'Pool', 'Gym', 'Parking', 'Gas', 'Electricity', 'Water', 'Garden'];
+
+  const activeFilterCount = useMemo(() => {
+    const defaults = {
+      city: 'Lahore',
+      type: 'sale',
+      category: 'House',
+      beds: 'Any',
+      baths: 'Any',
+      minPrice: '',
+      maxPrice: '',
+      location: '',
+      q: '',
+    };
+    return Object.keys(localFilters).reduce((acc, key) => {
+      if (key === 'amenities') return acc + (localFilters[key]?.length || 0);
+      return localFilters[key] !== defaults[key] ? acc + 1 : acc;
+    }, 0);
+  }, [localFilters]);
 
   const handleChange = (field, value) => {
     const next = { ...localFilters, [field]: value };
     setLocalFilters(next);
     if (isControlled) {
       externalOnChange(field, value);
+    }
+  };
+
+  const handleClear = () => {
+    const cleared = {
+      city: 'Lahore',
+      type: 'sale',
+      category: 'House',
+      beds: 'Any',
+      baths: 'Any',
+      minPrice: '',
+      maxPrice: '',
+      location: '',
+      q: '',
+      amenities: [],
+    };
+    setLocalFilters(cleared);
+    setSearchTerm('');
+    if (isControlled) {
+      Object.entries(cleared).forEach(([key, val]) => externalOnChange(key, val));
     }
   };
 
@@ -68,6 +122,23 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
 
   return (
     <div className={`glass-card p-4 rounded-2xl ${horizontal ? 'flex flex-wrap items-end gap-4' : 'flex flex-col gap-4'}`}>
+      {/* Header with Badge & Clear Button */}
+      <div className="flex items-center justify-between w-full mb-2">
+        <div className="flex items-center gap-2">
+          <Filter size={16} className="text-primary-500" />
+          <span className="text-sm font-bold text-white">Filters</span>
+          {activeFilterCount > 0 && (
+            <span className="bg-primary-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              {activeFilterCount}
+            </span>
+          )}
+        </div>
+        <button onClick={handleClear} className="text-xs text-slate-500 hover:text-primary-400 transition-colors flex items-center gap-1">
+          <X size={12} />
+          Clear
+        </button>
+      </div>
+
       {/* Keyword Search */}
       <div className={`${horizontal ? 'flex-1 min-w-[220px]' : ''}`}>
         <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Keyword</label>
@@ -77,8 +148,8 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
             type="text"
             placeholder="e.g. DHA Phase 6"
             className="input-field pl-10"
-            value={localFilters.q}
-            onChange={(e) => handleChange('q', e.target.value)}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             onKeyDown={handleKeyDown}
           />
         </div>
@@ -210,6 +281,31 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
         </div>
       </div>
 
+      {/* Amenities Multi-select */}
+      {!horizontal && (
+        <div className="space-y-3">
+          <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Amenities</label>
+          <div className="grid grid-cols-2 gap-2">
+            {amenityOptions.map(option => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => {
+                  const current = localFilters.amenities || [];
+                  const updated = current.includes(option)
+                    ? current.filter(a => a !== option)
+                    : [...current, option];
+                  handleChange('amenities', updated);
+                }}
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all text-left truncate ${localFilters.amenities?.includes(option) ? 'bg-primary-600/10 border-primary-500/50 text-white' : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700'}`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Search Button (only when not controlled) */}
       {!isControlled && (
         <button onClick={handleSearch} className="btn-primary h-[50px] px-8">
@@ -222,4 +318,3 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
 };
 
 export default SearchFilters;
-

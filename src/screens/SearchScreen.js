@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, RefreshControl, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, RefreshControl, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Search, MapPin, Bed, Bath, Square, SlidersHorizontal, X, Filter } from 'lucide-react-native';
 import { getJson, formatPrice } from '../lib/api';
+import Toast from 'react-native-toast-message';
 
 const GOLD = '#d4af37';
 const ROYAL_BLUE = '#1e3a8a';
@@ -38,6 +39,8 @@ export default function SearchScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const [filters, setFilters] = useState({ city: 'All Cities', type: 'all', category: 'All Categories' });
   const [showFilters, setShowFilters] = useState(false);
 
@@ -45,31 +48,49 @@ export default function SearchScreen() {
   const categories = ['All Categories', 'House', 'Flat', 'Plot', 'Commercial'];
   const types = ['all', 'sale', 'rent'];
 
-  const loadProperties = async () => {
+  const loadProperties = async (reset = false) => {
+    if (loading && !reset) return;
     try {
+      setLoading(true);
+      const currentPage = reset ? 1 : page;
       const params = new URLSearchParams();
       if (filters.city !== 'All Cities') params.append('city', filters.city);
       if (filters.type !== 'all') params.append('type', filters.type);
       if (filters.category !== 'All Categories') params.append('category', filters.category);
       if (query) params.append('q', query);
+      params.append('page', String(currentPage));
+      params.append('limit', '10');
+      
       const response = await getJson(`/properties?${params.toString()}`);
-      setProperties(Array.isArray(response) ? response : []);
-    } catch {
-      setProperties([]);
+      const newItems = Array.isArray(response) ? response : [];
+      
+      setProperties(prev => reset ? newItems : [...prev, ...newItems]);
+      setHasMore(newItems.length === 10);
+      setPage(currentPage + 1);
+    } catch (err) {
+      Toast.show({
+        type: 'error',
+        text1: 'Search Error',
+        text2: err.message || 'Unable to fetch properties'
+      });
     } finally {
       setLoading(false);
     }
   };
 
+  // Search Debouncing (500ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadProperties(true);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [query, filters]);
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await loadProperties();
+    await loadProperties(true);
     setRefreshing(false);
-  }, [filters, query]);
-
-  useEffect(() => {
-    loadProperties();
-  }, [filters]);
+  }, [filters, query, page]);
 
   const FilterChip = ({ label, active, onPress }) => (
     <TouchableOpacity onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
@@ -122,36 +143,37 @@ export default function SearchScreen() {
         <Text style={styles.resultsCount}><Text style={{ color: GOLD }}>{properties.length}</Text> Properties found</Text>
       </View>
 
-      <ScrollView
-        style={styles.results}
+      <FlatList
+        data={properties}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ padding: 16, gap: 12 }}
+        onEndReached={() => hasMore && loadProperties()}
+        onEndReachedThreshold={0.5}
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={10}
+        initialNumToRender={5}
+        windowSize={5}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={GOLD} />}
-      >
-        {loading ? (
-          <View style={{ gap: 12, padding: 16 }}>
-            {[1, 2, 3].map(i => (
-              <View key={i} style={[styles.card, { backgroundColor: '#0f172a' }]}>
-                <View style={[styles.cardImage, { backgroundColor: '#1e293b' }]} />
-              </View>
-            ))}
-          </View>
-        ) : properties.length === 0 ? (
-          <View style={styles.empty}>
-            <Filter size={40} color="#334155" />
-            <Text style={styles.emptyTitle}>No properties found</Text>
-            <Text style={styles.emptyDesc}>Try adjusting your filters</Text>
-          </View>
-        ) : (
-          <View style={{ gap: 12, padding: 16 }}>
-            {properties.map(p => (
-              <PropertyCard
-                key={p.id}
-                property={p}
-                onPress={() => navigation.navigate('PropertyDetails', { propertyId: p.id })}
-              />
-            ))}
-          </View>
+        ListEmptyComponent={
+          loading ? (
+            <View style={{ gap: 12 }}>
+              {[1, 2, 3].map(i => <View key={i} style={[styles.card, { height: 260, backgroundColor: '#0f172a' }]} />)}
+            </View>
+          ) : (
+            <View style={styles.empty}>
+              <Filter size={40} color="#334155" />
+              <Text style={styles.emptyTitle}>No properties found</Text>
+              <Text style={styles.emptyDesc}>Try adjusting your filters</Text>
+            </View>
+          )
+        }
+        renderItem={({ item }) => (
+          <PropertyCard
+            property={item}
+            onPress={() => navigation.navigate('PropertyDetails', { propertyId: item.id })}
+          />
         )}
-      </ScrollView>
+      />
     </View>
   );
 }
