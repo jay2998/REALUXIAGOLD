@@ -11,10 +11,10 @@ const protect = async (req, res, next) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, JWT_SECRET);
     
-    const result = await authRepository.findUserById(decoded.id);
-    if (!result || !result.user) return res.status(401).json({ message: 'Not authorized' });
+    const user = await authRepository.findUserById(decoded.id);
+    if (!user) return res.status(401).json({ message: 'Not authorized' });
 
-    req.user = result.user;
+    req.user = user;
     next();
   } catch {
     res.status(401).json({ message: 'Not authorized' });

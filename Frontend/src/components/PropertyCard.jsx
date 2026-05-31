@@ -41,45 +41,45 @@ const PropertyCard = ({ property, horizontal = false }) => {
             </span>
           </div>
         </div>
-        <div className="p-6 flex-1 flex flex-col justify-between">
+        <div className="p-5 flex-1 flex flex-col justify-between">
           <div>
-            <div className="flex justify-between items-start mb-2">
-              <Link to={`/property/${property.id}`}>
-                <h3 className="text-xl font-bold text-white group-hover:text-primary-400 transition-colors">
+            <div className="flex justify-between items-start mb-3">
+              <Link to={`/property/${property.id}`} className="flex-1 min-w-0 mr-3">
+                <h3 className="text-lg font-bold text-theme-text group-hover:text-primary-600 transition-colors truncate">
                   {property.title}
                 </h3>
               </Link>
-              <p className="text-primary-400 font-bold text-lg whitespace-nowrap ml-4">{priceDisplay}</p>
+              <p className="text-primary-600 font-bold text-base whitespace-nowrap shrink-0">{priceDisplay}</p>
             </div>
-            <div className="flex items-center gap-1 text-slate-400 text-sm mb-3">
-              <MapPin className="w-4 h-4 text-primary-500" />
-              <span>{property.location}, {property.city}</span>
+            <div className="flex items-center gap-1.5 text-slate-600 text-sm mb-3">
+              <MapPin className="w-4 h-4 text-primary-500 shrink-0" />
+              <span className="truncate">{property.location}, {property.city}</span>
             </div>
             {property.address && (
-              <p className="text-slate-500 text-sm mb-3">{truncate(property.address, 60)}</p>
+              <p className="text-slate-500 text-sm mb-3 truncate">{truncate(property.address, 60)}</p>
             )}
             {property.amenities && property.amenities.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-3">
                 {property.amenities.slice(0, 3).map((a) => (
-                  <span key={a} className="text-xs bg-slate-800 text-slate-400 px-2 py-1 rounded-lg">{a}</span>
+                  <span key={a} className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg border border-slate-200">{a}</span>
                 ))}
                 {property.amenities.length > 3 && (
-                  <span className="text-xs text-slate-600 px-2 py-1">+{property.amenities.length - 3}</span>
+                  <span className="text-xs text-slate-400 px-2 py-1">+{property.amenities.length - 3}</span>
                 )}
               </div>
             )}
           </div>
-          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800">
-            <div className="flex items-center gap-2 text-slate-300">
-              <Bed className="w-4 h-4 text-primary-500" />
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-theme-border">
+            <div className="flex items-center gap-2 text-slate-600">
+              <Bed className="w-4 h-4 text-primary-500 shrink-0" />
               <span className="text-sm font-medium">{property.beds || 0} Beds</span>
             </div>
-            <div className="flex items-center gap-2 text-slate-300">
-              <Bath className="w-4 h-4 text-primary-500" />
+            <div className="flex items-center gap-2 text-slate-600">
+              <Bath className="w-4 h-4 text-primary-500 shrink-0" />
               <span className="text-sm font-medium">{property.baths || 0} Baths</span>
             </div>
-            <div className="flex items-center gap-2 text-slate-300">
-              <Square className="w-4 h-4 text-primary-500" />
+            <div className="flex items-center gap-2 text-slate-600">
+              <Square className="w-4 h-4 text-primary-500 shrink-0" />
               <span className="text-sm font-medium whitespace-nowrap">{property.size || 'N/A'}</span>
             </div>
           </div>
@@ -96,7 +96,7 @@ const PropertyCard = ({ property, horizontal = false }) => {
       className="glass-card rounded-2xl overflow-hidden group"
     >
       {/* Image Container */}
-      <div className="relative h-64 overflow-hidden">
+      <div className="relative h-56 overflow-hidden">
         <Link to={`/property/${property.id}`}>
           <img
             src={imageUrl}
@@ -108,11 +108,11 @@ const PropertyCard = ({ property, horizontal = false }) => {
         <div className="absolute top-4 right-4 flex flex-col gap-2">
           <button
             onClick={() => setLiked(!liked)}
-            className={`w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-colors ${
-              liked ? 'bg-rose-500 text-white' : 'bg-black/30 text-white hover:bg-primary-600'
+            className={`w-9 h-9 rounded-full backdrop-blur-md flex items-center justify-center transition-colors ${
+              liked ? 'bg-rose-500 text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
             }`}
           >
-            <Heart className={`w-5 h-5 ${liked ? 'fill-current' : ''}`} />
+            <Heart className={`w-[18px] h-[18px] ${liked ? 'fill-current' : ''}`} />
           </button>
         </div>
         <div className="absolute bottom-4 left-4 flex gap-2">
@@ -128,28 +128,28 @@ const PropertyCard = ({ property, horizontal = false }) => {
           )}
         </div>
         {imgError && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-800">
-            <ImageOff className="w-10 h-10 text-slate-600" />
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-200">
+            <ImageOff className="w-10 h-10 text-slate-400" />
           </div>
         )}
       </div>
 
       {/* Content */}
-      <div className="p-6">
-        <div className="flex justify-between items-start mb-2">
-          <Link to={`/property/${property.id}`}>
-            <h3 className="text-xl font-bold text-white group-hover:text-primary-400 transition-colors truncate">
+      <div className="p-5">
+        <div className="flex justify-between items-start mb-3">
+          <Link to={`/property/${property.id}`} className="flex-1 min-w-0 mr-3">
+            <h3 className="text-lg font-bold text-theme-text group-hover:text-primary-600 transition-colors truncate">
               {property.title}
             </h3>
           </Link>
-          <p className="text-primary-400 font-bold text-lg whitespace-nowrap ml-2">
+          <p className="text-primary-600 font-bold text-base whitespace-nowrap shrink-0">
             {priceDisplay}
           </p>
         </div>
 
-        <div className="flex items-center gap-1 text-slate-400 text-sm mb-3">
-          <MapPin className="w-4 h-4 text-primary-500" />
-          <span>{property.location}, {property.city}</span>
+        <div className="flex items-center gap-1.5 text-slate-600 text-sm mb-3">
+          <MapPin className="w-4 h-4 text-primary-500 shrink-0" />
+          <span className="truncate">{property.location}, {property.city}</span>
         </div>
 
         {property.address && (
@@ -159,25 +159,25 @@ const PropertyCard = ({ property, horizontal = false }) => {
         {property.amenities && property.amenities.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-3">
             {property.amenities.slice(0, 3).map((a) => (
-              <span key={a} className="text-xs bg-slate-800/60 text-slate-400 px-2.5 py-1 rounded-lg border border-slate-800">{a}</span>
+              <span key={a} className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg border border-slate-200">{a}</span>
             ))}
             {property.amenities.length > 3 && (
-              <span className="text-xs text-slate-600 px-2 py-1">+{property.amenities.length - 3} more</span>
+              <span className="text-xs text-slate-400 px-2 py-1">+{property.amenities.length - 3} more</span>
             )}
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800">
-          <div className="flex items-center gap-2 text-slate-300">
-            <Bed className="w-4 h-4 text-primary-500" />
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-theme-border">
+          <div className="flex items-center gap-2 text-slate-600">
+            <Bed className="w-4 h-4 text-primary-500 shrink-0" />
             <span className="text-sm font-medium">{property.beds || 0}</span>
           </div>
-          <div className="flex items-center gap-2 text-slate-300">
-            <Bath className="w-4 h-4 text-primary-500" />
+          <div className="flex items-center gap-2 text-slate-600">
+            <Bath className="w-4 h-4 text-primary-500 shrink-0" />
             <span className="text-sm font-medium">{property.baths || 0}</span>
           </div>
-          <div className="flex items-center gap-4 text-slate-300">
-            <Square className="w-4 h-4 text-primary-500" />
+          <div className="flex items-center gap-2 text-slate-600">
+            <Square className="w-4 h-4 text-primary-500 shrink-0" />
             <span className="text-sm font-medium whitespace-nowrap">{property.size || '-'}</span>
           </div>
         </div>
@@ -187,4 +187,3 @@ const PropertyCard = ({ property, horizontal = false }) => {
 };
 
 export default PropertyCard;
-

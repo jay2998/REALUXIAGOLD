@@ -40,11 +40,18 @@ router.post('/properties/:id/save', protect, propertyController.toggleSave);
 router.get('/properties/:id', propertyController.getById);
 router.get('/properties/mine', protect, propertyController.getMine);
 
-// Create/update (multer image upload)
-router.post('/properties', protect, propertyController.upload, propertyController.create);
-router.put('/properties/:id', protect, propertyController.upload, propertyController.update);
+const uploadToCloudinary = require('../middlewares/uploadToCloudinary');
+
+// Create/update (Cloudinary image upload)
+router.post('/properties', protect, uploadToCloudinary.array('images', 6), propertyController.create);
+router.put('/properties/:id', protect, uploadToCloudinary.array('images', 6), propertyController.update);
+
+
+
+
 
 // Status/featured toggles
+
 router.patch('/properties/:id/status', protect, propertyController.toggleStatus);
 router.patch('/properties/:id/featured', protect, propertyController.toggleFeatured);
 

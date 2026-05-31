@@ -42,7 +42,7 @@ export default function SupportScreen() {
             onPress={() => setOpenIdx(openIdx === i ? null : i)}
           >
             <Text style={styles.faqQuestion}>{faq.q}</Text>
-            {openIdx === i ? <ChevronUp size={18} color={GOLD} /> : <ChevronDown size={18} color="#64748b" />}
+            {openIdx === i ? <ChevronUp size={18} color={GOLD} /> : <ChevronDown size={18} color="#475569" />}
           </TouchableOpacity>
           {openIdx === i && <Text style={styles.faqAnswer}>{faq.a}</Text>}
         </View>
@@ -52,15 +52,15 @@ export default function SupportScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#030712' },
+  container: { flex: 1, backgroundColor: '#ffffff' },
   title: { color: '#fff', fontSize: 28, fontWeight: '800' },
-  subtitle: { color: '#64748b', fontSize: 14, marginTop: 4, marginBottom: 24 },
+  subtitle: { color: '#475569', fontSize: 14, marginTop: 4, marginBottom: 24 },
   contactGrid: { flexDirection: 'row', gap: 12, marginBottom: 32 },
-  contactCard: { flex: 1, backgroundColor: '#0f172a', padding: 16, borderRadius: 16, alignItems: 'center', borderWidth: 1, borderColor: '#1e293b' },
+  contactCard: { flex: 1, backgroundColor: '#ffffff', padding: 16, borderRadius: 16, alignItems: 'center', borderWidth: 1, borderColor: '#e2e8f0' },
   contactLabel: { color: '#fff', fontSize: 11, fontWeight: '700', marginTop: 8 },
   sectionTitle: { color: '#fff', fontSize: 18, fontWeight: '700', marginBottom: 16 },
-  faqBox: { backgroundColor: '#0f172a', borderRadius: 16, marginBottom: 10, borderWidth: 1, borderColor: '#1e293b', overflow: 'hidden' },
+  faqBox: { backgroundColor: '#ffffff', borderRadius: 16, marginBottom: 10, borderWidth: 1, borderColor: '#e2e8f0', overflow: 'hidden' },
   faqHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
   faqQuestion: { color: '#fff', fontSize: 14, fontWeight: '600', flex: 1, marginRight: 10 },
-  faqAnswer: { color: '#94a3b8', fontSize: 13, padding: 16, paddingTop: 0, lineHeight: 20 }
+  faqAnswer: { color: '#475569', fontSize: 13, padding: 16, paddingTop: 0, lineHeight: 20 }
 });

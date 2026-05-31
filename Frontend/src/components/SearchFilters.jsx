@@ -22,7 +22,6 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
 
   const [searchTerm, setSearchTerm] = useState(localFilters.q);
 
-  // Sync with external filters or URL params on mount
   useEffect(() => {
     if (isControlled) {
       setLocalFilters(prev => ({ ...prev, ...externalFilters }));
@@ -44,7 +43,19 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
     }
   }, [isControlled, JSON.stringify(externalFilters), searchParams]);
 
-  // Debounce Keyword Search
+  const cities = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'];
+
+  const categories = ['House', 'Flat', 'Plot', 'Commercial', 'Room'];
+  const amenityOptions = ['Security', 'Pool', 'Gym', 'Parking', 'Gas', 'Electricity', 'Water', 'Garden'];
+
+  const handleChange = (field, value) => {
+    const next = { ...localFilters, [field]: value };
+    setLocalFilters(next);
+    if (isControlled) {
+      externalOnChange(field, value);
+    }
+  };
+
   useEffect(() => {
     const handler = setTimeout(() => {
       if (searchTerm !== localFilters.q) {
@@ -52,11 +63,7 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       }
     }, 500);
     return () => clearTimeout(handler);
-  }, [searchTerm]);
-
-  const cities = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'];
-  const categories = ['House', 'Flat', 'Plot', 'Commercial', 'Room'];
-  const amenityOptions = ['Security', 'Pool', 'Gym', 'Parking', 'Gas', 'Electricity', 'Water', 'Garden'];
+  }, [searchTerm, localFilters.q]);
 
   const activeFilterCount = useMemo(() => {
     const defaults = {
@@ -75,14 +82,6 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       return localFilters[key] !== defaults[key] ? acc + 1 : acc;
     }, 0);
   }, [localFilters]);
-
-  const handleChange = (field, value) => {
-    const next = { ...localFilters, [field]: value };
-    setLocalFilters(next);
-    if (isControlled) {
-      externalOnChange(field, value);
-    }
-  };
 
   const handleClear = () => {
     const cleared = {
@@ -105,7 +104,7 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
   };
 
   const handleSearch = () => {
-    if (isControlled) return; // Controlled mode lets parent handle search
+    if (isControlled) return;
 
     const params = new URLSearchParams();
     Object.entries(localFilters).forEach(([key, value]) => {
@@ -121,27 +120,27 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
   };
 
   return (
-    <div className={`glass-card p-4 rounded-2xl ${horizontal ? 'flex flex-wrap items-end gap-4' : 'flex flex-col gap-4'}`}>
+    <div className={`bg-white/80 backdrop-blur-xl border border-slate-200 p-5 rounded-2xl ${horizontal ? 'flex flex-wrap items-end gap-4' : 'flex flex-col gap-4'}`}>
       {/* Header with Badge & Clear Button */}
-      <div className="flex items-center justify-between w-full mb-2">
+      <div className="flex items-center justify-between w-full mb-1">
         <div className="flex items-center gap-2">
           <Filter size={16} className="text-primary-500" />
-          <span className="text-sm font-bold text-white">Filters</span>
+          <span className="text-sm font-bold text-theme-text">Filters</span>
           {activeFilterCount > 0 && (
             <span className="bg-primary-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
               {activeFilterCount}
             </span>
           )}
         </div>
-        <button onClick={handleClear} className="text-xs text-slate-500 hover:text-primary-400 transition-colors flex items-center gap-1">
+        <button onClick={handleClear} className="text-xs text-slate-500 hover:text-primary-600 transition-colors flex items-center gap-1 font-medium">
           <X size={12} />
           Clear
         </button>
       </div>
 
       {/* Keyword Search */}
-      <div className={`${horizontal ? 'flex-1 min-w-[220px]' : ''}`}>
-        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Keyword</label>
+      <div className={`${horizontal ? 'flex-1 min-w-[200px]' : ''}`}>
+        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Keyword</label>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
           <input
@@ -156,20 +155,20 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       </div>
 
       {/* Purpose Toggle */}
-      <div className={`${horizontal ? 'flex-1 min-w-[180px]' : ''}`}>
-        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Purpose</label>
-        <div className="flex p-1 bg-slate-900 rounded-xl border border-slate-800">
+      <div className={`${horizontal ? 'flex-1 min-w-[160px]' : ''}`}>
+        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Purpose</label>
+        <div className="flex p-0.5 bg-slate-100 rounded-xl border border-slate-200">
           <button
             type="button"
             onClick={() => handleChange('type', 'sale')}
-            className={`flex-1 py-2 rounded-lg font-bold text-xs transition-all ${localFilters.type === 'sale' ? 'bg-primary-600 text-white' : 'text-slate-400 hover:text-white'}`}
+            className={`flex-1 py-2 rounded-lg font-bold text-xs transition-all ${localFilters.type === 'sale' ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
           >
             Buy
           </button>
           <button
             type="button"
             onClick={() => handleChange('type', 'rent')}
-            className={`flex-1 py-2 rounded-lg font-bold text-xs transition-all ${localFilters.type === 'rent' ? 'bg-accent-gold text-black' : 'text-slate-400 hover:text-white'}`}
+            className={`flex-1 py-2 rounded-lg font-bold text-xs transition-all ${localFilters.type === 'rent' ? 'bg-accent-gold text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
           >
             Rent
           </button>
@@ -177,8 +176,8 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       </div>
 
       {/* City */}
-      <div className={`${horizontal ? 'flex-1 min-w-[160px]' : ''}`}>
-        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">City</label>
+      <div className={`${horizontal ? 'flex-1 min-w-[150px]' : ''}`}>
+        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">City</label>
         <div className="relative">
           <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
           <select
@@ -192,8 +191,8 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       </div>
 
       {/* Location / Society */}
-      <div className={`${horizontal ? 'flex-1 min-w-[180px]' : ''}`}>
-        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Society / Area</label>
+      <div className={`${horizontal ? 'flex-1 min-w-[160px]' : ''}`}>
+        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Society / Area</label>
         <div className="relative">
           <Layout className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
           <input
@@ -208,8 +207,8 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       </div>
 
       {/* Property Type */}
-      <div className={`${horizontal ? 'flex-1 min-w-[160px]' : ''}`}>
-        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Property Type</label>
+      <div className={`${horizontal ? 'flex-1 min-w-[150px]' : ''}`}>
+        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Property Type</label>
         <div className="relative">
           <Home className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
           <select
@@ -223,8 +222,8 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       </div>
 
       {/* Bedrooms */}
-      <div className={`${horizontal ? 'flex-1 min-w-[120px]' : ''}`}>
-        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Bedrooms</label>
+      <div className={`${horizontal ? 'flex-1 min-w-[110px]' : ''}`}>
+        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Bedrooms</label>
         <div className="relative">
           <Bed className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
           <select
@@ -238,8 +237,8 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       </div>
 
       {/* Bathrooms */}
-      <div className={`${horizontal ? 'flex-1 min-w-[120px]' : ''}`}>
-        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Bathrooms</label>
+      <div className={`${horizontal ? 'flex-1 min-w-[110px]' : ''}`}>
+        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Bathrooms</label>
         <div className="relative">
           <Bath className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
           <select
@@ -253,11 +252,11 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
       </div>
 
       {/* Price Range */}
-      <div className={`${horizontal ? 'flex-1 min-w-[200px]' : ''}`}>
-        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Price Range (PKR)</label>
+      <div className={`${horizontal ? 'flex-1 min-w-[180px]' : ''}`}>
+        <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Price Range (PKR)</label>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-500" />
+            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400" />
             <input
               type="number"
               placeholder="Min"
@@ -268,7 +267,7 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
             />
           </div>
           <div className="relative flex-1">
-            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-500" />
+            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400" />
             <input
               type="number"
               placeholder="Max"
@@ -297,7 +296,7 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
                     : [...current, option];
                   handleChange('amenities', updated);
                 }}
-                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all text-left truncate ${localFilters.amenities?.includes(option) ? 'bg-primary-600/10 border-primary-500/50 text-white' : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all text-left truncate ${localFilters.amenities?.includes(option) ? 'bg-primary-600/10 border-primary-500/50 text-primary-700 font-semibold' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`}
               >
                 {option}
               </button>
@@ -308,7 +307,7 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
 
       {/* Search Button (only when not controlled) */}
       {!isControlled && (
-        <button onClick={handleSearch} className="btn-primary h-[50px] px-8">
+        <button onClick={handleSearch} className="btn-primary h-[48px] px-8 shadow-md">
           <Search className="w-5 h-5" />
           Search
         </button>

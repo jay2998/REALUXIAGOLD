@@ -4,13 +4,17 @@ import { useRoute } from '@react-navigation/native';
 import { MapPin, Bed, Bath, Square, Phone, MessageCircle, ShieldCheck, Calendar } from 'lucide-react-native';
 import { getJson, formatPrice, getWhatsAppLink } from '../lib/api';
 import Toast from 'react-native-toast-message';
+import { useTheme } from '../context/ThemeContext';
+
+const GOLD = '#d4af37';
 
 const { width } = Dimensions.get('window');
-const GOLD = '#d4af37';
-const ROYAL_BLUE = '#1e3a8a';
 
 export default function PropertyDetailsScreen() {
   const route = useRoute();
+  const { colors } = useTheme();
+  const GOLD = colors?.gold || '#d4af37';
+
   const { propertyId } = route.params || {};
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -38,11 +42,11 @@ export default function PropertyDetailsScreen() {
 
   if (loading) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: colors?.bg }]}>
         <View style={{ padding: 16 }}>
-          <View style={{ height: 250, backgroundColor: '#1e293b', borderRadius: 16 }} />
-          <View style={{ height: 24, backgroundColor: '#1e293b', borderRadius: 4, width: '70%', marginTop: 16 }} />
-          <View style={{ height: 16, backgroundColor: '#1e293b', borderRadius: 4, width: '50%', marginTop: 8 }} />
+          <View style={{ height: 250, backgroundColor: colors?.card, borderRadius: 16 }} />
+          <View style={{ height: 24, backgroundColor: colors?.card, borderRadius: 4, width: '70%', marginTop: 16 }} />
+          <View style={{ height: 16, backgroundColor: colors?.card, borderRadius: 4, width: '50%', marginTop: 8 }} />
         </View>
       </View>
     );
@@ -50,9 +54,9 @@ export default function PropertyDetailsScreen() {
 
   if (!property) {
     return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
-        <Text style={{ color: '#94a3b8', fontSize: 18, fontWeight: '700', marginBottom: 8 }}>Property Not Found</Text>
-        <Text style={{ color: '#475569', fontSize: 14, textAlign: 'center' }}>This property may have been removed or does not exist.</Text>
+      <View style={[styles.container, { backgroundColor: colors?.bg, justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
+        <Text style={{ color: colors?.text, fontSize: 18, fontWeight: '700', marginBottom: 8 }}>Property Not Found</Text>
+        <Text style={{ color: colors?.muted, fontSize: 14, textAlign: 'center' }}>This property may have been removed or does not exist.</Text>
       </View>
     );
   }
@@ -65,7 +69,7 @@ export default function PropertyDetailsScreen() {
   const waLink = getWhatsAppLink(agent.phone, `Hi ${agent.name}, I am interested in your property: ${property.title}`);
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={[styles.container, { backgroundColor: colors?.bg }]}>
       {/* Image Gallery */}
       <View style={styles.imageContainer}>
         <Image source={{ uri: images[selectedImage] }} style={styles.mainImage} resizeMode="cover" />
@@ -84,49 +88,49 @@ export default function PropertyDetailsScreen() {
       </View>
 
       {/* Details */}
-      <View style={styles.details}>
-        <Text style={styles.price}>{formatPrice(property.price)}</Text>
-        <Text style={styles.title}>{property.title}</Text>
+      <View style={[styles.details, { backgroundColor: colors?.bg }]}>
+        <Text style={[styles.price, { color: GOLD }]}>{formatPrice(property.price)}</Text>
+        <Text style={[styles.title, { color: colors?.text }]}>{property.title}</Text>
         <View style={styles.locationRow}>
           <MapPin size={14} color={GOLD} />
-          <Text style={styles.locationText}>{property.location}, {property.city}</Text>
+          <Text style={[styles.locationText, { color: colors?.muted }]}>{property.location}, {property.city}</Text>
         </View>
         {property.address && (
-          <Text style={styles.address}>{property.address}</Text>
+          <Text style={[styles.address, { color: colors?.muted }]}>{property.address}</Text>
         )}
 
         {/* Specs */}
         <View style={styles.specsRow}>
-          <View style={styles.specBox}>
+          <View style={[styles.specBox, { backgroundColor: colors?.card, borderColor: colors?.border }]}>
             <Bed size={20} color={GOLD} />
-            <Text style={styles.specValue}>{property.beds}</Text>
-            <Text style={styles.specLabel}>Beds</Text>
+            <Text style={[styles.specValue, { color: colors?.text }]}>{property.beds}</Text>
+            <Text style={[styles.specLabel, { color: colors?.muted }]}>Beds</Text>
           </View>
-          <View style={styles.specBox}>
+          <View style={[styles.specBox, { backgroundColor: colors?.card, borderColor: colors?.border }]}>
             <Bath size={20} color={GOLD} />
-            <Text style={styles.specValue}>{property.baths}</Text>
-            <Text style={styles.specLabel}>Baths</Text>
+            <Text style={[styles.specValue, { color: colors?.text }]}>{property.baths}</Text>
+            <Text style={[styles.specLabel, { color: colors?.muted }]}>Baths</Text>
           </View>
-          <View style={styles.specBox}>
+          <View style={[styles.specBox, { backgroundColor: colors?.card, borderColor: colors?.border }]}>
             <Square size={20} color={GOLD} />
-            <Text style={styles.specValue}>{property.size || '-'}</Text>
-            <Text style={styles.specLabel}>Area</Text>
+            <Text style={[styles.specValue, { color: colors?.text }]}>{property.size || '-'}</Text>
+            <Text style={[styles.specLabel, { color: colors?.muted }]}>Area</Text>
           </View>
-          <View style={styles.specBox}>
+          <View style={[styles.specBox, { backgroundColor: colors?.card, borderColor: colors?.border }]}>
             <Calendar size={20} color={GOLD} />
-            <Text style={styles.specValue}>{new Date(property.createdAt).toLocaleDateString()}</Text>
-            <Text style={styles.specLabel}>Listed</Text>
+            <Text style={[styles.specValue, { color: colors?.text }]}>{new Date(property.createdAt).toLocaleDateString()}</Text>
+            <Text style={[styles.specLabel, { color: colors?.muted }]}>Listed</Text>
           </View>
         </View>
 
         {/* Amenities */}
         {property.amenities?.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Amenities</Text>
+            <Text style={[styles.sectionTitle, { color: colors?.text }]}>Amenities</Text>
             <View style={styles.amenitiesRow}>
               {property.amenities.map(a => (
-                <View key={a} style={styles.amenityChip}>
-                  <Text style={styles.amenityText}>{a}</Text>
+                <View key={a} style={[styles.amenityChip, { backgroundColor: colors?.card, borderColor: colors?.border }]}>
+                  <Text style={[styles.amenityText, { color: colors?.muted }]}>{a}</Text>
                 </View>
               ))}
             </View>
@@ -178,10 +182,10 @@ export default function PropertyDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#030712' },
+  container: { flex: 1, backgroundColor: '#ffffff' },
   imageContainer: { position: 'relative' },
   mainImage: { width, height: 300 },
-  typeOverlay: { position: 'absolute', top: 16, left: 16, backgroundColor: ROYAL_BLUE, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: GOLD },
+  typeOverlay: { position: 'absolute', top: 16, left: 16, backgroundColor: GOLD, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: GOLD },
   typeText: { color: '#fff', fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
   thumbnailStrip: { position: 'absolute', bottom: 12, left: 12, right: 0 },
   thumb: { width: 60, height: 60, borderRadius: 8, marginRight: 8, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' },
@@ -191,25 +195,25 @@ const styles = StyleSheet.create({
   price: { color: GOLD, fontSize: 24, fontWeight: '800', marginBottom: 6 },
   title: { color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 6 },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-  locationText: { color: '#94a3b8', fontSize: 14 },
-  address: { color: '#64748b', fontSize: 13, marginBottom: 12 },
+  locationText: { color: '#475569', fontSize: 14 },
+  address: { color: '#475569', fontSize: 13, marginBottom: 12 },
   specsRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 16 },
-  specBox: { backgroundColor: '#0f172a', borderRadius: 12, padding: 12, alignItems: 'center', width: '23%', borderWidth: 1, borderColor: '#1e293b' },
+  specBox: { backgroundColor: '#ffffff', borderRadius: 12, padding: 12, alignItems: 'center', width: '23%', borderWidth: 1, borderColor: '#e2e8f0' },
   specValue: { color: '#fff', fontSize: 13, fontWeight: '700', marginTop: 6 },
-  specLabel: { color: '#64748b', fontSize: 10, marginTop: 2 },
+  specLabel: { color: '#475569', fontSize: 10, marginTop: 2 },
   section: { marginTop: 16 },
   sectionTitle: { color: '#fff', fontSize: 16, fontWeight: '700', marginBottom: 10 },
-  description: { color: '#94a3b8', fontSize: 14, lineHeight: 22 },
+  description: { color: '#475569', fontSize: 14, lineHeight: 22 },
   amenitiesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  amenityChip: { backgroundColor: '#0f172a', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6, borderWidth: 1, borderColor: '#1e293b' },
-  amenityText: { color: '#94a3b8', fontSize: 12, fontWeight: '600' },
-  agentCard: { backgroundColor: '#0f172a', borderRadius: 16, padding: 16, marginTop: 20, borderWidth: 1, borderColor: '#1e293b' },
+  amenityChip: { backgroundColor: '#ffffff', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6, borderWidth: 1, borderColor: '#e2e8f0' },
+  amenityText: { color: '#475569', fontSize: 12, fontWeight: '600' },
+  agentCard: { backgroundColor: '#ffffff', borderRadius: 16, padding: 16, marginTop: 20, borderWidth: 1, borderColor: '#e2e8f0' },
   agentHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  agentAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: ROYAL_BLUE, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: GOLD },
+  agentAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: GOLD },
   agentAvatarText: { color: '#fff', fontSize: 18, fontWeight: '700' },
   agentName: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  agentRole: { color: '#64748b', fontSize: 12, marginTop: 2 },
-  callBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: ROYAL_BLUE, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: GOLD },
+  agentRole: { color: '#475569', fontSize: 12, marginTop: 2 },
+  callBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: GOLD, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: GOLD },
   callBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
   waBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#22c55e', padding: 12, borderRadius: 12 },
   waBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },

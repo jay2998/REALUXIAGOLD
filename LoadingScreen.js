@@ -6,7 +6,7 @@ import Colors from './Colors';
 const LoadingScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
       <View style={styles.logoFrame}>
         <View style={styles.logoIcon}>
           <Crown size={56} color={Colors.gold} strokeWidth={1.5} />
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     borderWidth: 2,
     borderColor: 'rgba(212, 175, 55, 0.3)',
-    backgroundColor: Colors.royalBlue,
+    backgroundColor: Colors.gold,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   brandText: {
     fontSize: 28,
     fontWeight: '900',
-    color: '#ffffff',
+    color: '#0f172a',
     letterSpacing: 2,
   },
   brandGold: {

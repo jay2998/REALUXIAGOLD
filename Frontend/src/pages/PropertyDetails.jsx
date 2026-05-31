@@ -3,14 +3,14 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   Bath, Bed, Building2, MapPin, Phone, Square, ChevronLeft,
   CheckCircle2, ShieldCheck, Mail, MessageCircle, Share2, Heart,
-  ImageOff, Loader2, CalendarDays, MessageSquareText
+  ImageOff, Loader2, CalendarDays, MessageSquareText, ArrowRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { PropertyDetailsSkeleton } from '../components/LoadingSkeleton';
 import { getJson } from '../lib/api';
-import { formatPrice, formatPhone, getWhatsAppLink, truncate, formatDate } from '../lib/utils';
+import { formatPrice, formatPhone, getWhatsAppLink, truncate } from '../lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import Lightbox from 'yet-another-react-lightbox';
 import 'yet-another-react-lightbox/styles.css';
@@ -53,22 +53,7 @@ const PropertyDetails = () => {
     setIsSaved(false);
   }, [id]);
 
-  const error = queryError?.message;
-
-  if (loading) {
-    return (
-      // Use a fragment to avoid extra div if Navbar/Footer are already full-width
-      <>
-        <Navbar />
-        <div className="min-h-screen bg-[#030712]">
-          <PropertyDetailsSkeleton />
-        </div>
-        <Footer />
-      </>
-    );
-  }
-
-  // Fetch similar properties
+  // Fetch similar properties (must be before any early returns)
   useEffect(() => {
     if (property?.city && id) {
       setLoadingSimilar(true);
@@ -79,9 +64,23 @@ const PropertyDetails = () => {
     }
   }, [property?.city, id]);
 
+  if (loading) {
+    return (
+      <>
+        <Navbar />
+        <div className="min-h-screen bg-theme-bg">
+          <PropertyDetailsSkeleton />
+        </div>
+        <Footer />
+      </>
+    );
+  }
+
+  const error = queryError?.message;
+
   if (error || !property) {
     return (
-      <div className="min-h-screen bg-[#030712]">
+      <div className="min-h-screen bg-theme-bg">
         <Navbar />
         <PropertyDetailsSkeleton />
         <Footer />
@@ -123,28 +122,33 @@ const PropertyDetails = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712]">
+    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
+      {/* Background orbs */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-1/4 -left-48 w-96 h-96 bg-orb-primary rounded-full" />
+        <div className="absolute -bottom-48 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
+      </div>
       <Navbar />
 
-      <main className="pt-28 pb-20">
+      <main className="pt-28 pb-24 lg:pb-20 relative z-10">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-sm text-slate-500 mb-6">
-            <button onClick={() => navigate(-1)} className="hover:text-white transition-colors flex items-center gap-1">
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 overflow-hidden">
+            <button onClick={() => navigate(-1)} className="hover:text-white transition-colors flex items-center gap-1 shrink-0">
               <ChevronLeft className="w-4 h-4" />
               Back
             </button>
-            <span>/</span>
-            <Link to="/search" className="hover:text-white transition-colors">Properties</Link>
-            <span>/</span>
-            <span className="text-slate-400 truncate max-w-[200px]">{property.title}</span>
+            <span className="shrink-0">/</span>
+            <Link to="/search" className="hover:text-white transition-colors shrink-0">Properties</Link>
+            <span className="shrink-0">/</span>
+            <span className="text-slate-500 truncate min-w-0">{property.title}</span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_0.9fr] gap-10 relative">
             <section className="space-y-6">
               {/* Image Gallery */}
               <div className="space-y-3 relative">
-                <div className="relative rounded-[2rem] overflow-hidden bg-slate-900 aspect-[16/10]">
+                <div className="relative rounded-[2rem] overflow-hidden bg-slate-200 aspect-[16/10]">
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={activeImage}
@@ -159,7 +163,7 @@ const PropertyDetails = () => {
                     />
                   </AnimatePresence>
                   {imgError[activeImage] && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-slate-800">
+                    <div className="absolute inset-0 flex items-center justify-center bg-slate-200">
                       <ImageOff className="w-12 h-12 text-slate-600" />
                     </div>
                   )}
@@ -203,7 +207,7 @@ const PropertyDetails = () => {
                         key={idx}
                         onClick={() => setActiveImage(idx)}
                         className={`relative shrink-0 w-24 h-16 rounded-xl overflow-hidden border-2 transition-all ${
-                          activeImage === idx ? 'border-primary-500' : 'border-transparent hover:border-slate-600'
+                          activeImage === idx ? 'border-primary-500' : 'border-transparent hover:border-slate-300'
                         }`}
                       >
                         <img src={img} alt="" className="w-full h-full object-cover" />
@@ -227,11 +231,11 @@ const PropertyDetails = () => {
               <div className="glass-card p-8 rounded-[2rem]">
                 <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
                   <div className="flex-1">
-                    <p className="text-primary-400 font-semibold uppercase tracking-[0.2em] text-sm mb-2">
+                    <p className="text-primary-600 font-semibold uppercase tracking-[0.2em] text-sm mb-2">
                       {property.category} · For {property.type}
                     </p>
-                    <h1 className="text-3xl md:text-4xl font-bold text-white">{property.title}</h1>
-                    <div className="flex items-center gap-2 text-slate-400 mt-3">
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-theme-text break-words">{property.title}</h1>
+                    <div className="flex items-center gap-2 text-slate-500 mt-3">
                       <MapPin className="w-4 h-4 text-primary-500" />
                       <span>{property.location}, {property.city}</span>
                     </div>
@@ -243,9 +247,9 @@ const PropertyDetails = () => {
                     )}
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-primary-400">{priceDisplay}</div>
+                    <div className="text-3xl font-bold text-primary-600">{priceDisplay}</div>
                     {property.isVerified && (
-                      <span className="inline-flex items-center gap-1 text-xs text-emerald-400 mt-2">
+                      <span className="inline-flex items-center gap-1 text-xs text-emerald-600 mt-2">
                         <ShieldCheck className="w-3 h-3" />
                         Verified Listing
                       </span>
@@ -260,29 +264,29 @@ const PropertyDetails = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="glass-card p-4 rounded-2xl text-center">
                     <Bed className="w-5 h-5 text-primary-500 mb-2 mx-auto" />
-                    <p className="text-slate-400 text-sm">Bedrooms</p>
-                    <p className="text-white font-semibold text-lg">{property.beds || 0}</p>
+                    <p className="text-slate-500 text-sm">Bedrooms</p>
+                    <p className="text-theme-text font-semibold text-lg">{property.beds || 0}</p>
                   </div>
                   <div className="glass-card p-4 rounded-2xl text-center">
                     <Bath className="w-5 h-5 text-primary-500 mb-2 mx-auto" />
-                    <p className="text-slate-400 text-sm">Bathrooms</p>
-                    <p className="text-white font-semibold text-lg">{property.baths || 0}</p>
+                    <p className="text-slate-500 text-sm">Bathrooms</p>
+                    <p className="text-theme-text font-semibold text-lg">{property.baths || 0}</p>
                   </div>
                   <div className="glass-card p-4 rounded-2xl text-center">
                     <Square className="w-5 h-5 text-primary-500 mb-2 mx-auto" />
-                    <p className="text-slate-400 text-sm">Area</p>
-                    <p className="text-white font-semibold text-lg">{property.size || 'N/A'}</p>
+                    <p className="text-slate-500 text-sm">Area</p>
+                    <p className="text-theme-text font-semibold text-lg">{property.size || 'N/A'}</p>
                   </div>
                   <div className="glass-card p-4 rounded-2xl text-center">
                     <Building2 className="w-5 h-5 text-primary-500 mb-2 mx-auto" />
-                    <p className="text-slate-400 text-sm">Category</p>
-                    <p className="text-white font-semibold text-lg">{property.category}</p>
+                    <p className="text-slate-500 text-sm">Category</p>
+                    <p className="text-theme-text font-semibold text-lg">{property.category}</p>
                   </div>
                 </div>
 
                 <div className="mt-8">
-                  <h2 className="text-2xl font-bold text-white mb-4">About This Property</h2>
-                  <p className="text-slate-400 leading-7 whitespace-pre-line">
+                  <h2 className="text-2xl font-bold text-theme-text mb-4">About This Property</h2>
+                  <p className="text-slate-500 leading-7 whitespace-pre-line">
                     {showFullDescription ? property.description : truncate(property.description, 300)}
                   </p>
                   {property.description && property.description.length > 300 && (
@@ -297,13 +301,13 @@ const PropertyDetails = () => {
 
                 {/* Amenities Section */}
                 {property.amenities?.length > 0 && (
-                  <div className="mt-8 border-t border-slate-800 pt-8">
-                    <h2 className="text-xl font-bold text-white mb-4">Key Amenities</h2>
+                  <div className="mt-8 border-t border-theme-border pt-8">
+                    <h2 className="text-xl font-bold text-theme-text mb-4">Key Amenities</h2>
                     <div className="flex flex-wrap gap-3">
                       {property.amenities.map((amenity) => (
                         <span
                           key={amenity}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-slate-300 text-sm"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100/60 border border-slate-200 text-theme-text text-sm"
                         >
                           <CheckCircle2 className="w-4 h-4 text-primary-500" />
                           {amenity}
@@ -315,8 +319,8 @@ const PropertyDetails = () => {
 
                 {/* Map Section */}
                 {property.lat && property.lng && (
-                  <div className="mt-8 border-t border-slate-800 pt-8">
-                    <h2 className="text-xl font-bold text-white mb-4">Location on Map</h2>
+                  <div className="mt-8 border-t border-theme-border pt-8">
+                    <h2 className="text-xl font-bold text-theme-text mb-4">Location on Map</h2>
                     <div className="h-80 rounded-2xl overflow-hidden">
                       <MapContainer
                         center={[property.lat, property.lng]}
@@ -342,33 +346,33 @@ const PropertyDetails = () => {
             {/* Agent Sidebar */}
             <aside className="space-y-6">
               <div className="glass-card p-8 rounded-[2rem]">
-                <h2 className="text-2xl font-bold text-white mb-6">Contact Agent</h2>
+                <h2 className="text-2xl font-bold text-theme-text mb-6">Contact Agent</h2>
 
                 {agent ? (
                   <div className="space-y-6">
                     <div className="flex items-center gap-4">
-                      <div className="w-16 h-16 rounded-2xl bg-primary-600/20 flex items-center justify-center text-primary-400 text-xl font-bold">
+                      <div className="w-16 h-16 rounded-2xl bg-primary-600/20 flex items-center justify-center text-primary-600 text-xl font-bold">
                         {agent.name?.charAt(0).toUpperCase() || 'A'}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-lg font-bold text-white">{agent.name}</h3>
+                          <h3 className="text-lg font-bold text-theme-text">{agent.name}</h3>
                           {agent.role === 'AGENT' && (
                             <ShieldCheck className="w-4 h-4 text-primary-500" />
                           )}
                         </div>
-                        <p className="text-slate-400 text-sm">{agent.role === 'agent' ? 'Verified Agent' : 'Member'}</p>
+                        <p className="text-slate-500 text-sm">{agent.role === 'AGENT' ? 'Verified Agent' : 'Member'}</p>
                       </div>
                     </div>
 
-                    <div className="space-y-3 pt-4 border-t border-slate-800">
+                    <div className="space-y-3 pt-4 border-t border-slate-200">
                       {agent.phone && (
-                        <div className="flex items-center gap-3 text-slate-300">
+                        <div className="flex items-center gap-3 text-theme-text">
                           <Phone className="w-4 h-4 text-primary-500" />
                           <span className="text-sm">{formatPhone(agent.phone)}</span>
                         </div>
                       )}
-                      <div className="flex items-center gap-3 text-slate-300">
+                      <div className="flex items-center gap-3 text-theme-text">
                         <Mail className="w-4 h-4 text-primary-500" />
                         <span className="text-sm">{agent.email}</span>
                       </div>
@@ -398,7 +402,7 @@ const PropertyDetails = () => {
                           rel="noopener noreferrer"
                           className="btn-secondary w-full border-emerald-500/30 hover:bg-emerald-500/10 hover:border-emerald-500/40"
                         >
-                          <MessageCircle className="w-4 h-4 text-emerald-400" />
+<MessageCircle className="w-4 h-4 text-emerald-600" />
                           WhatsApp
                         </a>
                       )}
@@ -419,11 +423,11 @@ const PropertyDetails = () => {
 
               {/* Safety Tips */}
               <div className="glass-card p-6 rounded-[2rem]">
-                <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
+                <h3 className="text-lg font-bold text-theme-text mb-3 flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-primary-500" />
                   Safety Tips
                 </h3>
-                <ul className="space-y-2 text-sm text-slate-400">
+                <ul className="space-y-2 text-sm text-slate-500">
                   <li className="flex gap-2">
                     <span className="text-primary-500">•</span>
                     Always visit the property in person before paying.
@@ -448,7 +452,7 @@ const PropertyDetails = () => {
             <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
               <div>
                 <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">More Options</span>
-                <h2 className="text-3xl font-bold text-white mt-2">Similar Properties in {property.city}</h2>
+                <h2 className="text-3xl font-bold text-theme-text mt-2">Similar Properties in {property.city}</h2>
               </div>
               <button onClick={() => navigate(`/search?city=${property.city}`)} className="btn-secondary">
                 View All
@@ -473,8 +477,8 @@ const PropertyDetails = () => {
         )}
       </main>
 
-      {/* Sticky Mobile CTA (appears on small screens) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#030712] border-t border-slate-800 p-4 z-50 shadow-lg">
+      {/* Sticky Mobile CTA */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-theme-nav border-t border-theme-border p-4 z-50 shadow-lg">
         <div className="flex gap-3">
           <button
             onClick={() => navigate('/chat', { state: { recipientId: agent?.id, name: agent?.name } })}
@@ -489,7 +493,7 @@ const PropertyDetails = () => {
               rel="noopener noreferrer"
               className="btn-secondary flex-1 border-emerald-500/30 hover:bg-emerald-500/10 hover:border-emerald-500/40"
             >
-              <MessageCircle className="w-4 h-4 text-emerald-400" /> WhatsApp
+              <MessageCircle className="w-4 h-4 text-emerald-600" /> WhatsApp
             </a>
           )}
         </div>

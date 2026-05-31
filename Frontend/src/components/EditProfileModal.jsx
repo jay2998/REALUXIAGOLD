@@ -79,11 +79,11 @@ const EditProfileModal = ({ isOpen, onClose }) => {
             <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white">
               <X size={20} />
             </button>
-            <h2 className="text-3xl font-bold text-white mb-6">Edit Profile</h2>
+            <h2 className="text-3xl font-bold text-theme-text mb-6">Edit Profile</h2>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-300 ml-1">Full Name</label>
+                <label className="text-sm font-medium text-slate-600 ml-1">Full Name</label>
                 <div className="relative">
                   <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
                   <input type="text" placeholder="John Doe" className={`input-field pl-12 ${errors.name ? 'border-rose-500' : ''}`} {...register('name')} />
@@ -92,7 +92,7 @@ const EditProfileModal = ({ isOpen, onClose }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-300 ml-1">Phone Number</label>
+                <label className="text-sm font-medium text-slate-600 ml-1">Phone Number</label>
                 <div className="relative">
                   <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
                   <input type="tel" placeholder="+92 3XX XXXXXXX" className={`input-field pl-12 ${errors.phone ? 'border-rose-500' : ''}`} {...register('phone')} />
@@ -101,7 +101,7 @@ const EditProfileModal = ({ isOpen, onClose }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-300 ml-1">City</label>
+                <label className="text-sm font-medium text-slate-600 ml-1">City</label>
                 <div className="relative">
                   <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
                   <select className="input-field pl-12 appearance-none" {...register('city')}>

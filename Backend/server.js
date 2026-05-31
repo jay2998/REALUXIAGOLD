@@ -8,10 +8,20 @@ const dotenv = require('dotenv');
 const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const { PrismaClient } = require('./generated/prisma');
+const messageService = require('./src/services/message.service');
+
 const logger = require('./utils/logger');
 const errorHandler = require('./utils/errorHandler');
 
 dotenv.config();
+
+// Debug: confirm DATABASE_URL is loaded (avoid printing password)
+if (process.env.DATABASE_URL) {
+  const safeUrl = process.env.DATABASE_URL.replace(/(\/\/[^:]+):([^@]+)@/, '$1:***@');
+  logger && logger.info && logger.info(`[env] DATABASE_URL loaded: ${safeUrl}`);
+} else {
+  console.log('[env] DATABASE_URL is NOT set');
+}
 
 process.on('uncaughtException', (err) => {
   logger.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
@@ -25,7 +35,7 @@ const server = http.createServer(app);
 // Initialize Socket.io
 const io = new Server(server, {
   cors: {
-    origin: ["http://localhost:5173", "http://localhost:3000"],
+    origin: ["http://localhost:5173", "http://localhost:3000", "http://192.168.100.9:5000", "http://192.168.100.9:8081"],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true
   }
@@ -36,11 +46,14 @@ app.locals.io = io;
 
 const prisma = new PrismaClient();
 const PORT = process.env.PORT || 5002;
+// NOTE: Keep PORT consistent with client EXPO_PUBLIC_API_BASE_URL (/api/health uses this PORT)
+// If you change this, also update the client base URL.
+
 
 // 1. Security & Logging Middleware
 app.use(helmet());
 app.use(cors({
-  origin: ["http://localhost:5173", "http://localhost:3000"],
+  origin: ["http://localhost:5173", "http://localhost:3000", "http://192.168.100.9:5000", "http://192.168.100.9:8081"],
   credentials: true
 }));
 
@@ -49,6 +62,10 @@ app.use((req, res, next) => {
   req.requestId = Math.random().toString(36).substring(7);
   next();
 });
+
+// Morgan token for requestId (prevents crash: "tokens.requestId is not a function")
+morgan.token('requestId', (req) => req.requestId);
+
 app.use(morgan('[:date[iso]] :requestId :method :url :status :response-time ms'));
 
 // 2. Body Parsers with limits
@@ -77,10 +94,13 @@ app.use('/api/auth', authLimiter);
 const authRoutes = require('./authRoutes');
 const propertyRoutes = require('./propertyRoutes');
 const messageRoutes = require('./messageRoutes');
+const geocodingRoutes = require('./src/routes/geocoding.routes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api', geocodingRoutes);
+
 
 // Health Check
 app.get('/api/health', async (req, res) => {
@@ -138,9 +158,10 @@ const shutdown = async () => {
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
-const runningServer = server.listen(PORT, () => {
-  logger.info(`🚀 Realuxia Gold Backend running on http://localhost:${PORT}`);
+const runningServer = server.listen(PORT, '0.0.0.0', () => {
+  logger.info(`🚀 Realuxia Gold Backend running on http://0.0.0.0:${PORT}`);
   logger.info(`📡 Socket.io features enabled`);
+  logger.info(`🌐 Accessible at http://192.168.100.9:${PORT}`);
 });
 
 process.on('unhandledRejection', (err) => {

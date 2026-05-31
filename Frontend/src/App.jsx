@@ -37,9 +37,9 @@ function App() {
         <Router>
           <ScrollToTop />
 
-          <div className="selection:bg-primary-500/30 selection:text-primary-200">
-            {/* Navbar fixed offset: web only (mobile uses absolute bottom) */}
-            <div className="pt-[72px] md:pt-0">
+          <div className="selection:bg-primary-500/30 selection:text-primary-200 bg-theme-bg min-h-screen">
+            {/* Navbar fixed top offset */}
+            <div className="pt-[72px]">
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/search" element={<Search />} />

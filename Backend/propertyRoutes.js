@@ -9,8 +9,11 @@ router.get('/mine', protect, propertyController.getMine);
 router.get('/saved', protect, propertyController.getSaved);
 router.get('/:id', propertyController.getById);
 
-router.post('/', protect, propertyController.upload, propertyController.create);
-router.put('/:id', protect, propertyController.upload, propertyController.update);
+const uploadToCloudinary = require('./src/middlewares/uploadToCloudinary');
+
+router.post('/', protect, uploadToCloudinary.array('images', 6), propertyController.create);
+router.put('/:id', protect, uploadToCloudinary.array('images', 6), propertyController.update);
+
 router.patch('/:id/status', protect, propertyController.toggleStatus);
 router.patch('/:id/featured', protect, propertyController.toggleFeatured);
 router.delete('/:id', protect, propertyController.remove);

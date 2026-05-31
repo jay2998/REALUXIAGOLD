@@ -31,7 +31,7 @@ const getConversation = catchAsync(async (req, res) => {
 });
 
 const listConversations = catchAsync(async (req, res) => {
-  const conversations = await messageService.listConversations(req.user.id);
+  const conversations = await messageService.getConversations(req.user.id);
   res.json(conversations);
 });
 

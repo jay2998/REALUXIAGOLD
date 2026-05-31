@@ -49,6 +49,23 @@ export const postFormData = async (path, formData, token) => {
   return response.json();
 };
 
+export const putJson = async (path, body, token) => {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+
+  return response.json();
+};
+
 export const patchJson = async (path, body, token) => {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'PATCH',

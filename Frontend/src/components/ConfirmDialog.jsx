@@ -20,9 +20,9 @@ const ConfirmDialog = ({ isOpen, onClose, onConfirm, title, message, confirmText
             exit={{ scale: 0.9, y: 50 }}
             className="glass-card p-8 rounded-3xl w-full max-w-sm text-center relative"
           >
-            <AlertTriangle className="w-12 h-12 text-rose-400 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-2">{title}</h2>
-            <p className="text-slate-400 mb-8">{message}</p>
+            <AlertTriangle className="w-12 h-12 text-rose-600 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-theme-text mb-2">{title}</h2>
+            <p className="text-slate-500 mb-8">{message}</p>
 
             <div className="flex gap-3 justify-center">
               <button onClick={onClose} className="btn-secondary px-6 py-3">

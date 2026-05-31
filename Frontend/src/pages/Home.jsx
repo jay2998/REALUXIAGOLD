@@ -8,7 +8,7 @@ import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
 import { motion } from 'framer-motion';
 import { ArrowRight, Shield, Award, Users, Search, TrendingUp, Building2, MessageSquare, CheckCircle2, Star } from 'lucide-react';
 import { getJson } from '../lib/api';
-import { formatPrice } from '../lib/utils';
+
 
 const Home = () => {
   const navigate = useNavigate();
@@ -163,15 +163,18 @@ const Home = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#030712]">
+    <div className="min-h-screen bg-theme-bg text-theme-text">
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative min-h-[85vh] flex items-center justify-center pt-20 overflow-hidden">
+      <section className="relative min-h-[90vh] flex items-center justify-center pt-20 overflow-hidden bg-gradient-to-b from-primary-950/5 via-white to-white">
         {/* Animated Background Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-primary-900/20 via-transparent to-transparent z-0" />
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary-600/10 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute top-1/2 -right-24 w-80 h-80 bg-accent-gold/5 rounded-full blur-[100px] animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary-900/10 via-transparent to-transparent z-0" />
+        <div className="absolute inset-0 pointer-events-none z-0">
+          <div className="absolute -top-48 -left-48 w-96 h-96 bg-orb-primary rounded-full animate-pulse" />
+          <div className="absolute -bottom-48 -right-48 w-[32rem] h-[32rem] bg-orb-gold rounded-full animate-pulse" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[40rem] h-[40rem] bg-orb-primary rounded-full animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
         
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10 w-full">
           <div className="text-center mb-12">
@@ -186,7 +189,7 @@ const Home = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.1 }}
-              className="text-5xl md:text-7xl font-extrabold mb-8 leading-tight"
+              className="text-4xl sm:text-5xl md:text-7xl font-extrabold mb-6 sm:mb-8 leading-tight text-balance"
             >
               Find Your <span className="premium-gradient-text">Dream Home</span> <br className="hidden md:block" />
               In Pakistan's Finest Societies
@@ -195,7 +198,7 @@ const Home = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-10"
+              className="text-theme-text text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-8 sm:mb-10"
             >
               Discover exclusive listings in DHA, Bahria Town, Gulberg & more. 
               The most trusted platform for buying, selling and renting premium properties across Pakistan.
@@ -216,150 +219,165 @@ const Home = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="flex flex-wrap justify-center gap-8 mt-12"
+            className="flex flex-wrap justify-center gap-6 sm:gap-10 mt-12"
           >
-            <div className="flex items-center gap-2 text-slate-400">
-              <Building2 className="w-4 h-4 text-[#d4af37]" />
-              <span className="text-sm"><strong className="text-white">{stats.total}+</strong> Listings</span>
+            <div className="flex items-center gap-2.5 bg-white/80 backdrop-blur-sm border border-slate-200/60 rounded-xl px-4 py-2.5 shadow-sm">
+              <Building2 className="w-5 h-5 text-[#d4af37]" />
+              <span className="text-sm font-medium text-slate-600"><strong className="text-slate-800">{stats.total}+</strong> Listings</span>
             </div>
-            <div className="flex items-center gap-2 text-slate-400">
-              <MapPinIcon className="w-4 h-4 text-[#d4af37]" />
-              <span className="text-sm"><strong className="text-white">{stats.cities}</strong> Cities</span>
+            <div className="flex items-center gap-2.5 bg-white/80 backdrop-blur-sm border border-slate-200/60 rounded-xl px-4 py-2.5 shadow-sm">
+              <MapPinIcon className="w-5 h-5 text-[#d4af37]" />
+              <span className="text-sm font-medium text-slate-600"><strong className="text-slate-800">{stats.cities}</strong> Cities</span>
             </div>
-            <div className="flex items-center gap-2 text-slate-400">
-              <Users className="w-4 h-4 text-[#d4af37]" />
-              <span className="text-sm"><strong className="text-white">{stats.agents}</strong> Agents</span>
+            <div className="flex items-center gap-2.5 bg-white/80 backdrop-blur-sm border border-slate-200/60 rounded-xl px-4 py-2.5 shadow-sm">
+              <Users className="w-5 h-5 text-[#d4af37]" />
+              <span className="text-sm font-medium text-slate-600"><strong className="text-slate-800">{stats.agents}</strong> Agents</span>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Trust Badges */}
-      <section className="py-20 border-y border-slate-900 bg-slate-950/30">
-        <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-12 text-center text-slate-400">
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4 border-[#d4af37]/20">
-              <Shield className="w-8 h-8 text-[#d4af37]" />
-            </div>
-            <h3 className="text-white text-xl font-bold">Verified Listings</h3>
-            <p>Every property is manually verified to ensure authentic details and real photos.</p>
+      <section className="py-16 sm:py-20 bg-gradient-to-b from-slate-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Why Choose Us</span>
+            <h2 className="text-3xl sm:text-4xl font-bold mt-2 text-slate-800">Built on <span className="text-[#d4af37]">Trust</span></h2>
           </div>
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4 border-[#d4af37]/20">
-              <Award className="w-8 h-8 text-[#d4af37]" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="group flex flex-col items-center gap-4 p-8 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-lg hover:border-[#d4af37]/20 transition-all duration-300 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#d4af37]/10 to-[#d4af37]/5 flex items-center justify-center border border-[#d4af37]/10 group-hover:scale-110 group-hover:border-[#d4af37]/30 transition-all duration-300">
+                <Shield className="w-8 h-8 text-[#d4af37]" />
+              </div>
+              <h3 className="text-slate-800 text-xl font-bold">Verified Listings</h3>
+              <p className="text-slate-500 leading-relaxed">Every property is manually verified to ensure authentic details and real photos.</p>
             </div>
-            <h3 className="text-white text-xl font-bold">Premium Locations</h3>
-            <p>Access to properties in Pakistan's most elite housing societies and commercial hubs.</p>
-          </div>
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4 border-[#d4af37]/20">
-              <Users className="w-8 h-8 text-[#d4af37]" />
+            <div className="group flex flex-col items-center gap-4 p-8 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-lg hover:border-[#d4af37]/20 transition-all duration-300 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#d4af37]/10 to-[#d4af37]/5 flex items-center justify-center border border-[#d4af37]/10 group-hover:scale-110 group-hover:border-[#d4af37]/30 transition-all duration-300">
+                <Award className="w-8 h-8 text-[#d4af37]" />
+              </div>
+              <h3 className="text-slate-800 text-xl font-bold">Premium Locations</h3>
+              <p className="text-slate-500 leading-relaxed">Access to properties in Pakistan's most elite housing societies and commercial hubs.</p>
             </div>
-            <h3 className="text-white text-xl font-bold">Direct Agent Contact</h3>
-            <p>Chat or call verified agents directly via WhatsApp. No middlemen, no hidden fees.</p>
+            <div className="group flex flex-col items-center gap-4 p-8 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-lg hover:border-[#d4af37]/20 transition-all duration-300 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#d4af37]/10 to-[#d4af37]/5 flex items-center justify-center border border-[#d4af37]/10 group-hover:scale-110 group-hover:border-[#d4af37]/30 transition-all duration-300">
+                <Users className="w-8 h-8 text-[#d4af37]" />
+              </div>
+              <h3 className="text-slate-800 text-xl font-bold">Direct Agent Contact</h3>
+              <p className="text-slate-500 leading-relaxed">Chat or call verified agents directly via WhatsApp. No middlemen, no hidden fees.</p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* How It Works Section */}
-      <section className="py-24 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Process</span>
-          <h2 className="text-4xl font-bold mt-2">How Realuxia <span className="text-[#d4af37]">Works</span></h2>
-          <p className="text-slate-500 mt-4 max-w-xl mx-auto">Three simple steps to find, visit, and secure your next premium property investment.</p>
-        </div>
+      <section className="py-16 sm:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12 sm:mb-16">
+            <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Process</span>
+            <h2 className="text-3xl sm:text-4xl font-bold mt-2 text-slate-800">How Realuxia <span className="text-[#d4af37]">Works</span></h2>
+            <p className="text-slate-500 mt-4 max-w-xl mx-auto">Three simple steps to find, visit, and secure your next premium property investment.</p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          {/* Connector Line (Desktop Only) */}
-          <div className="hidden lg:block absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-slate-800 to-transparent -z-10" />
-          
-          {howItWorks.map((step, index) => (
-            <motion.div 
-              key={index}
-              whileHover={{ y: -5 }}
-              className="glass-card p-10 rounded-[2.5rem] text-center border-slate-900"
-            >
-              <div className={`w-20 h-20 rounded-3xl bg-slate-900 flex items-center justify-center mx-auto mb-8 shadow-2xl`}>
-                <step.icon className={`w-10 h-10 ${step.color}`} />
-              </div>
-              <h3 className="text-white text-xl font-bold mb-4">{step.title}</h3>
-              <p className="text-slate-400 leading-relaxed">{step.description}</p>
-            </motion.div>
-          ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+            {/* Connector Line (Desktop Only) */}
+            <div className="hidden lg:block absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent -z-10" />
+            
+            {howItWorks.map((step, index) => (
+              <motion.div 
+                key={index}
+                whileHover={{ y: -6 }}
+                className="group p-10 rounded-[2.5rem] text-center bg-white border border-slate-100 shadow-sm hover:shadow-xl hover:border-[#d4af37]/20 transition-all duration-300"
+              >
+                <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center mx-auto mb-8 shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300 ring-1 ring-slate-200/50">
+                  <step.icon className={`w-10 h-10 ${step.color}`} />
+                </div>
+                <div className="w-8 h-8 rounded-full bg-[#d4af37] text-white font-bold text-sm flex items-center justify-center mx-auto -mt-4 mb-6 shadow-md">
+                  {index + 1}
+                </div>
+                <h3 className="text-slate-800 text-xl font-bold mb-4">{step.title}</h3>
+                <p className="text-slate-500 leading-relaxed">{step.description}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Featured Properties */}
-      <section className="py-24 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-          <div>
-            <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Featured</span>
-            <h2 className="text-4xl font-bold mt-2">Latest Exclusive <span className="text-[#d4af37]">Listings</span></h2>
-          </div>
-          <button onClick={() => navigate('/search')} className="btn-secondary">
-            View All Properties
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(6)].map((_, i) => (
-              <PropertyCardSkeleton key={i} />
-            ))}
-          </div>
-        ) : featuredProperties.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-20">
-            <Search className="w-12 h-12 text-slate-700 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">No properties yet</h3>
-            <p className="text-slate-500 mb-6">Be the first to list a property on Realuxia Gold.</p>
-            <button onClick={() => navigate('/post-property')} className="btn-primary">
-              List Your Property
+      <section className="py-16 sm:py-24 bg-gradient-to-b from-white to-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-10 sm:mb-12 gap-6">
+            <div>
+              <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Featured</span>
+              <h2 className="text-3xl sm:text-4xl font-bold mt-2 text-slate-800">Latest Exclusive <span className="text-[#d4af37]">Listings</span></h2>
+            </div>
+            <button onClick={() => navigate('/search')} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-[#d4af37]/30 transition-all duration-200 shadow-sm text-sm whitespace-nowrap">
+              View All
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-        )}
+
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[...Array(6)].map((_, i) => (
+                <PropertyCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : featuredProperties.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredProperties.map((property) => (
+                <PropertyCard key={property.id} property={property} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20 bg-white rounded-2xl border border-slate-100 shadow-sm">
+              <Search className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-xl font-bold text-slate-800 mb-2">No properties yet</h3>
+              <p className="text-slate-500 mb-6">Be the first to list a property on Realuxia Gold.</p>
+              <button onClick={() => navigate('/post-property')} className="btn-primary">
+                List Your Property
+              </button>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Popular Cities */}
-      <section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="mb-12">
-          <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Explore</span>
-          <h2 className="text-4xl font-bold mt-2">Popular <span className="text-[#d4af37]">Cities</span></h2>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            { name: 'Lahore', count: '1,200+' },
-            { name: 'Islamabad', count: '850+' },
-            { name: 'Karachi', count: '2,100+' },
-            { name: 'Rawalpindi', count: '600+' },
-            { name: 'Gujranwala', count: '300+' },
-            { name: 'Multan', count: '250+' },
-          ].map((city) => (
-            <button
-              key={city.name}
-              onClick={() => navigate(`/search?city=${city.name}&type=sale`)}
-              className="glass-card p-6 rounded-2xl text-center hover:border-[#d4af37]/40 transition-all group"
-            >
-              <MapPinIcon className="w-8 h-8 text-[#d4af37] mx-auto mb-3 group-hover:scale-110 transition-transform" />
-              <h4 className="text-white font-bold">{city.name}</h4>
-              <p className="text-slate-500 text-sm mt-1">{city.count} listings</p>
-            </button>
-          ))}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10 sm:mb-12">
+            <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Explore</span>
+            <h2 className="text-3xl sm:text-4xl font-bold mt-2 text-slate-800">Popular <span className="text-[#d4af37]">Cities</span></h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {[
+              { name: 'Lahore', count: '1,200+' },
+              { name: 'Islamabad', count: '850+' },
+              { name: 'Karachi', count: '2,100+' },
+              { name: 'Rawalpindi', count: '600+' },
+              { name: 'Gujranwala', count: '300+' },
+              { name: 'Multan', count: '250+' },
+            ].map((city) => (
+              <button
+                key={city.name}
+                onClick={() => navigate(`/search?city=${city.name}&type=sale`)}
+                className="p-6 rounded-2xl text-center bg-white border border-slate-100 shadow-sm hover:shadow-lg hover:border-[#d4af37]/40 transition-all duration-300 group"
+              >
+                <MapPinIcon className="w-8 h-8 text-[#d4af37] mx-auto mb-3 group-hover:scale-110 transition-transform" />
+                <h4 className="text-slate-800 font-bold">{city.name}</h4>
+                <p className="text-slate-500 text-sm mt-1">{city.count} listings</p>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-24 bg-slate-950/50">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <div className="text-center mb-16">
+      <section className="py-16 sm:py-24 bg-gradient-to-b from-slate-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12 sm:mb-16">
             <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">Reviews</span>
-            <h2 className="text-4xl font-bold mt-2">What Our <span className="text-[#d4af37]">Clients Say</span></h2>
+            <h2 className="text-3xl sm:text-4xl font-bold mt-2 text-slate-800">What Our <span className="text-[#d4af37]">Clients Say</span></h2>
           </div>
 
           <div className="flex overflow-x-auto pb-12 gap-6 no-scrollbar snap-x snap-mandatory">
@@ -369,18 +387,18 @@ const Home = () => {
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                className="min-w-[300px] md:min-w-[400px] glass-card p-8 rounded-3xl snap-center"
+                className="min-w-[300px] md:min-w-[400px] p-8 rounded-3xl snap-center bg-white border border-slate-100 shadow-sm hover:shadow-lg transition-shadow duration-300"
               >
                 <div className="flex items-center gap-1 mb-6">
                   {[...Array(5)].map((_, j) => (
                     <Star key={j} className="w-4 h-4 text-[#d4af37] fill-[#d4af37]" />
                   ))}
                 </div>
-                <p className="text-slate-300 italic mb-8 leading-relaxed">"{t.content}"</p>
+                <p className="text-slate-600 italic mb-8 leading-relaxed">"{t.content}"</p>
                 <div className="flex items-center gap-4">
                   <img src={t.avatar} alt={t.name} className="w-12 h-12 rounded-full object-cover ring-2 ring-[#d4af37]/30" />
                   <div>
-                    <h4 className="text-white font-bold">{t.name}</h4>
+                    <h4 className="text-slate-800 font-bold">{t.name}</h4>
                     <p className="text-[#d4af37] text-xs font-semibold uppercase">{t.role}</p>
                   </div>
                 </div>
@@ -391,22 +409,28 @@ const Home = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-12 px-4">
-        <div className="max-w-7xl mx-auto rounded-[2rem] overflow-hidden relative">
+      <section className="py-16 sm:py-20 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto rounded-[2rem] overflow-hidden relative shadow-2xl">
           <img 
             src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&q=80" 
-            className="absolute inset-0 w-full h-full object-cover grayscale-[0.2]"
+            className="absolute inset-0 w-full h-full object-cover"
             alt="CTA"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#030712] via-[#030712]/80 to-transparent" />
-          <div className="relative z-10 p-12 md:p-24 max-w-2xl">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Are you a Real Estate Agent?</h2>
-            <p className="text-slate-200 text-lg mb-8">
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/80 to-slate-900/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
+          <div className="relative z-10 p-8 sm:p-12 md:p-24 max-w-2xl">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#d4af37]/20 border border-[#d4af37]/30 text-[#d4af37] text-xs font-bold uppercase tracking-wider mb-6">For Agents</span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6">Are you a Real Estate Agent?</h2>
+            <p className="text-slate-300 text-lg mb-8 leading-relaxed">
               Join Pakistan's fastest growing property network and showcase your listings to thousands of premium buyers.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link to="/register" className="btn-primary">Become an Agent</Link>
-              <button onClick={() => navigate('/search')} className="btn-secondary">Browse Listings</button>
+              <Link to="/register" className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-[#d4af37] to-yellow-600 hover:from-yellow-500 hover:to-[#d4af37] transition-all duration-300 shadow-lg shadow-[#d4af37]/30 active:scale-95">
+                Become an Agent
+              </Link>
+              <button onClick={() => navigate('/search')} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all duration-200 active:scale-95">
+                Browse Listings
+              </button>
             </div>
           </div>
         </div>

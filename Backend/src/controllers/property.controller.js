@@ -5,10 +5,7 @@ function getUser(req) {
   return req.user;
 }
 
-function upload(req, res, next) {
-  const upload = req.app.get('multer');
-  return upload.array('images', 6)(req, res, next);
-}
+
 
 const search = catchAsync(async (req, res) => {
   const properties = await propertyService.searchProperties(req.query);
@@ -79,7 +76,6 @@ const remove = catchAsync(async (req, res) => {
 });
 
 module.exports = {
-  upload,
   search,
   getSaved,
   toggleSave,
@@ -91,3 +87,4 @@ module.exports = {
   toggleFeatured,
   remove,
 };
+

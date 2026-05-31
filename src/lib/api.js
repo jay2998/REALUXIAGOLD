@@ -1,9 +1,21 @@
-// API base URL - reads from env or uses local network fallback
+/**
+ * API base URL - reads from env or uses a local fallback.
+ * Backend runs at PORT=5002 and mounts routes under /api.
+ */
 // For mobile testing, set EXPO_PUBLIC_API_BASE_URL to your computer's local IP + :5002
 // Example: http://192.168.1.100:5002/api
 let API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:5002/api').replace(/\/$/, '');
+
+// Normalize common typo: 192.1668.x.x -> 192.168.x.x
+API_BASE_URL = API_BASE_URL.replace('192.1668.100.9', '192.168.100.9');
+
 if (API_BASE_URL.endsWith('/api/v1')) {
   API_BASE_URL = API_BASE_URL.replace('/api/v1', '/api');
+}
+
+// Warn if base URL doesn't look like it targets the backend prefix.
+if (!API_BASE_URL.includes('/api')) {
+  console.warn('[API] API_BASE_URL does not include /api prefix:', API_BASE_URL);
 }
 
 // DEBUG: log the actual URL being used (visible in Metro logs)

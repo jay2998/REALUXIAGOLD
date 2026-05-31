@@ -5,17 +5,18 @@ import { User, Mail, Phone, MapPin, LogOut, Home, Heart, ShieldCheck, Trash2, Cr
 import { getJson, deleteJson, formatPrice } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import Toast from 'react-native-toast-message';
-
-const GOLD = '#d4af37';
-const ROYAL_BLUE = '#1e3a8a';
+import { useTheme } from '../context/ThemeContext';
 
 const PropertyCard = ({ property, onPress, onDelete }) => {
+  const { colors } = useTheme();
+  const GOLD = colors?.gold || '#d4af37';
+
   const imageUrl = property.images?.[0]?.url || property.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80';
   return (
-    <TouchableOpacity onPress={onPress} style={styles.card} activeOpacity={0.9}>
+    <TouchableOpacity onPress={onPress} style={[styles.card, { backgroundColor: colors?.card || '#ffffff', borderColor: colors?.cardBorder || '#e2e8f0' }]} activeOpacity={0.9}>
       <Image source={{ uri: imageUrl }} style={styles.cardImage} resizeMode="cover" />
-      <View style={[styles.typeBadge, property.type === 'rent' && { backgroundColor: '#f59e0b' }]}>
-        <Text style={styles.typeText}>For {property.type === 'sale' ? 'Sale' : 'Rent'}</Text>
+      <View style={[styles.typeBadge, { backgroundColor: GOLD, borderColor: GOLD }]}>
+        <Text style={[styles.typeText, { color: '#fff' }]}>For {property.type === 'sale' ? 'Sale' : 'Rent'}</Text>
       </View>
       {onDelete && (
         <TouchableOpacity onPress={(e) => { e.stopPropagation(); onDelete(); }} style={styles.deleteBtn}>
@@ -23,11 +24,11 @@ const PropertyCard = ({ property, onPress, onDelete }) => {
         </TouchableOpacity>
       )}
       <View style={styles.cardContent}>
-        <Text style={styles.cardPrice}>{formatPrice(property.price)}</Text>
-        <Text style={styles.cardTitle} numberOfLines={1}>{property.title}</Text>
+        <Text style={[styles.cardPrice, { color: GOLD }]}>{formatPrice(property.price)}</Text>
+        <Text style={[styles.cardTitle, { color: colors?.text || '#0f172a' }]} numberOfLines={1}>{property.title}</Text>
         <View style={styles.cardLocation}>
-          <MapPin size={12} color="#94a3b8" />
-          <Text style={styles.cardLocationText}>{property.location}, {property.city}</Text>
+          <MapPin size={12} color={colors?.muted || '#475569'} />
+          <Text style={[styles.cardLocationText, { color: colors?.muted || '#475569' }]}>{property.location}, {property.city}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -42,6 +43,11 @@ const getInitials = (name) => {
 export default function ProfileScreen() {
   const navigation = useNavigation();
   const { user, token, signOut } = useAuth();
+  const { colors } = useTheme();
+  const GOLD = colors?.gold || '#d4af37';
+  const BG = colors?.bg || '#ffffff';
+  const CARD = colors?.card || '#ffffff';
+
   const [activeTab, setActiveTab] = useState('listings');
   const [myListings, setMyListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -108,55 +114,55 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: BG }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={GOLD} />}
     >
       {/* Profile Card */}
-      <View style={styles.profileCard}>
-        <View style={styles.avatar}>
-          <Crown size={28} color={GOLD} />
+      <View style={[styles.profileCard, { backgroundColor: CARD, borderColor: colors?.cardBorder || '#e2e8f0' }]}>
+        <View style={[styles.avatar, { backgroundColor: GOLD, borderColor: GOLD }]}>
+          <Crown size={28} color="#fff" />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
-          <Text style={styles.name}>{user?.name || 'Realuxia Member'}</Text>
+          <Text style={[styles.name, { color: colors?.text || '#0f172a' }]}>{user?.name || 'Realuxia Member'}</Text>
           {isAgent && <ShieldCheck size={16} color={GOLD} />}
         </View>
-        <View style={[styles.roleBadge, isAgent ? { backgroundColor: ROYAL_BLUE, borderColor: GOLD, borderWidth: 1 } : { backgroundColor: '#334155' }]}>
+        <View style={[styles.roleBadge, isAgent ? { backgroundColor: GOLD, borderColor: GOLD, borderWidth: 1 } : { backgroundColor: colors?.muted || '#475569' }]}>
           <Text style={styles.roleText}>{isAgent ? 'Verified Agent' : 'Member'}</Text>
         </View>
 
         <View style={styles.infoRow}>
-          <Mail size={14} color="#64748b" />
-          <Text style={styles.infoText}>{user?.email || 'No email'}</Text>
+          <Mail size={14} color={colors?.muted || '#475569'} />
+          <Text style={[styles.infoText, { color: colors?.muted || '#475569' }]}>{user?.email || 'No email'}</Text>
         </View>
         {user?.phone && (
           <View style={styles.infoRow}>
-            <Phone size={14} color="#64748b" />
-            <Text style={styles.infoText}>{user.phone}</Text>
+            <Phone size={14} color={colors?.muted || '#475569'} />
+            <Text style={[styles.infoText, { color: colors?.muted || '#475569' }]}>{user.phone}</Text>
           </View>
         )}
         {user?.city && (
           <View style={styles.infoRow}>
-            <MapPin size={14} color="#64748b" />
-            <Text style={styles.infoText}>{user.city}, Pakistan</Text>
+            <MapPin size={14} color={colors?.muted || '#475569'} />
+            <Text style={[styles.infoText, { color: colors?.muted || '#475569' }]}>{user.city}, Pakistan</Text>
           </View>
         )}
       </View>
 
       {/* Tabs */}
-      <View style={styles.tabBar}>
+      <View style={[styles.tabBar, { backgroundColor: colors?.card || '#ffffff', borderColor: colors?.cardBorder || '#e2e8f0' }]}>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'listings' && styles.tabActive]}
+          style={[styles.tab, activeTab === 'listings' && { backgroundColor: GOLD }]}
           onPress={() => setActiveTab('listings')}
         >
-          <Text style={[styles.tabText, activeTab === 'listings' && styles.tabTextActive]}>
+          <Text style={[styles.tabText, { color: activeTab === 'listings' ? '#fff' : colors?.muted || '#475569' }]}>
             {isAgent ? 'My Listings' : 'Recent Views'}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'favorites' && styles.tabActive]}
+          style={[styles.tab, activeTab === 'favorites' && { backgroundColor: GOLD }]}
           onPress={() => setActiveTab('favorites')}
         >
-          <Text style={[styles.tabText, activeTab === 'favorites' && styles.tabTextActive]}>Saved</Text>
+          <Text style={[styles.tabText, { color: activeTab === 'favorites' ? '#fff' : colors?.muted || '#475569' }]}>Saved</Text>
         </TouchableOpacity>
       </View>
 
@@ -166,22 +172,22 @@ export default function ProfileScreen() {
           loading ? (
             <View style={{ gap: 12 }}>
               {[1, 2].map(i => (
-                <View key={i} style={[styles.card, { backgroundColor: '#0f172a' }]}>
-                  <View style={[styles.cardImage, { backgroundColor: '#1e293b' }]} />
+                <View key={i} style={[styles.card, { backgroundColor: colors?.card || '#ffffff', borderColor: colors?.cardBorder || '#e2e8f0' }]}>
+                  <View style={[styles.cardImage, { backgroundColor: colors?.cardBorder || '#e2e8f0' }]} />
                 </View>
               ))}
             </View>
           ) : myListings.length === 0 ? (
             <View style={styles.empty}>
-              <Home size={40} color="#334155" />
-              <Text style={styles.emptyTitle}>
+              <Home size={40} color={colors?.muted || '#475569'} />
+              <Text style={[styles.emptyTitle, { color: colors?.muted || '#475569' }]}>
                 {isAgent ? 'No Listings Yet' : 'No Recent Views'}
               </Text>
-              <Text style={styles.emptyDesc}>
+              <Text style={[styles.emptyDesc, { color: colors?.muted || '#475569' }]}>
                 {isAgent ? 'Post your first property to see it here.' : 'Start browsing properties to see them here.'}
               </Text>
               {isAgent && (
-                <TouchableOpacity style={styles.ctaBtn} onPress={() => navigation.navigate('PostTab')}>
+                <TouchableOpacity style={[styles.ctaBtn, { backgroundColor: GOLD }]} onPress={() => navigation.navigate('PostTab')}>
                   <Text style={styles.ctaBtnText}>Post Property</Text>
                 </TouchableOpacity>
               )}
@@ -202,10 +208,10 @@ export default function ProfileScreen() {
 
         {activeTab === 'favorites' && (
           <View style={styles.empty}>
-            <Heart size={40} color="#334155" />
-            <Text style={styles.emptyTitle}>No Saved Properties</Text>
-            <Text style={styles.emptyDesc}>Properties you save will appear here.</Text>
-            <TouchableOpacity style={styles.ctaBtn} onPress={() => navigation.navigate('SearchTab')}>
+            <Heart size={40} color={colors?.muted || '#475569'} />
+            <Text style={[styles.emptyTitle, { color: colors?.muted || '#475569' }]}>No Saved Properties</Text>
+            <Text style={[styles.emptyDesc, { color: colors?.muted || '#475569' }]}>Properties you save will appear here.</Text>
+            <TouchableOpacity style={[styles.ctaBtn, { backgroundColor: GOLD }]} onPress={() => navigation.navigate('SearchTab')}>
               <Text style={styles.ctaBtnText}>Browse Properties</Text>
             </TouchableOpacity>
           </View>
@@ -213,47 +219,44 @@ export default function ProfileScreen() {
       </View>
 
       {/* Logout */}
-      <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+      <TouchableOpacity style={[styles.logoutBtn, { backgroundColor: colors?.card || '#ffffff', borderColor: colors?.cardBorder || '#e2e8f0' }]} onPress={handleLogout}>
         <LogOut size={18} color="#f87171" />
         <Text style={styles.logoutText}>Sign Out</Text>
       </TouchableOpacity>
 
-      <View style={{ height: 30 }} />
+      <View style={{ height: 100 }} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#030712' },
-  profileCard: { backgroundColor: '#0f172a', margin: 16, padding: 20, borderRadius: 20, alignItems: 'center', borderWidth: 1, borderColor: '#1e293b' },
-  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: ROYAL_BLUE, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: GOLD },
-  avatarText: { color: '#fff', fontSize: 28, fontWeight: '800' },
-  name: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  container: { flex: 1 },
+  profileCard: { margin: 16, padding: 20, borderRadius: 20, alignItems: 'center', borderWidth: 1 },
+  avatar: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  name: { fontSize: 20, fontWeight: '700' },
   roleBadge: { marginTop: 6, paddingHorizontal: 14, paddingVertical: 4, borderRadius: 20 },
   roleText: { color: '#fff', fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-  infoText: { color: '#94a3b8', fontSize: 13 },
-  tabBar: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 12, backgroundColor: '#0f172a', borderRadius: 12, padding: 4 },
+  infoText: { fontSize: 13 },
+  tabBar: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 12, borderRadius: 12, padding: 4, borderWidth: 1 },
   tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10 },
-  tabActive: { backgroundColor: ROYAL_BLUE, borderWidth: 1, borderColor: GOLD },
-  tabText: { color: '#64748b', fontSize: 13, fontWeight: '700' },
-  tabTextActive: { color: '#fff' },
+  tabText: { fontSize: 13, fontWeight: '700' },
   tabContent: { paddingHorizontal: 16, paddingBottom: 16 },
-  card: { backgroundColor: '#0f172a', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#1e293b', position: 'relative' },
+  card: { borderRadius: 16, overflow: 'hidden', borderWidth: 1, position: 'relative' },
   cardImage: { width: '100%', height: 160 },
-  typeBadge: { position: 'absolute', top: 10, left: 10, backgroundColor: ROYAL_BLUE, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1, borderColor: GOLD },
+  typeBadge: { position: 'absolute', top: 10, left: 10, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1 },
   typeText: { color: '#fff', fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
   cardContent: { padding: 12 },
-  cardPrice: { color: GOLD, fontSize: 16, fontWeight: '800', marginBottom: 4 },
-  cardTitle: { color: '#fff', fontSize: 14, fontWeight: '700', marginBottom: 4 },
+  cardPrice: { fontSize: 16, fontWeight: '800', marginBottom: 4 },
+  cardTitle: { fontSize: 14, fontWeight: '700', marginBottom: 4 },
   cardLocation: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  cardLocationText: { color: '#64748b', fontSize: 11 },
-  deleteBtn: { position: 'absolute', top: 10, right: 10, width: 32, height: 32, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  cardLocationText: { fontSize: 11 },
+  deleteBtn: { position: 'absolute', top: 10, right: 10, width: 32, height: 32, backgroundColor: 'rgba(0,0,0,0.1)', borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 40 },
-  emptyTitle: { color: '#94a3b8', fontSize: 16, fontWeight: '700', marginTop: 12 },
-  emptyDesc: { color: '#475569', fontSize: 13, marginTop: 4, textAlign: 'center', marginHorizontal: 24 },
-  ctaBtn: { backgroundColor: ROYAL_BLUE, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10, marginTop: 16, borderWidth: 1, borderColor: GOLD },
+  emptyTitle: { fontSize: 16, fontWeight: '700', marginTop: 12 },
+  emptyDesc: { fontSize: 13, marginTop: 4, textAlign: 'center', marginHorizontal: 24 },
+  ctaBtn: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10, marginTop: 16 },
   ctaBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: 16, marginTop: 8, padding: 14, backgroundColor: '#0f172a', borderRadius: 12, borderWidth: 1, borderColor: '#1e293b' },
+  logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: 16, marginTop: 8, padding: 14, borderRadius: 12, borderWidth: 1 },
   logoutText: { color: '#f87171', fontSize: 14, fontWeight: '700' },
 });

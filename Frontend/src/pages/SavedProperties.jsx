@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { getJson } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import PropertyCard from '../components/PropertyCard';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 
 const SavedProperties = () => {
@@ -27,15 +29,17 @@ const SavedProperties = () => {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-[#030712] pt-28 pb-12 px-4">
+    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
+      <Navbar />
+      <main className="pt-32 pb-12 px-4 relative z-10">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center gap-3 mb-8">
           <div className="w-12 h-12 bg-primary-600/20 rounded-2xl flex items-center justify-center border border-[#d4af37]/30">
             <Heart className="text-[#d4af37] w-6 h-6 fill-[#d4af37]" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-white">My Wishlist</h1>
-            <p className="text-slate-400 text-sm">Properties you&apos;ve saved for later</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-theme-text">My Wishlist</h1>
+            <p className="text-theme-text text-sm">Properties you&apos;ve saved for later</p>
           </div>
         </div>
 
@@ -54,12 +58,12 @@ const SavedProperties = () => {
             ))}
           </motion.div>
         ) : (
-          <div className="glass-card rounded-3xl p-12 text-center border-dashed border-slate-800">
-            <div className="w-20 h-20 bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Home className="text-slate-600 w-10 h-10" />
+          <div className="glass-card rounded-3xl p-12 text-center border-dashed border-slate-200">
+            <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Home className="text-slate-400 w-10 h-10" />
             </div>
-            <h2 className="text-xl font-bold text-white mb-2">No saved properties yet</h2>
-            <p className="text-slate-400 mb-8 max-w-md mx-auto">
+            <h2 className="text-xl font-bold text-theme-text mb-2">No saved properties yet</h2>
+            <p className="text-theme-text mb-8 max-w-md mx-auto">
               Start browsing Pakistan&apos;s most premium listings and click the heart icon to save them here.
             </p>
             <Link to="/search" className="btn-primary inline-flex items-center gap-2 px-8 py-3">
@@ -69,6 +73,8 @@ const SavedProperties = () => {
           </div>
         )}
       </div>
+      </main>
+      <Footer />
     </div>
   );
 };

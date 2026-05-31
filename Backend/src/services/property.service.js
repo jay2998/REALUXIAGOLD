@@ -1,5 +1,7 @@
-const { uploadImage } = require('../../utils/cloudinary');
 const { geocodeAddress } = require('../../utils/geocodingService');
+
+
+
 
 const propertyRepository = require('../repositories/property.repository');
 const { parsePriceToNumber } = require('./priceParser.service');
@@ -104,12 +106,17 @@ async function createProperty({ user, files, body }) {
     isFeatured,
   } = body;
 
-  const imageUrls = [];
-  if (files && files.length > 0) {
-    for (const file of files) {
-      imageUrls.push(await uploadImage(file.path));
-    }
-  }
+  // Normalize enum values to uppercase for Prisma
+  const normalizedType = (type || '').toUpperCase();
+  const normalizedCategory = (category || '').toUpperCase();
+  const normalizedStatus = (status || 'AVAILABLE').toUpperCase();
+
+  // CloudinaryStorage middleware uploads directly; each file typically contains `path` as the secure URL.
+  const imageUrls = (files || [])
+
+    .map((file) => file.path || file.secure_url || file.url)
+    .filter(Boolean);
+
 
   const parsedAmenities = parseAmenities(amenities);
 
@@ -118,8 +125,8 @@ async function createProperty({ user, files, body }) {
   return propertyRepository.createProperty({
     data: {
       title,
-      type,
-      category,
+      type: normalizedType,
+      category: normalizedCategory,
       price: parsePriceToNumber(price),
       city,
       location,
@@ -130,7 +137,7 @@ async function createProperty({ user, files, body }) {
       baths: parseInt(baths) || 0,
       size: size || null,
       description: description || null,
-      status: status || 'Available',
+      status: normalizedStatus,
       isFeatured: getIsFeaturedForRole({ role: user.role, isFeatured }),
       amenities: parsedAmenities,
       agentId: user.id,
@@ -157,12 +164,13 @@ async function updateProperty({ user, propertyId, files, body }) {
     throw err;
   }
 
-  const imageUrls = [];
-  if (files && files.length > 0) {
-    for (const file of files) {
-      imageUrls.push(await uploadImage(file.path));
-    }
-  }
+
+  // When using CloudinaryStorage middleware, files already contain Cloudinary URLs.
+
+  const imageUrls = (files || [])
+    .map((file) => file.path || file.secure_url || file.url)
+    .filter(Boolean);
+
 
   const { address } = body;
   let lat = existing.lat;
@@ -180,8 +188,8 @@ async function updateProperty({ user, propertyId, files, body }) {
 
   const updateData = {
     title: body.title,
-    type: body.type,
-    category: body.category,
+    type: (body.type || '').toUpperCase(),
+    category: (body.category || '').toUpperCase(),
     price: parsePriceToNumber(body.price),
     city: body.city,
     location: body.location,
@@ -192,7 +200,7 @@ async function updateProperty({ user, propertyId, files, body }) {
     baths: parseInt(body.baths) || 0,
     size: body.size,
     description: body.description,
-    status: body.status,
+    status: (body.status || 'AVAILABLE').toUpperCase(),
     amenities: parsedAmenities,
   };
 

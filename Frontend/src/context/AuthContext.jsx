@@ -59,22 +59,6 @@ export const AuthProvider = ({ children }) => {
     setAuth({ token: '', user: null });
   };
 
-  const continueAsDemo = (role = 'tenant') => {
-    const demoUser = {
-      id: `demo-${role}`,
-      name: role === 'agent' ? 'Demo Agent' : 'Demo User',
-      email: role === 'agent' ? 'agent-demo@realuxia.test' : 'demo@realuxia.test',
-      phone: '',
-      role,
-      isDemo: true,
-    };
-
-    signIn({
-      token: `demo-token-${role}`,
-      user: demoUser,
-    });
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -83,7 +67,6 @@ export const AuthProvider = ({ children }) => {
         signIn,
         updateUser,
         signOut,
-        continueAsDemo,
       }}
     >
       {children}

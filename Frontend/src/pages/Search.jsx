@@ -167,14 +167,19 @@ const SearchPage = () => {
   const amenityOptions = ['Security', 'Pool', 'Gym', 'Parking', 'Gas', 'Electricity', 'Water', 'Garden'];
 
   return (
-    <div className="min-h-screen bg-[#030712]">
+    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
+      {/* Background orbs */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute -top-48 left-1/3 w-96 h-96 bg-orb-primary rounded-full" />
+        <div className="absolute -bottom-48 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
+      </div>
       <Navbar />
       
-      <main className="pt-28 pb-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+      <main className="pt-28 pb-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
         {/* Mobile Filter Trigger */}
         <button 
           onClick={() => setIsFilterOpen(true)}
-          className="lg:hidden fixed bottom-6 right-6 z-[100] bg-primary-600 text-white p-4 rounded-full shadow-2xl flex items-center gap-2 font-bold hover:scale-105 active:scale-95 transition-all"
+          className="lg:hidden fixed bottom-6 right-6 z-50 bg-primary-600 text-white p-4 rounded-full shadow-2xl flex items-center gap-2 font-bold hover:scale-105 active:scale-95 transition-all"
         >
           <Filter size={20} />
           Filters
@@ -184,26 +189,26 @@ const SearchPage = () => {
           
           {/* Filters Sidebar */}
           <aside className={`
-            fixed inset-0 z-[110] bg-[#030712] p-6 overflow-y-auto lg:relative lg:inset-auto lg:z-0 lg:p-0 lg:bg-transparent lg:w-80 shrink-0 transition-all duration-300
+            fixed inset-0 z-[110] bg-white p-6 overflow-y-auto lg:relative lg:inset-auto lg:z-0 lg:p-0 lg:bg-transparent lg:w-80 shrink-0 transition-all duration-300
             ${isFilterOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
             ${isFilterOpen ? 'block' : 'hidden lg:block'}
           `}>
             <div className="sticky top-28 space-y-6 pb-24 lg:pb-0">
               <div className="flex items-center justify-between lg:mb-2">
-                <h2 className="text-2xl lg:text-xl font-bold text-white flex items-center gap-2">
+                <h2 className="text-2xl lg:text-xl font-bold text-theme-text flex items-center gap-2">
                   <Filter className="w-5 h-5 text-primary-500" />
                   Filters
                 </h2>
                 <div className="flex items-center gap-4">
                   <button 
                     onClick={resetFilters}
-                    className="text-sm text-primary-400 hover:text-primary-300 font-medium"
+                    className="text-sm text-primary-600 hover:text-primary-700 font-medium"
                   >
                     Reset All
                   </button>
                   <button 
                     onClick={() => setIsFilterOpen(false)}
-                    className="lg:hidden text-slate-400 hover:text-white"
+                    className="lg:hidden text-slate-500 hover:text-slate-800"
                   >
                     <X size={24} />
                   </button>
@@ -217,8 +222,8 @@ const SearchPage = () => {
                 />
               </div>
               
-              <div className="glass-card p-6 rounded-2xl border-slate-800">
-                <h3 className="text-white font-bold mb-4">Price Range</h3>
+              <div className="bg-white/60 backdrop-blur-xl border border-slate-200 p-6 rounded-2xl">
+                <h3 className="text-theme-text font-bold mb-4">Price Range</h3>
                 <div className="space-y-4">
                   <input 
                     type="range" 
@@ -227,23 +232,23 @@ const SearchPage = () => {
                     step="1000000"
                     value={filters.maxPrice}
                     onChange={(e) => handleFilterChange('maxPrice', parseInt(e.target.value))}
-                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-primary-600" 
+                    className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary-600" 
                   />
-                  <div className="flex justify-between text-sm text-slate-400">
+                  <div className="flex justify-between text-sm text-theme-text">
                     <span>Rs. 0</span>
-                    <span className="text-primary-400 font-bold">
+                    <span className="text-primary-600 font-bold">
                       Up to {filters.maxPrice >= 10000000 ? `${(filters.maxPrice / 10000000).toFixed(1)} Cr` : `${(filters.maxPrice / 100000).toFixed(0)} Lakh`}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="glass-card p-6 rounded-2xl border-slate-800">
-                <h3 className="text-white font-bold mb-4">Amenities</h3>
+              <div className="bg-white/60 backdrop-blur-xl border border-slate-200 p-6 rounded-2xl">
+                <h3 className="text-theme-text font-bold mb-4">Amenities</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {amenityOptions.map(item => (
                     <label key={item} className="flex items-center gap-3 cursor-pointer group">
-                      <div className="w-5 h-5 rounded border border-slate-700 flex items-center justify-center group-hover:border-primary-500 transition-colors">
+                      <div className="w-5 h-5 rounded border border-slate-300 flex items-center justify-center group-hover:border-primary-500 transition-colors">
                         <div className={`w-2.5 h-2.5 rounded-sm bg-primary-500 transition-opacity ${filters.amenities.includes(item) ? 'opacity-100' : 'opacity-0'}`} />
                       </div>
                       <input 
@@ -252,7 +257,7 @@ const SearchPage = () => {
                         checked={filters.amenities.includes(item)}
                         onChange={() => toggleAmenity(item)}
                       />
-                      <span className="text-slate-400 group-hover:text-slate-200 transition-colors text-sm">{item}</span>
+                      <span className="text-slate-600 group-hover:text-slate-900 transition-colors text-sm">{item}</span>
                     </label>
                   ))}
                 </div>
@@ -278,93 +283,89 @@ const SearchPage = () => {
           {/* Results Area */}
           <div className="flex-1">
             {/* Sticky Top Filter Component */}
-            <div className="sticky top-24 z-50 mb-8 hidden lg:block">
-              <div className="glass-card p-4 rounded-2xl border-slate-800 backdrop-blur-xl">
+            <div className="sticky top-28 z-40 mb-8 hidden lg:block">
+              <div className="bg-white/80 backdrop-blur-xl border border-slate-200 p-4 rounded-2xl shadow-sm">
                 <SearchFilters filters={filters} onChange={handleFilterChange} horizontal={true} />
               </div>
             </div>
 
             <div className="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
-              <h1 className="text-2xl font-bold text-white">
+              <h1 className="text-xl font-bold text-theme-text">
                 {loading ? (
-                  <span className="text-primary-500">Loading...</span>
+                  <span className="text-primary-600">Loading...</span>
                 ) : (
                   <>
-                    <span className="text-primary-500">{sortedProperties.length}</span> Properties found
+                    <span className="text-primary-600">{sortedProperties.length}</span> Properties found
                   </>
                 )}
               </h1>
               
               <div className="flex items-center gap-4">
-                <div className="bg-slate-900 border border-slate-800 rounded-xl p-1 flex items-center">
+                <div className="bg-slate-100 border border-slate-200 rounded-xl p-1 flex items-center">
                   <button 
                     onClick={() => setViewMode('grid')}
-                    className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                    className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                   >
-                    <Grid size={20} />
+                    <Grid size={18} />
                   </button>
                   <button 
                     onClick={() => setViewMode('list')}
-                    className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                    className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                   >
-                    <ListIcon size={20} />
+                    <ListIcon size={18} />
                   </button>
                   <button 
                     onClick={() => setViewMode('map')}
-                    className={`p-2 rounded-lg transition-all ${viewMode === 'map' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                    className={`p-2 rounded-lg transition-all ${viewMode === 'map' ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                   >
-                    <MapIcon size={20} />
+                    <MapIcon size={18} />
                   </button>
                 </div>
                 
                 <select 
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-slate-900 border border-slate-800 text-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                  className="bg-white border border-slate-200 text-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-sm"
                 >
-                  <option>Sort by: Featured</option>
-                  <option>Sort by: Newest</option>
-                  <option>Price: Low to High</option>
-                  <option>Price: High to Low</option>
+                  <option value="Featured">Featured</option>
+                  <option value="Newest">Newest</option>
+                  <option value="Price Low">Price: Low to High</option>
+                  <option value="Price High">Price: High to Low</option>
                 </select>
-              </div>
             </div>
 
             {/* Active Filter Chips */}
             <div className="flex flex-wrap gap-2 mb-6">
               {filters.city !== 'All Cities' && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-medium">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-600/10 border border-primary-600/20 text-primary-700 text-xs font-medium">
                   {filters.city}
                   <button onClick={() => handleFilterChange('city', 'All Cities')}><X size={12} /></button>
                 </span>
               )}
               {filters.category !== 'All Categories' && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-medium">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-600/10 border border-primary-600/20 text-primary-700 text-xs font-medium">
                   {filters.category}
                   <button onClick={() => handleFilterChange('category', 'All Categories')}><X size={12} /></button>
                 </span>
               )}
               {filters.type && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-medium capitalize">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-600/10 border border-primary-600/20 text-primary-700 text-xs font-medium capitalize">
                   For {filters.type}
                   <button onClick={() => handleFilterChange('type', 'sale')}><X size={12} /></button>
                 </span>
               )}
               {filters.amenities.map(a => (
-                <span key={a} className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-medium">
+                <span key={a} className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-600/10 border border-primary-600/20 text-primary-700 text-xs font-medium">
                   {a}
                   <button onClick={() => toggleAmenity(a)}><X size={12} /></button>
                 </span>
               ))}
             </div>
 
-            <div className={`
-              ${viewMode === 'map' ? 'h-[70vh] rounded-3xl overflow-hidden border border-slate-800' : 
-                `grid gap-8 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}
-            `}>
+            <div className={viewMode === 'map' ? 'h-[70vh] rounded-3xl overflow-hidden border border-slate-200' : 'grid gap-8 ' + (viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1')}>
               <AnimatePresence mode='wait'>
                 {viewMode === 'map' ? (
-                   <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-500">
+                   <div className="w-full h-full bg-slate-100 flex items-center justify-center text-slate-500 rounded-3xl">
                      <MapPin size={48} className="mb-4 animate-bounce" />
                      <p>Map View coming soon with LocationIQ integration</p>
                    </div>
@@ -394,13 +395,13 @@ const SearchPage = () => {
                   <motion.div 
                     initial={{ opacity: 0 }} 
                     animate={{ opacity: 1 }} 
-                    className="col-span-full py-20 flex flex-col items-center justify-center text-slate-500 bg-slate-900/20 rounded-3xl border-2 border-dashed border-slate-800"
+                    className="col-span-1 md:col-span-2 py-16 sm:py-20 flex flex-col items-center justify-center text-slate-500 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200"
                   >
-                    <SearchX size={48} className="mb-4 text-slate-700" />
-                    <p className="text-xl font-medium text-slate-400">No properties match your filters</p>
-                    <p className="text-sm text-slate-600 mt-2 mb-6">Try adjusting your search criteria or browse all listings.</p>
+                    <SearchX size={48} className="mb-4 text-slate-300" />
+                    <p className="text-xl font-medium text-theme-text">No properties match your filters</p>
+                    <p className="text-sm text-theme-text mt-2 mb-6">Try adjusting your search criteria or browse all listings.</p>
                     <div className="flex gap-3">
-                      <button onClick={resetFilters} className="flex items-center gap-2 text-primary-500 hover:text-primary-400 transition-colors btn-secondary">
+                      <button onClick={resetFilters} className="flex items-center gap-2 text-primary-600 hover:text-primary-700 transition-colors btn-secondary">
                         <RefreshCcw size={16} /> Reset all filters
                       </button>
                       <button onClick={() => navigate('/')} className="btn-primary">
@@ -421,6 +422,7 @@ const SearchPage = () => {
                 </div>
               </div>
             )}
+            </div>
           </div>
         </div>
       </main>

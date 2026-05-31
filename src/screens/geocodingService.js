@@ -2,31 +2,21 @@
  * Geocoding Service using LocationIQ
  * Converts a text address into Latitude and Longitude for Map integration.
  */
+const { getJson } = require('../lib/api'); // Assuming getJson is available or import axios directly
+
 const geocodeAddress = async (address) => {
-  const apiKey = process.env.LOCATIONIQ_API_KEY;
-  
-  if (!apiKey) {
-    console.warn('[Geocoding] Missing LOCATIONIQ_API_KEY. Skipping geocoding.');
-    return null;
-  }
-
   try {
-    // We append ", Pakistan" to the query to improve accuracy for local listings
-    const query = encodeURIComponent(`${address}, Pakistan`);
-    const url = `https://us1.locationiq.com/v1/search?key=${apiKey}&q=${query}&format=json&limit=1`;
-
-    const response = await fetch(url);
-    if (!response.ok) return null;
-
-    const data = await response.json();
-    if (data && data.length > 0) {
-      return {
-        lat: parseFloat(data[0].lat),
-        lng: parseFloat(data[0].lon) // LocationIQ uses 'lon' for longitude
-      };
+    // Call your backend geocoding endpoint
+    const response = await getJson(`/geocode?address=${encodeURIComponent(address)}`);
+    
+    if (response && response.lat && response.lng) {
+      return { lat: response.lat, lng: response.lng };
+    } else {
+      console.warn('[Geocoding] No coordinates found for address:', address);
+      return null;
     }
   } catch (error) {
-    console.error('[Geocoding Error]:', error.message);
+    console.error('[Frontend Geocoding Error]:', error.message);
   }
   return null;
 };

@@ -4,9 +4,9 @@ import { useNavigation } from '@react-navigation/native';
 import { Mail, Lock, Eye, EyeOff, Crown } from 'lucide-react-native';
 import { postJson } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 const GOLD = '#d4af37';
-const ROYAL_BLUE = '#1e3a8a';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -15,6 +15,14 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const navigation = useNavigation();
   const { signIn } = useAuth();
+  const { colors } = useTheme();
+
+  const BG = colors?.bg || '#f8fafc';
+  const CARD = colors?.card || '#ffffff';
+  const MUTED = colors?.muted || '#475569';
+  const TEXT = colors?.text || '#0f172a';
+  const BORDER = colors?.border || '#e2e8f0';
+  const CARDBORDER = colors?.cardBorder || '#e2e8f0';
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -34,20 +42,24 @@ export default function LoginScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
+    <View style={[styles.container, { backgroundColor: BG }]}>
+      <View style={[styles.card, { backgroundColor: CARD, borderColor: BORDER }]}>
         <View style={styles.logoBox}>
-          <Crown size={32} color={GOLD} />
+          <Crown size={28} color="#ffffff" />
         </View>
-        <Text style={styles.title}>Welcome Back</Text>
-        <Text style={styles.subtitle}>Sign in to your Realuxia Gold account</Text>
+        <Text style={[styles.brandText, { color: TEXT }]}>
+          <Text style={{ color: TEXT }}>REALUXIA</Text>
+          <Text style={{ color: GOLD }}>GOLD</Text>
+        </Text>
+        <Text style={[styles.title, { color: TEXT }]}>Welcome Back</Text>
+        <Text style={[styles.subtitle, { color: MUTED }]}>Sign in to your Realuxia Gold account</Text>
 
-        <View style={styles.inputWrap}>
-          <Mail size={18} color="#64748b" style={{ marginRight: 10 }} />
+        <View style={[styles.inputWrap, { backgroundColor: CARD, borderColor: CARDBORDER }]}>
+          <Mail size={18} color={MUTED} style={{ marginRight: 10 }} />
           <TextInput
-            style={styles.input}
+            style={[styles.input, { color: TEXT }]}
             placeholder="Email"
-            placeholderTextColor="#475569"
+            placeholderTextColor={MUTED}
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -55,18 +67,18 @@ export default function LoginScreen() {
           />
         </View>
 
-        <View style={styles.inputWrap}>
-          <Lock size={18} color="#64748b" style={{ marginRight: 10 }} />
+        <View style={[styles.inputWrap, { backgroundColor: CARD, borderColor: CARDBORDER }]}>
+          <Lock size={18} color={MUTED} style={{ marginRight: 10 }} />
           <TextInput
-            style={styles.input}
+            style={[styles.input, { color: TEXT }]}
             placeholder="Password"
-            placeholderTextColor="#475569"
+            placeholderTextColor={MUTED}
             value={password}
             onChangeText={setPassword}
             secureTextEntry={!showPassword}
           />
           <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            {showPassword ? <EyeOff size={18} color="#64748b" /> : <Eye size={18} color="#64748b" />}
+            {showPassword ? <EyeOff size={18} color={MUTED} /> : <Eye size={18} color={MUTED} />}
           </TouchableOpacity>
         </View>
 
@@ -75,7 +87,7 @@ export default function LoginScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.link} onPress={() => navigation.navigate('Register')}>
-          <Text style={styles.linkText}>Don't have an account? <Text style={styles.linkBold}>Register</Text></Text>
+          <Text style={[styles.linkText, { color: MUTED }]}>Don't have an account? <Text style={styles.linkBold}>Register</Text></Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -83,16 +95,17 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#030712', justifyContent: 'center', padding: 24 },
-  card: { backgroundColor: '#0f172a', borderRadius: 24, padding: 28, borderWidth: 1, borderColor: '#1e293b' },
-  logoBox: { width: 64, height: 64, borderRadius: 16, backgroundColor: ROYAL_BLUE, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 20, borderWidth: 2, borderColor: GOLD },
-  title: { color: '#fff', fontSize: 24, fontWeight: '800', textAlign: 'center' },
-  subtitle: { color: '#64748b', fontSize: 13, textAlign: 'center', marginTop: 6, marginBottom: 24 },
-  inputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0f172a', borderRadius: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: '#1e293b', minHeight: 50, marginBottom: 12 },
-  input: { flex: 1, color: '#fff', fontSize: 14 },
-  btn: { backgroundColor: ROYAL_BLUE, borderRadius: 12, padding: 14, alignItems: 'center', marginTop: 8, borderWidth: 1, borderColor: GOLD },
-  btnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  container: { flex: 1, backgroundColor: '#f8fafc', justifyContent: 'center', padding: 24 },
+  card: { borderRadius: 24, padding: 28, borderWidth: 1, borderColor: '#e2e8f0' },
+  logoBox: { width: 56, height: 56, borderRadius: 14, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 12, borderWidth: 2, borderColor: GOLD },
+  brandText: { fontSize: 20, fontWeight: '800', textAlign: 'center', letterSpacing: 1, marginBottom: 16 },
+  title: { fontSize: 22, fontWeight: '800', textAlign: 'center' },
+  subtitle: { fontSize: 13, textAlign: 'center', marginTop: 6, marginBottom: 24 },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, paddingHorizontal: 14, borderWidth: 1, minHeight: 50, marginBottom: 12 },
+  input: { flex: 1, fontSize: 14 },
+  btn: { backgroundColor: GOLD, borderRadius: 12, padding: 14, alignItems: 'center', marginTop: 8, borderWidth: 1, borderColor: GOLD, shadowColor: GOLD, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 },
+  btnText: { color: '#030712', fontSize: 15, fontWeight: '800' },
   link: { marginTop: 20, alignItems: 'center' },
-  linkText: { color: '#64748b', fontSize: 13 },
+  linkText: { fontSize: 13 },
   linkBold: { color: GOLD, fontWeight: '700' },
 });

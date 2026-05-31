@@ -3,11 +3,9 @@ import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleS
 import { useNavigation } from '@react-navigation/native';
 import { Search, MapPin, Bed, Bath, Square, ChevronRight, Shield, Award, Users, Home, Crown, Building2, LayoutGrid } from 'lucide-react-native';
 import { getJson, formatPrice } from '../lib/api';
+import { useTheme } from '../context/ThemeContext';
 
 const { width } = Dimensions.get('window');
-
-const GOLD = '#d4af37';
-const ROYAL_BLUE = '#1e3a8a';
 
 const citiesData = [
   {
@@ -45,20 +43,26 @@ const categories = [
 ];
 
 const PropertyCard = ({ property, onPress }) => {
+  const { colors } = useTheme();
+  const GOLD = colors?.gold || '#d4af37';
+  const CARD = colors?.card || '#ffffff';
+  const BORDER = colors?.border || 'rgba(212,175,55,0.18)';
+  const TEXT = colors?.text || '#fff';
+
   const imageUrl = property.images?.[0]?.url || property.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80';
 
   return (
-    <TouchableOpacity onPress={onPress} style={styles.card}>
+    <TouchableOpacity onPress={onPress} style={[styles.card, { backgroundColor: CARD, borderColor: BORDER }]}>
       <Image source={{ uri: imageUrl }} style={styles.cardImage} resizeMode="cover" />
-      <View style={styles.typeBadge}>
-        <Text style={styles.typeText}>For {property.type === 'sale' ? 'Sale' : 'Rent'}</Text>
+      <View style={[styles.typeBadge, { backgroundColor: GOLD, borderColor: GOLD }]}>
+        <Text style={[styles.typeText, { color: '#030712' }]}>For {property.type === 'sale' ? 'Sale' : 'Rent'}</Text>
       </View>
       <View style={styles.cardContent}>
-        <Text style={styles.cardPrice}>{formatPrice(property.price)}</Text>
-        <Text style={styles.cardTitle} numberOfLines={1}>{property.title}</Text>
+        <Text style={[styles.cardPrice, { color: GOLD }]}>{formatPrice(property.price)}</Text>
+        <Text style={[styles.cardTitle, { color: TEXT }]} numberOfLines={1}>{property.title}</Text>
         <View style={styles.cardLocation}>
-          <MapPin size={12} color="#94a3b8" />
-          <Text style={styles.cardLocationText}>{property.location}, {property.city}</Text>
+          <MapPin size={12} color="#475569" />
+          <Text style={[styles.cardLocationText, { color: colors?.muted || '#475569' }]}>{property.location}, {property.city}</Text>
         </View>
         <View style={styles.cardSpecs}>
           <View style={styles.specItem}>
@@ -79,28 +83,35 @@ const PropertyCard = ({ property, onPress }) => {
   );
 };
 
-const SkeletonCard = () => (
-  <View style={[styles.card, { backgroundColor: '#0f172a' }]}>
-    <View style={[styles.cardImage, { backgroundColor: '#1e293b' }]} />
+const SkeletonCard = () => {
+  const { colors } = useTheme();
+  const CARD = colors?.card || '#ffffff';
+  return (
+  <View style={[styles.card, { backgroundColor: CARD }]}>
+    <View style={[styles.cardImage, { backgroundColor: 'rgba(255,255,255,0.06)' }]} />
     <View style={{ padding: 12 }}>
-      <View style={{ height: 18, backgroundColor: '#1e293b', borderRadius: 4, width: '60%', marginBottom: 8 }} />
-      <View style={{ height: 14, backgroundColor: '#1e293b', borderRadius: 4, width: '80%', marginBottom: 8 }} />
+      <View style={{ height: 18, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, width: '60%', marginBottom: 8 }} />
+      <View style={{ height: 14, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, width: '80%', marginBottom: 8 }} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ height: 14, backgroundColor: '#1e293b', borderRadius: 4, width: 50 }} />
-        <View style={{ height: 14, backgroundColor: '#1e293b', borderRadius: 4, width: 50 }} />
-        <View style={{ height: 14, backgroundColor: '#1e293b', borderRadius: 4, width: 50 }} />
+        <View style={{ height: 14, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, width: 50 }} />
+        <View style={{ height: 14, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, width: 50 }} />
+        <View style={{ height: 14, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, width: 50 }} />
       </View>
     </View>
   </View>
-);
+  );
+};
 
-const CityCard = ({ city, onPress }) => (
+const CityCard = ({ city, onPress }) => {
+  const { colors } = useTheme();
+  const GOLD = colors?.gold || '#d4af37';
+  return (
   <TouchableOpacity onPress={onPress} style={styles.cityCard}>
     <Image source={{ uri: city.image }} style={styles.cityImage} resizeMode="cover" />
     <View style={styles.cityOverlay} />
     <View style={styles.cityContent}>
       <Text style={styles.cityName}>{city.name}</Text>
-      <Text style={styles.cityCount}>{city.count}+ Properties</Text>
+      <Text style={[styles.cityCount, { color: GOLD }]}>{city.count}+ Properties</Text>
       <View style={styles.societiesRow}>
         {city.societies.slice(0, 3).map((s, i) => (
           <View key={i} style={styles.societyChip}>
@@ -110,22 +121,33 @@ const CityCard = ({ city, onPress }) => (
       </View>
     </View>
   </TouchableOpacity>
-);
+  );
+};
 
-const Logo = () => (
+const Logo = () => {
+  const { colors } = useTheme();
+  const GOLD = colors?.gold || '#d4af37';
+  return (
   <View style={styles.logoContainer}>
-    <View style={styles.logoIcon}>
-      <Crown size={28} color={GOLD} />
+    <View style={[styles.logoIcon, { backgroundColor: GOLD, borderColor: GOLD, shadowColor: GOLD }]}>
+      <Crown size={28} color="#ffffff" />
     </View>
     <View style={styles.logoTextContainer}>
       <Text style={styles.logoText}>REALUXIA</Text>
       <Text style={styles.logoGold}>GOLD</Text>
     </View>
   </View>
-);
+  );
+};
 
 export default function HomeScreen() {
   const navigation = useNavigation();
+  const { colors } = useTheme();
+  const GOLD = colors?.gold || '#d4af37';
+  const TEXT = colors?.text || '#0f172a';
+  const MUTED = colors?.muted || '#64748b';
+  const BG = colors?.bg || '#ffffff';
+
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -152,7 +174,7 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <ScrollView style={styles.container} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={GOLD} />}>
+    <ScrollView style={[styles.container, { backgroundColor: BG }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={GOLD} />}>
       {/* Hero Section */}
       <View style={styles.hero}>
         <View style={styles.heroOverlay} />
@@ -163,7 +185,7 @@ export default function HomeScreen() {
         />
         <View style={styles.heroContent}>
           <Logo />
-          <Text style={styles.heroTag}>Premium Real Estate in Pakistan</Text>
+          <Text style={[styles.heroTag, { color: GOLD }]}>Premium Real Estate in Pakistan</Text>
           <Text style={styles.heroTitle}>Find Your Dream Home</Text>
           <Text style={styles.heroSubtitle}>Discover exclusive listings in Lahore, Islamabad, Karachi and beyond</Text>
           
@@ -181,8 +203,8 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <View>
-            <Text style={styles.sectionTag}>CATEGORIES</Text>
-            <Text style={styles.sectionTitle}>Browse by Type</Text>
+            <Text style={[styles.sectionTag, { color: GOLD }]}>CATEGORIES</Text>
+            <Text style={[styles.sectionTitle, { color: TEXT }]}>Browse by Type</Text>
           </View>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -4 }}>
@@ -192,7 +214,7 @@ export default function HomeScreen() {
               style={styles.categoryCard}
               onPress={() => navigation.navigate('SearchTab', { category: cat.value })}
             >
-              <View style={styles.categoryIcon}>
+              <View style={[styles.categoryIcon, { backgroundColor: colors?.card, borderColor: colors?.border }]}>
                 <cat.icon size={24} color={GOLD} />
               </View>
               <Text style={styles.categoryName}>{cat.name}</Text>
@@ -208,7 +230,7 @@ export default function HomeScreen() {
           { label: 'Cities', val: '15+' },
           { label: 'Agents', val: '250+' }
         ].map((stat, i) => (
-          <View key={i} style={stat.label === 'Cities' ? styles.statsBorder : null}>
+          <View key={i} style={[i === 1 && { borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#e2e8f0' }, { paddingHorizontal: 24, alignItems: 'center' }]}>
             <Text style={styles.statValue}>{stat.val}</Text>
             <Text style={styles.statLabel}>{stat.label}</Text>
           </View>
@@ -219,18 +241,18 @@ export default function HomeScreen() {
       <View style={styles.badgeRow}>
         <View style={styles.badge}>
           <Shield size={24} color={GOLD} />
-          <Text style={styles.badgeTitle}>Verified</Text>
-          <Text style={styles.badgeDesc}>Trusted listings</Text>
+          <Text style={[styles.badgeTitle, { color: TEXT }]}>Verified</Text>
+          <Text style={[styles.badgeDesc, { color: MUTED }]}>Trusted listings</Text>
         </View>
         <View style={styles.badge}>
           <Award size={24} color={GOLD} />
-          <Text style={styles.badgeTitle}>Premium</Text>
-          <Text style={styles.badgeDesc}>Elite locations</Text>
+          <Text style={[styles.badgeTitle, { color: TEXT }]}>Premium</Text>
+          <Text style={[styles.badgeDesc, { color: MUTED }]}>Elite locations</Text>
         </View>
         <View style={styles.badge}>
           <Users size={24} color={GOLD} />
-          <Text style={styles.badgeTitle}>Support</Text>
-          <Text style={styles.badgeDesc}>24/7 assistance</Text>
+          <Text style={[styles.badgeTitle, { color: TEXT }]}>Support</Text>
+          <Text style={[styles.badgeDesc, { color: MUTED }]}>24/7 assistance</Text>
         </View>
       </View>
 
@@ -238,8 +260,8 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <View>
-            <Text style={styles.sectionTag}>EXPLORE CITIES</Text>
-            <Text style={styles.sectionTitle}>Popular Locations</Text>
+            <Text style={[styles.sectionTag, { color: GOLD }]}>EXPLORE CITIES</Text>
+            <Text style={[styles.sectionTitle, { color: TEXT }]}>Popular Locations</Text>
           </View>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -4 }}>
@@ -258,11 +280,11 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <View>
-            <Text style={styles.sectionTag}>FEATURED</Text>
-            <Text style={styles.sectionTitle}>Latest Listings</Text>
+            <Text style={[styles.sectionTag, { color: GOLD }]}>FEATURED</Text>
+            <Text style={[styles.sectionTitle, { color: TEXT }]}>Latest Listings</Text>
           </View>
           <TouchableOpacity onPress={() => navigation.navigate('SearchTab')}>
-            <Text style={styles.seeAll}>See All <ChevronRight size={14} color={GOLD} /></Text>
+            <Text style={[styles.seeAll, { color: GOLD }]}>See All <ChevronRight size={14} color={GOLD} /></Text>
           </TouchableOpacity>
         </View>
 
@@ -315,22 +337,22 @@ export default function HomeScreen() {
         />
         <View style={styles.ctaOverlay} />
         <View style={styles.ctaContent}>
-          <Building2 size={32} color={GOLD} />
+          <Building2 size={32} color={GOLD} style={styles.ctaIcon} />
           <Text style={styles.ctaTitle}>Are you a Real Estate Agent?</Text>
-          <Text style={styles.ctaDesc}>Join Pakistan's fastest growing property network</Text>
+          <Text style={styles.ctaDesc}>Join Pakistan's fastest growing property network and showcase your listings to thousands of buyers.</Text>
           <TouchableOpacity style={styles.ctaButton} onPress={() => navigation.navigate('Register')}>
             <Text style={styles.ctaButtonText}>Become an Agent</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      <View style={{ height: 20 }} />
+      <View style={{ height: 100 }} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#030712' },
+  container: { flex: 1, backgroundColor: '#ffffff' },
   
   // Logo
   logoContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
@@ -338,80 +360,93 @@ const styles = StyleSheet.create({
     width: 48, 
     height: 48, 
     borderRadius: 14, 
-    backgroundColor: ROYAL_BLUE, 
     alignItems: 'center', 
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: GOLD,
-    shadowColor: GOLD,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
   },
   logoTextContainer: { marginLeft: 10 },
-  logoText: { color: '#fff', fontSize: 20, fontWeight: '800', letterSpacing: 1 },
-  logoGold: { color: GOLD, fontSize: 20, fontWeight: '800', letterSpacing: 2 },
+  logoText: { color: '#ffffff', fontSize: 20, fontWeight: '800', letterSpacing: 1 },
+  logoGold: { color: '#d4af37', fontSize: 20, fontWeight: '800', letterSpacing: 2 },
 
   // Hero
   hero: { height: 480, position: 'relative' },
   heroImage: { ...StyleSheet.absoluteFillObject },
-  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(3,7,18,0.8)', zIndex: 1 },
-  heroContent: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, zIndex: 2 },
-  heroTag: { color: GOLD, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 12 },
-  heroTitle: { color: '#fff', fontSize: 32, fontWeight: '800', textAlign: 'center', marginBottom: 12 },
-  heroSubtitle: { color: '#94a3b8', fontSize: 15, textAlign: 'center', marginBottom: 24, lineHeight: 22 },
-  searchButton: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: GOLD, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 12 },
+  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(11,15,26,0.7)', zIndex: 1 },
+  heroContent: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', padding: 24, paddingBottom: 40, zIndex: 2 },
+  heroTag: { color: '#d4af37', fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 8 },
+  heroTitle: { color: '#ffffff', fontSize: 34, fontWeight: '800', textAlign: 'center', marginBottom: 8 },
+  heroSubtitle: { color: '#e2e8f0', fontSize: 15, textAlign: 'center', marginBottom: 28, lineHeight: 22, paddingHorizontal: 20 },
+  searchButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#d4af37', paddingHorizontal: 32, paddingVertical: 14, borderRadius: 12, shadowColor: '#d4af37', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 },
   searchButtonText: { color: '#030712', fontSize: 15, fontWeight: '700' },
   
   // Badges
-  badgeRow: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 24, borderBottomWidth: 1, borderBottomColor: '#0f172a' },
-  badge: { alignItems: 'center', gap: 6 },
-  badgeTitle: { color: '#fff', fontSize: 14, fontWeight: '700', marginTop: 4 },
+  badgeRow: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 24, borderBottomWidth: 1, borderBottomColor: '#e2e8f0' },
+  badge: { alignItems: 'center', gap: 4 },
+  badgeTitle: { color: '#0f172a', fontSize: 14, fontWeight: '700', marginTop: 4 },
   badgeDesc: { color: '#64748b', fontSize: 11 },
   
-  // Cities
+  // City cards
   cityCard: { height: 180, borderRadius: 20, overflow: 'hidden', position: 'relative' },
   cityImage: { ...StyleSheet.absoluteFillObject },
-  cityOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(30,58,138,0.6)' },
+  cityOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)' },
   cityContent: { flex: 1, justifyContent: 'flex-end', padding: 16 },
-  cityName: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  cityCount: { color: GOLD, fontSize: 12, fontWeight: '700', marginTop: 2 },
+  cityName: { color: '#ffffff', fontSize: 20, fontWeight: '800' },
+  cityCount: { color: '#d4af37', fontSize: 12, fontWeight: '700', marginTop: 2 },
   societiesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  societyChip: { backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  societyText: { color: '#fff', fontSize: 10, fontWeight: '600' },
+  societyChip: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  societyText: { color: '#ffffff', fontSize: 10, fontWeight: '600' },
   
   // Section
   section: { padding: 16, paddingTop: 24 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 16 },
-  sectionTag: { color: GOLD, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
-  sectionTitle: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 4 },
-  seeAll: { color: GOLD, fontSize: 13, fontWeight: '600' },
+  sectionTag: { color: '#d4af37', fontSize: 11, fontWeight: '800', letterSpacing: 2 },
+  sectionTitle: { color: '#0f172a', fontSize: 22, fontWeight: '800', marginTop: 4 },
+  seeAll: { color: '#d4af37', fontSize: 13, fontWeight: '600' },
   
-  // Card
-  card: { backgroundColor: '#0f172a', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#1e293b' },
+  // Property cards
+  card: { backgroundColor: '#ffffff', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#e2e8f0' },
   cardImage: { width: '100%', height: 180 },
-  typeBadge: { position: 'absolute', top: 12, left: 12, backgroundColor: ROYAL_BLUE, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1, borderColor: GOLD },
-  typeText: { color: '#fff', fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
+  typeBadge: { position: 'absolute', top: 12, left: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1 },
+  typeText: { color: '#030712', fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
   cardContent: { padding: 14 },
-  cardPrice: { color: GOLD, fontSize: 17, fontWeight: '800', marginBottom: 4 },
-  cardTitle: { color: '#fff', fontSize: 15, fontWeight: '700', marginBottom: 4 },
+  cardPrice: { color: '#d4af37', fontSize: 17, fontWeight: '800', marginBottom: 4 },
+  cardTitle: { color: '#0f172a', fontSize: 15, fontWeight: '700', marginBottom: 4 },
   cardLocation: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 10 },
   cardLocationText: { color: '#64748b', fontSize: 12 },
   cardSpecs: { flexDirection: 'row', gap: 16 },
   specItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  specText: { color: '#94a3b8', fontSize: 12, fontWeight: '500' },
+  specText: { color: '#64748b', fontSize: 12, fontWeight: '500' },
   emptyState: { alignItems: 'center', paddingVertical: 40 },
-  emptyTitle: { color: '#94a3b8', fontSize: 16, fontWeight: '700', marginTop: 12 },
-  emptyDesc: { color: '#475569', fontSize: 13, marginTop: 4, textAlign: 'center' },
+  emptyTitle: { color: '#64748b', fontSize: 16, fontWeight: '700', marginTop: 12 },
+  emptyDesc: { color: '#64748b', fontSize: 13, marginTop: 4, textAlign: 'center', paddingHorizontal: 40 },
   
   // CTA
-  ctaSection: { margin: 16, borderRadius: 20, overflow: 'hidden', height: 300, position: 'relative' },
+  ctaSection: { margin: 16, borderRadius: 20, overflow: 'hidden', height: 280, position: 'relative' },
   ctaImage: { ...StyleSheet.absoluteFillObject },
-  ctaOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(30,58,138,0.75)' },
+  ctaOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,23,42,0.8)' },
   ctaContent: { flex: 1, justifyContent: 'flex-end', padding: 24 },
-  ctaTitle: { color: '#fff', fontSize: 22, fontWeight: '800', marginBottom: 8, marginTop: 12 },
-  ctaDesc: { color: '#94a3b8', fontSize: 14, marginBottom: 16 },
-  ctaButton: { backgroundColor: GOLD, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 10, alignSelf: 'flex-start' },
-  ctaButtonText: { color: '#030712', fontSize: 14, fontWeight: '700' },
+  ctaTitle: { color: '#ffffff', fontSize: 22, fontWeight: '800', marginBottom: 8 },
+  ctaDesc: { color: '#cbd5e1', fontSize: 14, marginBottom: 20, lineHeight: 20 },
+  ctaButton: { backgroundColor: '#d4af37', paddingHorizontal: 24, paddingVertical: 14, borderRadius: 12, alignSelf: 'flex-start', borderWidth: 1, borderColor: '#d4af37', shadowColor: '#d4af37', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 },
+  ctaButtonText: { color: '#030712', fontSize: 14, fontWeight: '800' },
+  // CTA icon
+  ctaIcon: { marginBottom: 8 },
+  
+  // Category
+  categoryCard: { alignItems: 'center', marginHorizontal: 6, width: 80 },
+  categoryIcon: { width: 60, height: 60, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  categoryName: { color: '#0f172a', fontSize: 12, fontWeight: '600', marginTop: 8 },
+  
+  // Stats
+  statsSection: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 24, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#e2e8f0', marginHorizontal: 16 },
+  statValue: { color: '#d4af37', fontSize: 24, fontWeight: '800' },
+  statLabel: { color: '#64748b', fontSize: 12, fontWeight: '500', marginTop: 4 },
+  
+  // Browse CTA
+  browseNowCTA: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#d4af37', marginHorizontal: 16, marginTop: 8, marginBottom: 16, paddingVertical: 16, borderRadius: 14, shadowColor: '#d4af37', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 },
+  browseNowText: { color: '#030712', fontSize: 16, fontWeight: '800' },
 });

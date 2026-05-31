@@ -7,18 +7,20 @@ import { useAuth } from '../context/AuthContext';
 
 const cities = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'];
 
-const Register = () => {
+export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [userType, setUserType] = useState('tenant');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
     phone: '',
-    city: ''
+    city: '',
   });
+
   const navigate = useNavigate();
   const { signIn } = useAuth();
 
@@ -28,203 +30,202 @@ const Register = () => {
     setIsSubmitting(true);
 
     try {
-      const response = await postJson('/auth/register', {
-        ...formData,
-        role: userType,
-      });
-      signIn({
-        ...response,
-        user: {
-          ...response.user,
-          email: formData.email,
-          phone: formData.phone,
-        },
-      });
+      const response = await postJson('/auth/register', { ...formData, role: userType });
+      signIn({ token: response.accessToken, user: response.user });
       navigate('/', { replace: true });
     } catch (err) {
-      setError(err.message || 'Unable to create your account.');
+      setError(err?.message || 'Unable to create your account.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-theme-bg flex items-center justify-center p-4 relative overflow-hidden">
-
-      {/* Background Orbs */}
-      <div className="absolute top-0 left-0 w-full h-full z-0 overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary-600/10 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-accent-gold/5 rounded-full blur-[120px]" />
+    <div className="min-h-screen bg-theme-bg text-theme-text flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute -top-48 -right-48 w-96 h-96 bg-orb-primary rounded-full" />
+        <div className="absolute -bottom-48 -left-48 w-96 h-96 bg-orb-gold rounded-full" />
       </div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full relative z-10"
-        style={{ maxWidth: typeof window !== 'undefined' ? 450 : undefined }}
+        className="w-full max-w-md relative z-10"
       >
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2.5 mb-6 group">
-            <div className="w-11 h-11 bg-[#1e3a8a] rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform border-2 border-[#d4af37]">
-              <Crown className="text-[#d4af37] w-6 h-6" />
+            <div className="w-11 h-11 bg-gradient-to-br from-accent-gold to-yellow-600 rounded-xl flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+              <Crown className="text-white w-6 h-6" />
             </div>
             <span className="text-2xl font-outfit font-extrabold tracking-tight">
-              <span className="text-white">REALUXIA</span>
-              <span className="text-[#d4af37]">GOLD</span>
+              <span className="text-theme-text">REALUXIA</span>
+              <span className="text-accent-gold">GOLD</span>
             </span>
           </Link>
-          <h1 className="text-3xl font-bold text-white mb-2">Create Account</h1>
-          <p className="text-slate-400">Join Pakistan&apos;s most premium property network</p>
+
+          <h1 className="text-2xl sm:text-3xl font-bold text-theme-text mb-2">Create Account</h1>
+          <p className="text-theme-text">Join Pakistan's most premium property network</p>
         </div>
 
-        <div className="glass-card p-8 rounded-3xl">
-          {/* User Type Selector */}
-          <div className="flex p-1 bg-slate-900/80 rounded-2xl mb-8 border border-slate-800">
-            <button 
-              type="button"
-              onClick={() => setUserType('tenant')}
-              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
-                userType === 'tenant' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              I&apos;m a Customer
-            </button>
-            <button 
-              type="button"
-              onClick={() => setUserType('agent')}
-              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
-                userType === 'agent' ? 'bg-primary-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              I&apos;m an Agent
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300 ml-1">Full Name</label>
-              <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-                <input 
-                  type="text" 
-                  placeholder="John Doe"
-                  className="input-field pl-12"
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  required
-                />
-              </div>
+        <div className="bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-8 shadow-lg shadow-black/5">
+          <div className="space-y-6">
+            {/* Type selector */}
+            <div className="flex p-1 bg-slate-100 rounded-2xl">
+              <button
+                type="button"
+                onClick={() => setUserType('tenant')}
+                className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
+                  userType === 'tenant'
+                    ? 'bg-accent-gold text-white shadow-md'
+                    : 'text-theme-text hover:text-slate-900'
+                }`}
+              >
+                I'm a Customer
+              </button>
+              <button
+                type="button"
+                onClick={() => setUserType('agent')}
+                className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
+                  userType === 'agent'
+                    ? 'bg-accent-gold text-white shadow-md'
+                    : 'text-theme-text hover:text-slate-900'
+                }`}
+              >
+                I'm an Agent
+              </button>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300 ml-1">City</label>
-              <div className="flex flex-wrap gap-2">
-                {cities.map(c => (
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-theme-text ml-1">Full Name</label>
+                <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                  <input
+                    type="text"
+                    placeholder="John Doe"
+                    className="input-field pl-12"
+                    value={formData.name}
+                    onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-theme-text ml-1">City</label>
+                <div className="flex flex-wrap gap-2">
+                  {cities.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setFormData((p) => ({ ...p, city: c }))}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                        formData.city === c
+                          ? 'bg-accent-gold border-accent-gold text-white'
+                          : 'bg-slate-100 border-slate-200 text-theme-text hover:border-accent-gold/50'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-theme-text ml-1">Email Address</label>
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                  <input
+                    type="email"
+                    placeholder="name@example.com"
+                    className="input-field pl-12"
+                    value={formData.email}
+                    onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between ml-1">
+                  <label className="text-sm font-medium text-theme-text">Phone Number</label>
+                  <span className="text-xs text-theme-text">(Optional)</span>
+                </div>
+                <div className="relative">
+                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                  <input
+                    type="tel"
+                    placeholder="+92 3XX XXXXXXX"
+                    className="input-field pl-12"
+                    value={formData.phone}
+                    onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-theme-text ml-1">Password</label>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••"
+                    className="input-field pl-12 pr-12"
+                    value={formData.password}
+                    onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
+                    required
+                  />
                   <button
-                    key={c}
                     type="button"
-                    onClick={() => setFormData({...formData, city: c})}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
-                      formData.city === c 
-                        ? 'bg-primary-600 border-[#d4af37] text-white' 
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600'
-                    }`}
+                    onClick={() => setShowPassword((s) => !s)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-theme-text hover:text-slate-900"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {c}
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
-                ))}
+                </div>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300 ml-1">Email Address</label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-                <input 
-                  type="email" 
-                  placeholder="name@example.com"
-                  className="input-field pl-12"
-                  value={formData.email}
-                  onChange={(e) => setFormData({...formData, email: e.target.value})}
-                  required
-                />
+              <div className="flex items-start gap-3 p-1">
+                <div className="mt-1">
+                  <CheckCircle2 className="w-4 h-4 text-accent-gold" />
+                </div>
+                <p className="text-xs text-theme-text">
+                  By creating an account, you agree to our Terms of Service and Privacy Policy.
+                </p>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <div className="flex justify-between ml-1">
-                <label className="text-sm font-medium text-slate-300">Phone Number</label>
-                <span className="text-xs text-slate-500">(Optional)</span>
-              </div>
-              <div className="relative">
-                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-                <input 
-                  type="tel" 
-                  placeholder="+92 3XX XXXXXXX"
-                  className="input-field pl-12"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                />
-              </div>
-            </div>
+              <button type="submit" className="btn-primary w-full py-3.5 text-base mt-4" disabled={isSubmitting}>
+                {isSubmitting ? 'Creating Account...' : 'Create Account'}
+              </button>
+            </form>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300 ml-1">Password</label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-                <input 
-                  type={showPassword ? "text" : "password"} 
-                  placeholder="••••••••"
-                  className="input-field pl-12 pr-12"
-                  value={formData.password}
-                  onChange={(e) => setFormData({...formData, password: e.target.value})}
-                  required
-                />
-                <button 
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
+            {error && (
+              <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600">
+                {error}
               </div>
-            </div>
+            )}
 
-            <div className="flex items-start gap-3 p-1">
-              <div className="mt-1">
-                <CheckCircle2 className="w-4 h-4 text-primary-500" />
-              </div>
-              <p className="text-xs text-slate-400">
-                By creating an account, you agree to our Terms of Service and Privacy Policy.
+            <div className="pt-6 border-t border-slate-200 text-center">
+              <p className="text-theme-text text-sm">
+                Already have an account?{' '}
+                <Link to="/login" className="text-accent-gold font-bold hover:opacity-80">
+                  Sign in
+                </Link>
               </p>
             </div>
-
-            <button type="submit" className="btn-primary w-full py-4 text-lg mt-4">
-              {isSubmitting ? 'Creating Account...' : 'Create Account'}
-            </button>
-          </form>
-
-          {error && (
-            <div className="mt-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-              {error}
-            </div>
-          )}
-
-          <div className="mt-8 pt-8 border-t border-slate-800 text-center">
-            <p className="text-slate-400">
-              Already have an account? {' '}
-              <Link to="/login" className="text-primary-400 font-bold hover:text-primary-300">Sign in</Link>
-            </p>
           </div>
         </div>
 
-        <Link to="/" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-300 mt-8 transition-colors">
-          <ArrowLeft size={18} />
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-theme-text hover:text-slate-900 mt-8 transition-colors text-sm"
+        >
+          <ArrowLeft size={16} />
           Back to Home
         </Link>
       </motion.div>
     </div>
   );
-};
-
-export default Register;
+}
