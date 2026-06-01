@@ -206,3 +206,11 @@
 {"level":"info","message":"🚀 Realuxia Gold Backend running on http://0.0.0.0:5000","service":"realuxia-backend","timestamp":"2026-05-18 20:17:45"}
 {"level":"info","message":"📡 Socket.io features enabled","service":"realuxia-backend","timestamp":"2026-05-18 20:17:45"}
 {"level":"info","message":"🌐 Accessible at http://192.168.100.9:5000","service":"realuxia-backend","timestamp":"2026-05-18 20:17:45"}
+{"level":"info","message":"[env] DATABASE_URL loaded: postgresql://postgres:***@localhost:5432/realuxia?schema=public","service":"realuxia-backend","timestamp":"2026-06-01 12:22:18"}
+{"level":"info","message":"🚀 Realuxia Gold Backend running on http://0.0.0.0:5002","service":"realuxia-backend","timestamp":"2026-06-01 12:22:18"}
+{"level":"info","message":"📡 Socket.io features enabled","service":"realuxia-backend","timestamp":"2026-06-01 12:22:18"}
+{"level":"info","message":"🌐 Accessible at http://192.168.100.9:5002","service":"realuxia-backend","timestamp":"2026-06-01 12:22:18"}
+{"level":"info","message":"[env] DATABASE_URL loaded: postgresql://postgres:***@localhost:5432/realuxia?schema=public","service":"realuxia-backend","timestamp":"2026-06-01 13:11:02"}
+{"level":"info","message":"🚀 Realuxia Gold Backend running on http://0.0.0.0:5002","service":"realuxia-backend","timestamp":"2026-06-01 13:11:02"}
+{"level":"info","message":"📡 Socket.io features enabled","service":"realuxia-backend","timestamp":"2026-06-01 13:11:02"}
+{"level":"info","message":"🌐 Accessible at http://192.168.100.9:5002","service":"realuxia-backend","timestamp":"2026-06-01 13:11:02"}

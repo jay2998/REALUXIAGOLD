@@ -17,18 +17,22 @@ const getLocalIp = () => {
 };
 
 function startServer() {
-  const app = createApp();
+  const io = new Server({ cors: { origin: '*' } });
+  const app = createApp({ io });
 
   const server = http.createServer(app);
-  const io = new Server(server, { cors: { origin: '*' } });
+  io.attach(server);
 
-  // expose io to services/controllers via app locals if needed later
-  app.locals.io = io;
-
-  // Socket.io listeners can be added here if needed
   io.on('connection', (socket) => {
-    // no-op (events emitted by message routes)
-    socket.on('disconnect', () => {});
+    socket.on('join', (userId) => {
+      if (userId) socket.join(userId);
+    });
+    socket.on('typing_start', ({ receiverId, senderId }) => {
+      io.to(receiverId).emit('typing', { senderId, isTyping: true });
+    });
+    socket.on('typing_stop', ({ receiverId }) => {
+      io.to(receiverId).emit('typing', { isTyping: false });
+    });
   });
 
   const PORT = process.env.PORT || 5002;

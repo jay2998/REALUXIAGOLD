@@ -153,4 +153,15 @@ async function setupTwoFactorAuth(userId) {
  * 4. Refresh token rotation -> old refresh token should be invalidated
  */
 
-module.exports = { register, login, getMe, updateProfile, requestPasswordReset, verifyEmailFlow, setupTwoFactorAuth };
+async function deleteAccount(userId) {
+  const user = await authRepository.findUserById(userId);
+  if (!user) {
+    const err = new Error('User not found');
+    err.statusCode = 404;
+    throw err;
+  }
+  await authRepository.updateUser(userId, { deletedAt: new Date() });
+  return { message: 'Account deleted' };
+}
+
+module.exports = { register, login, getMe, updateProfile, deleteAccount, requestPasswordReset, verifyEmailFlow, setupTwoFactorAuth };

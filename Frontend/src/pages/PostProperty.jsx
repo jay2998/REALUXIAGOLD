@@ -21,7 +21,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
-import { postFormData, getJson } from '../lib/api';
+import { postFormData, putFormData, getJson } from '../lib/api';
 
 // Specific validation for Pakistani phone formats (03XX..., +923..., 00923...)
 const pakPhoneRegex = /^((\+92)|(0092)|(0))3[0-9]{2}[- ]?[0-9]{7}$/;
@@ -205,7 +205,11 @@ const PostProperty = () => {
           if (p.file) data.append('images', p.file);
         });
 
-      await postFormData(isEdit ? `/properties/${id}` : '/properties', data, token);
+      if (isEdit) {
+        await putFormData(`/properties/${id}`, data, token);
+      } else {
+        await postFormData('/properties', data, token);
+      }
       setSuccess('Property published successfully!');
       setTimeout(() => navigate('/profile', { replace: true }), 1200);
     } catch (err) {
@@ -322,7 +326,7 @@ const PostProperty = () => {
                               type="button"
                               onClick={() => setValue('type', 'sale')}
                               className={`flex-1 py-2 rounded-lg font-bold text-sm transition-all ${
-                                purpose === 'sale' ? 'bg-primary-600 text-white' : 'text-theme-text hover:text-white'
+                                purpose === 'sale' ? 'bg-primary-600 text-white' : 'text-theme-text hover:text-slate-700'
                               }`}
                             >
                               Sale
@@ -484,7 +488,7 @@ const PostProperty = () => {
                                 >
                                   {isChecked && <CheckCircle2 className="w-4 h-4 text-primary-500" />}
                                 </div>
-                                <span className={`text-sm font-medium ${isChecked ? 'text-theme-text' : 'text-theme-text'}`}>{amenity}</span>
+                                <span className="text-sm font-medium text-theme-text">{amenity}</span>
                               </button>
                             );
                           })}
@@ -568,7 +572,7 @@ const PostProperty = () => {
                       <motion.div
                         initial={{ opacity: 0, y: 5 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+                        className="rounded-2xl border border-emerald-500/30 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 font-semibold"
                       >
                         {success}
                       </motion.div>

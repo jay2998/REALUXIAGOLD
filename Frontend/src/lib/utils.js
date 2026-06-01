@@ -191,7 +191,6 @@ export const trackEvent = (name, params = {}) => {
     window.gtag('event', name, params);
   }
   // For mobile, this would hook into Firebase Analytics or similar
-  console.log(`[Analytics Event]: ${name}`, params);
 };
 
 export const trackPageView = (url) => {

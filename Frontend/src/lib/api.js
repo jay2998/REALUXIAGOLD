@@ -116,4 +116,20 @@ export const getJson = async (path, token) => {
   return response.json();
 };
 
+export const putFormData = async (path, formData, token) => {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'PUT',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+
+  return response.json();
+};
+
 export { API_BASE_URL };

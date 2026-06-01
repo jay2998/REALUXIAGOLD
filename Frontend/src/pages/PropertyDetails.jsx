@@ -82,7 +82,16 @@ const PropertyDetails = () => {
     return (
       <div className="min-h-screen bg-theme-bg">
         <Navbar />
-        <PropertyDetailsSkeleton />
+        <div className="pt-32 pb-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <div className="glass-card p-12 rounded-[2rem] text-center">
+            <div className="w-16 h-16 bg-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
+            </div>
+            <h2 className="text-2xl font-bold text-slate-800 mb-2">Property Not Found</h2>
+            <p className="text-slate-500 mb-6">This property may have been removed or doesn't exist.</p>
+            <button onClick={() => navigate('/search')} className="btn-primary">Browse Properties</button>
+          </div>
+        </div>
         <Footer />
       </div>
     );
@@ -134,12 +143,12 @@ const PropertyDetails = () => {
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 overflow-hidden">
-            <button onClick={() => navigate(-1)} className="hover:text-white transition-colors flex items-center gap-1 shrink-0">
+            <button onClick={() => navigate(-1)} className="hover:text-primary-600 transition-colors flex items-center gap-1 shrink-0">
               <ChevronLeft className="w-4 h-4" />
               Back
             </button>
             <span className="shrink-0">/</span>
-            <Link to="/search" className="hover:text-white transition-colors shrink-0">Properties</Link>
+            <Link to="/search" className="hover:text-primary-600 transition-colors shrink-0">Properties</Link>
             <span className="shrink-0">/</span>
             <span className="text-slate-500 truncate min-w-0">{property.title}</span>
           </div>
@@ -379,8 +388,8 @@ const PropertyDetails = () => {
                     </div>
 
                     <div className="space-y-3 pt-2">
-                      <button // Changed to navigate to chat
-                        onClick={() => navigate('/chat', { state: { recipientId: agent._id, name: agent.name } })}
+                      <button
+                        onClick={() => navigate('/chat', { state: { recipientId: agent.id, name: agent.name } })}
                         className="btn-primary w-full"
                       >
                         <MessageCircle className="w-4 h-4" />

@@ -11,7 +11,6 @@ const required = [
   'toggleSave',
   'getById',
   'getMine',
-  'upload',
   'create',
   'update',
   'toggleStatus',

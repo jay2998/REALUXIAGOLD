@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import PropertyCard from '../components/PropertyCard';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import LoadingSkeleton from '../components/LoadingSkeleton';
+import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
 
 const SavedProperties = () => {
   const { token } = useAuth();
@@ -45,7 +45,7 @@ const SavedProperties = () => {
 
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => <LoadingSkeleton key={i} />)}
+            {[1, 2, 3].map((i) => <PropertyCardSkeleton key={i} />)}
           </div>
         ) : properties.length > 0 ? (
           <motion.div 

@@ -63,7 +63,7 @@ const ChatScreen = () => {
   useEffect(() => {
     if (!token || !user) return;
 
-    socketRef.current = io('http://localhost:5002', {
+    socketRef.current = io(import.meta.env.VITE_API_URL || 'http://localhost:5002', {
       auth: {
         token: token,
       },
@@ -73,12 +73,10 @@ const ChatScreen = () => {
     const socket = socketRef.current;
 
     socket.on('connect', () => {
-      console.log('Socket.io connected!');
       socket.emit('join', user.id);
     });
 
     socket.on('disconnect', () => {
-      console.log('Socket.io disconnected!');
     });
 
     socket.on('connect_error', (err) => {

@@ -1,45 +1,43 @@
 const express = require('express');
 const cors = require('cors');
-const multer = require('multer');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const rateLimit = require('express-rate-limit');
 
 const healthRoutes = require('./routes/health.routes');
 const authRoutes = require('./routes/auth.routes');
 const propertyRoutes = require('./routes/property.routes');
 const messageRoutes = require('./routes/message.routes');
-
-const { protect } = require('./middlewares/protect.middleware');
+const geocodingRoutes = require('./routes/geocoding.routes');
 
 function createApp({ io } = {}) {
-  // Debug: verify route/controller exports at runtime
-  try {
-    const pCtrl = require('./controllers/property.controller');
-    const protectExport = require('./middlewares/protect.middleware');
-    console.log('[BOOT] protect.middleware typeof:', typeof protectExport);
-    console.log('[BOOT] propertyController keys:', Object.keys(pCtrl || {}));
-    console.log('[BOOT] propertyController.search typeof:', typeof pCtrl?.search);
-  } catch (e) {
-    console.log('[BOOT] debug import failed:', e?.message || e);
-  }
-
   const app = express();
 
+  app.use(helmet());
   app.use(cors());
+
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: { message: 'Too many requests, please try again later' },
+  });
+  app.use('/api/auth', limiter);
+
+  app.use(morgan('dev'));
   app.use(express.json({ limit: '2mb' }));
 
-  // Multer: writes to Backend/uploads/ by default (same as previous server.js)
-  const upload = multer({ dest: 'uploads/' });
-  app.set('upload', upload);
+  app.locals.io = io;
 
-  // Routes
   app.use('/api', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api', propertyRoutes);
   app.use('/api', messageRoutes);
+  app.use('/api', geocodingRoutes);
 
-  // Global error handler (keeps behavior close to server.js)
   app.use((err, req, res, next) => {
     console.error('SERVER_ERROR:', err.stack);
-    res.status(500).json({ message: 'Internal Server Error', error: err.message });
+    const statusCode = err.statusCode || 500;
+    res.status(statusCode).json({ message: err.message || 'Internal Server Error' });
   });
 
   return app;

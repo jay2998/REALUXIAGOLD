@@ -24,9 +24,15 @@ const updateProfile = catchAsync(async (req, res) => {
   res.status(200).json(result);
 });
 
+const deleteAccount = catchAsync(async (req, res) => {
+  await authService.deleteAccount(req.user.id);
+  res.json({ message: 'Account deleted successfully' });
+});
+
 module.exports = {
   register,
   login,
   me,
   updateProfile,
+  deleteAccount,
 };

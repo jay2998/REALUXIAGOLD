@@ -7,5 +7,7 @@ const router = express.Router();
 
 router.post('/messages', protect, messageController.create);
 router.get('/messages', protect, messageController.list);
+router.get('/messages/conversations', protect, messageController.listConversations);
+router.get('/messages/:conversationId', protect, messageController.getConversation);
 
 module.exports = router;

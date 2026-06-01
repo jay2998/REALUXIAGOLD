@@ -24,9 +24,23 @@ export default function Register() {
   const navigate = useNavigate();
   const { signIn } = useAuth();
 
+  const passwordRules = [
+    { label: 'At least 8 characters', test: (p) => p.length >= 8 },
+    { label: 'One uppercase letter', test: (p) => /[A-Z]/.test(p) },
+    { label: 'One number', test: (p) => /\d/.test(p) },
+    { label: 'One special character (@$!%*?&)', test: (p) => /[@$!%*?&]/.test(p) },
+  ];
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const allPassed = passwordRules.every((r) => r.test(formData.password));
+    if (!allPassed) {
+      setError('Password does not meet all requirements above.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -41,7 +55,7 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-theme-bg text-theme-text flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white text-theme-text flex items-center justify-center p-4 relative overflow-hidden">
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute -top-48 -right-48 w-96 h-96 bg-orb-primary rounded-full" />
         <div className="absolute -bottom-48 -left-48 w-96 h-96 bg-orb-gold rounded-full" />
@@ -64,7 +78,7 @@ export default function Register() {
           </Link>
 
           <h1 className="text-2xl sm:text-3xl font-bold text-theme-text mb-2">Create Account</h1>
-          <p className="text-theme-text">Join Pakistan's most premium property network</p>
+          <p className="text-slate-500">Join Pakistan's most premium property network</p>
         </div>
 
         <div className="bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-8 shadow-lg shadow-black/5">
@@ -77,7 +91,7 @@ export default function Register() {
                 className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
                   userType === 'tenant'
                     ? 'bg-accent-gold text-white shadow-md'
-                    : 'text-theme-text hover:text-slate-900'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 I'm a Customer
@@ -88,7 +102,7 @@ export default function Register() {
                 className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
                   userType === 'agent'
                     ? 'bg-accent-gold text-white shadow-md'
-                    : 'text-theme-text hover:text-slate-900'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 I'm an Agent
@@ -100,7 +114,7 @@ export default function Register() {
               <div className="space-y-2">
                 <label className="text-sm font-medium text-theme-text ml-1">Full Name</label>
                 <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type="text"
                     placeholder="John Doe"
@@ -123,7 +137,7 @@ export default function Register() {
                       className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
                         formData.city === c
                           ? 'bg-accent-gold border-accent-gold text-white'
-                          : 'bg-slate-100 border-slate-200 text-theme-text hover:border-accent-gold/50'
+                          : 'bg-slate-100 border-slate-200 text-slate-600 hover:border-accent-gold/50'
                       }`}
                     >
                       {c}
@@ -135,7 +149,7 @@ export default function Register() {
               <div className="space-y-2">
                 <label className="text-sm font-medium text-theme-text ml-1">Email Address</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type="email"
                     placeholder="name@example.com"
@@ -153,7 +167,7 @@ export default function Register() {
                   <span className="text-xs text-theme-text">(Optional)</span>
                 </div>
                 <div className="relative">
-                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type="tel"
                     placeholder="+92 3XX XXXXXXX"
@@ -164,10 +178,10 @@ export default function Register() {
                 </div>
               </div>
 
-              <div className="space-y-2">
+                <div className="space-y-2">
                 <label className="text-sm font-medium text-theme-text ml-1">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
@@ -179,12 +193,25 @@ export default function Register() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((s) => !s)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-theme-text hover:text-slate-900"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
+                {formData.password.length > 0 && (
+                  <div className="mt-2 space-y-1">
+                    {passwordRules.map((rule) => {
+                      const passed = rule.test(formData.password);
+                      return (
+                        <div key={rule.label} className={`flex items-center gap-2 text-xs transition-colors ${passed ? 'text-emerald-600' : 'text-slate-400'}`}>
+                          <CheckCircle2 className={`w-3.5 h-3.5 ${passed ? 'text-emerald-500' : 'text-slate-300'}`} />
+                          {rule.label}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="flex items-start gap-3 p-1">
@@ -220,8 +247,7 @@ export default function Register() {
 
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-theme-text hover:text-slate-900 mt-8 transition-colors text-sm"
-        >
+          className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mt-8 transition-colors text-sm">
           <ArrowLeft size={16} />
           Back to Home
         </Link>

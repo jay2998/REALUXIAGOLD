@@ -40,7 +40,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-theme-bg text-theme-text flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white text-theme-text flex items-center justify-center p-4 relative overflow-hidden">
 
       {/* Background Orbs */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -64,7 +64,7 @@ const Login = () => {
             </span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-bold text-theme-text mb-2">Welcome Back</h1>
-          <p className="text-theme-text">Sign in to your account to continue</p>
+          <p className="text-slate-500">Sign in to your account to continue</p>
         </div>
 
         <div className="bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-8 shadow-lg shadow-black/5">
@@ -72,7 +72,7 @@ const Login = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium text-theme-text ml-1">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                 <input
                   type="email"
                   placeholder="name@example.com"
@@ -100,7 +100,7 @@ const Login = () => {
                 </button>
               </div>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-text" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
@@ -112,7 +112,7 @@ const Login = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-theme-text hover:text-slate-900"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -139,7 +139,7 @@ const Login = () => {
           </div>
         </div>
 
-        <Link to="/" className="inline-flex items-center gap-2 text-theme-text hover:text-slate-900 mt-8 transition-colors text-sm">
+        <Link to="/" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mt-8 transition-colors text-sm">
           <ArrowLeft size={16} />
           Back to Home
         </Link>
