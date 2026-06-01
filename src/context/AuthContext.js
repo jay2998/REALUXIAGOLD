@@ -12,7 +12,12 @@ export const AuthProvider = ({ children }) => {
         const stored = await AsyncStorage.getItem('realuxia_auth');
         if (stored) {
           const parsed = JSON.parse(stored);
-          setAuth({ token: parsed.token, user: parsed.user, loading: false });
+          setAuth({
+            token: parsed?.accessToken || parsed?.token || null,
+            refreshToken: parsed?.refreshToken || null,
+            user: parsed?.user || null,
+            loading: false,
+          });
         } else {
           setAuth({ token: null, user: null, loading: false });
         }
@@ -24,7 +29,11 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const signIn = async (data) => {
-    const newAuth = { token: data.token, user: data.user };
+    const newAuth = {
+      token: data?.accessToken || data?.token || null,
+      refreshToken: data?.refreshToken || null,
+      user: data?.user || null,
+    };
     await AsyncStorage.setItem('realuxia_auth', JSON.stringify(newAuth));
     setAuth({ ...newAuth, loading: false });
   };
@@ -37,7 +46,11 @@ export const AuthProvider = ({ children }) => {
   const updateUser = (updates) => {
     setAuth((current) => {
       const updated = { ...current, user: { ...current.user, ...updates } };
-      AsyncStorage.setItem('realuxia_auth', JSON.stringify({ token: updated.token, user: updated.user }));
+      AsyncStorage.setItem('realuxia_auth', JSON.stringify({
+        token: updated.token,
+        refreshToken: updated.refreshToken,
+        user: updated.user,
+      }));
       return updated;
     });
   };
@@ -45,8 +58,10 @@ export const AuthProvider = ({ children }) => {
   return (
     <AuthContext.Provider value={{
       token: auth.token,
+      refreshToken: auth.refreshToken,
       user: auth.user,
       isAuthenticated: !!auth.token,
+      isLoading: auth.loading,
       loading: auth.loading,
       signIn,
       signOut,

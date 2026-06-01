@@ -1,10 +1,30 @@
+import Constants from 'expo-constants';
+
+const getExpoDevHost = () => {
+  const hostUri =
+    Constants.expoConfig?.hostUri ||
+    Constants.manifest2?.extra?.expoClient?.hostUri ||
+    Constants.manifest?.debuggerHost ||
+    '';
+
+  return hostUri.split(':')[0];
+};
+
+const getDefaultApiBaseUrl = () => {
+  const devHost = getExpoDevHost();
+  if (devHost && devHost !== 'localhost' && devHost !== '127.0.0.1') {
+    return `http://${devHost}:5002/api`;
+  }
+  return 'http://localhost:5002/api';
+};
+
 /**
- * API base URL - reads from env or uses a local fallback.
+ * API base URL - reads from env or derives the LAN host Expo is using.
  * Backend runs at PORT=5002 and mounts routes under /api.
  */
-// For mobile testing, set EXPO_PUBLIC_API_BASE_URL to your computer's local IP + :5002
-// Example: http://192.168.1.100:5002/api
-let API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:5002/api').replace(/\/$/, '');
+// For Expo Go on a physical phone, set EXPO_PUBLIC_API_BASE_URL to:
+// http://YOUR_COMPUTER_LAN_IP:5002/api
+let API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || getDefaultApiBaseUrl()).replace(/\/$/, '');
 
 // Normalize common typo: 192.1668.x.x -> 192.168.x.x
 API_BASE_URL = API_BASE_URL.replace('192.1668.100.9', '192.168.100.9');
@@ -36,7 +56,7 @@ const fetchWithTimeout = (url, options, timeout = 15000) => {
   return Promise.race([
     fetch(url, options),
     new Promise((_, reject) =>
-      setTimeout(() => reject(new Error(`Request timed out. Could not reach: ${url}`)), timeout)
+      setTimeout(() => reject(new Error(`Request timed out. Could not reach: ${url}. Make sure the backend is running on port 5002, your phone is on the same network, and Windows Firewall allows Node.js inbound connections.`)), timeout)
     ),
   ]);
 };

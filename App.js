@@ -99,7 +99,7 @@ function MainTabs() {
   const { user } = useAuth();
   const { colors } = useTheme();
 
-  const isAgent = user?.role === 'agent';
+  const isAgent = user?.role?.toUpperCase?.() === 'AGENT';
 
   return (
     <View style={{ flex: 1 }}>

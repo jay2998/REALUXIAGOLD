@@ -97,7 +97,7 @@ apiClient.interceptors.response.use(
       if (originalRequest.__retryCount < 3) {
         originalRequest.__retryCount += 1;
         const delay = Math.pow(2, originalRequest.__retryCount) * 1000;
-        await new Promise(res => setTimeout(resolve, delay));
+        await new Promise((resolve) => setTimeout(resolve, delay));
         return apiClient(originalRequest);
       }
     }

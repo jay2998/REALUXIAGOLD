@@ -8,7 +8,7 @@
     "clean:all": "taskkill /f /im node.exe /t 2>nul & taskkill /f /im ngrok.exe /t 2>nul & if exist app.js del /f /q app.js & if exist .expo rd /s /q .expo & npm cache clean --force & npm install && npx expo install --fix",
     "go": "npx expo start --go",
     "tunnel": "npx expo start --tunnel --clear",
-    "dev": "set NODE_ENV=development&& npx nodemon Backend/server.js",
+    "dev": "set NODE_ENV=development&& npx nodemon Backend/src/server.js",
     "dev:tunnel": "node scripts/startApiTunnel.js",
     "server": "set NODE_ENV=production&& node index.js",
     "app": "npx expo start",

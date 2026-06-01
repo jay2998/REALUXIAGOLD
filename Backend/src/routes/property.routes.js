@@ -35,9 +35,9 @@ router.get('/properties', propertyController.search);
 router.get('/properties/saved', protect, propertyController.getSaved);
 router.post('/properties/:id/save', protect, propertyController.toggleSave);
 
-// Single property + mine
-router.get('/properties/:id', propertyController.getById);
+// Mine must be registered before /properties/:id so it is not treated as an id.
 router.get('/properties/mine', protect, propertyController.getMine);
+router.get('/properties/:id', propertyController.getById);
 
 const uploadToCloudinary = require('../middlewares/uploadToCloudinary');
 
