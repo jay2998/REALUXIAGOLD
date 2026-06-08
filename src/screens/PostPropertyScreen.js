@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, ActivityIndicator, Dimensions, Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Plus, X, Check, MapPin, DollarSign, Bed, Bath, Square, ChevronRight, ChevronLeft, LocateFixed, Image as ImageIcon, Trash2, Info, LayoutList, Video, Camera } from 'lucide-react-native';
+import { WebView } from 'react-native-webview';
 import Toast from 'react-native-toast-message';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { postFormData, putFormData } from '../lib/api';
+import { postFormData, putFormData, getJson } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 const GOLD = '#d4af37';
@@ -72,11 +73,42 @@ export default function PostPropertyScreen() {
   const [videoUrl, setVideoUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [mapCoords, setMapCoords] = useState(null);
+  const [geocoding, setGeocoding] = useState(false);
+  const geoTimer = useRef(null);
+
   useEffect(() => {
     if (editProperty) {
       navigation.setOptions({ title: 'Edit Listing' });
     }
+
+    if (editProperty?.lat && editProperty?.lng) {
+      setMapCoords({ lat: parseFloat(editProperty.lat), lng: parseFloat(editProperty.lng) });
+    }
   }, [editProperty]);
+
+  useEffect(() => {
+    if (geoTimer.current) clearTimeout(geoTimer.current);
+    const query = [form.location, form.city, form.address].filter(Boolean).join(', ');
+    if (!query || query.length < 5) {
+      setMapCoords(null);
+      return;
+    }
+    geoTimer.current = setTimeout(async () => {
+      setGeocoding(true);
+      try {
+        const data = await getJson(`/geocode?address=${encodeURIComponent(query)}`);
+        if (data?.lat && data?.lng) {
+          setMapCoords({ lat: parseFloat(data.lat), lng: parseFloat(data.lng) });
+        }
+      } catch {
+        setMapCoords(null);
+      } finally {
+        setGeocoding(false);
+      }
+    }, 800);
+    return () => { if (geoTimer.current) clearTimeout(geoTimer.current); };
+  }, [form.location, form.city, form.address]);
 
   const handleChange = (field, value) => {
     setForm(prev => ({ ...prev, [field]: value }));
@@ -351,6 +383,38 @@ export default function PostPropertyScreen() {
               </View>
             </View>
             <InputRow label="Exact Address" value={form.address} onChangeText={(v) => handleChange('address', v)} placeholder="e.g. Block K, Street 4" />
+
+            <View style={{ marginTop: 8, borderRadius: 12, overflow: 'hidden', height: 180, borderWidth: 1, borderColor: '#e2e8f0' }}>
+              {mapCoords ? (
+                <WebView
+                  originWhitelist={['*']}
+                  source={{
+                    html: `<!DOCTYPE html>
+<html>
+<head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<style>*{margin:0;padding:0}html,body{height:100%}.leaflet-container{height:100%;width:100%}</style>
+</head>
+<body><div id="map"></div>
+<script>
+const map = L.map('map').setView([${mapCoords.lat}, ${mapCoords.lng}], 15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap'}).addTo(map);
+L.marker([${mapCoords.lat}, ${mapCoords.lng}]).addTo(map).bindPopup('${form.location || form.address || ''}').openPopup();
+</script></body></html>`,
+                  }}
+                  style={{ flex: 1 }}
+                  scrollEnabled={false}
+                />
+              ) : (
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f8fafc' }}>
+                  <MapPin size={24} color="#94a3b8" />
+                  <Text style={{ color: '#94a3b8', fontSize: 11, marginTop: 6, textAlign: 'center', paddingHorizontal: 16 }}>
+                    {form.location || form.city ? (geocoding ? 'Locating…' : 'Enter detailed address for live map') : 'Fill in city and location'}
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
 
           <View style={styles.section}>

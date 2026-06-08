@@ -120,23 +120,25 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
   };
 
   return (
-    <div className={`bg-white/80 backdrop-blur-xl border border-slate-200 p-5 rounded-2xl ${horizontal ? 'flex flex-wrap items-end gap-4' : 'flex flex-col gap-4'}`}>
-      {/* Header with Badge & Clear Button */}
-      <div className="flex items-center justify-between w-full mb-1">
-        <div className="flex items-center gap-2">
-          <Filter size={16} className="text-primary-500" />
-          <span className="text-sm font-bold text-theme-text">Filters</span>
-          {activeFilterCount > 0 && (
-            <span className="bg-primary-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-              {activeFilterCount}
-            </span>
-          )}
+    <div className={`bg-white border border-slate-200 shadow-sm p-5 rounded-2xl ${horizontal ? 'flex flex-wrap items-end gap-4' : 'flex flex-col gap-4'}`}>
+      {/* Header with Badge & Clear Button (hidden in horizontal mode) */}
+      {!horizontal && (
+        <div className="flex items-center justify-between w-full mb-1">
+          <div className="flex items-center gap-2">
+            <Filter size={16} className="text-primary-500" />
+            <span className="text-sm font-bold text-slate-800">Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="bg-primary-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                {activeFilterCount}
+              </span>
+            )}
+          </div>
+          <button onClick={handleClear} className="text-xs text-slate-500 hover:text-primary-600 transition-colors flex items-center gap-1 font-medium">
+            <X size={12} />
+            Clear
+          </button>
         </div>
-        <button onClick={handleClear} className="text-xs text-slate-500 hover:text-primary-600 transition-colors flex items-center gap-1 font-medium">
-          <X size={12} />
-          Clear
-        </button>
-      </div>
+      )}
 
       {/* Keyword Search */}
       <div className={`${horizontal ? 'flex-1 min-w-[200px]' : ''}`}>

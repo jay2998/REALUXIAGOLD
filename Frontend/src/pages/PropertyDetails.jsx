@@ -144,12 +144,7 @@ const PropertyDetails = () => {
   };
 
   return (
-    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
-      {/* Background orbs */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/4 -left-48 w-96 h-96 bg-orb-primary rounded-full" />
-        <div className="absolute -bottom-48 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
-      </div>
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
 
       <main className="pt-28 pb-24 lg:pb-20 relative z-10">

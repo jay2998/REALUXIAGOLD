@@ -166,19 +166,14 @@ const SearchPage = () => {
   const amenityOptions = ['Security', 'Pool', 'Gym', 'Parking', 'Gas', 'Electricity', 'Water', 'Garden'];
 
   return (
-    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
-      {/* Background orbs */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute -top-48 left-1/3 w-96 h-96 bg-orb-primary rounded-full" />
-        <div className="absolute -bottom-48 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
-      </div>
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
       
       <main className="pt-28 pb-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
         {/* Mobile Filter Trigger */}
         <button 
           onClick={() => setIsFilterOpen(true)}
-          className="lg:hidden fixed bottom-6 right-6 z-50 bg-primary-600 text-white p-4 rounded-full shadow-2xl flex items-center gap-2 font-bold hover:scale-105 active:scale-95 transition-all"
+          className="lg:hidden fixed bottom-6 right-6 z-50 bg-accent-teal text-primary-500 p-4 rounded-full shadow-lg flex items-center gap-2 font-bold hover:shadow-xl active:scale-95 transition-all"
         >
           <Filter size={20} />
           Filters

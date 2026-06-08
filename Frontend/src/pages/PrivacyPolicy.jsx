@@ -5,12 +5,7 @@ import { Shield, Lock, Eye, UserCheck, Trash2, Mail } from 'lucide-react';
 
 const PrivacyPolicy = () => {
   return (
-    <div className="min-h-screen bg-theme-bg text-theme-text relative overflow-hidden">
-      {/* Background orbs */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute -top-48 left-1/4 w-96 h-96 bg-orb-primary rounded-full" />
-        <div className="absolute -bottom-48 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
-      </div>
+    <div className="min-h-screen bg-slate-50 text-slate-800">
       <Navbar />
       <main className="pt-32 pb-20 max-w-4xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-16">
@@ -33,19 +28,19 @@ const PrivacyPolicy = () => {
             <ul className="space-y-3 text-slate-600">
               <li className="flex items-start gap-3">
                 <span className="w-2 h-2 rounded-full bg-[#d4af37] mt-2 shrink-0" />
-                <span><strong className="text-theme-text">Account Information:</strong> Name, email, phone number, and profile details when you register.</span>
+                <span><strong className="text-slate-800">Account Information:</strong> Name, email, phone number, and profile details when you register.</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="w-2 h-2 rounded-full bg-[#d4af37] mt-2 shrink-0" />
-                <span><strong className="text-theme-text">Property Listings:</strong> Details, photos, and location data when you post a property.</span>
+                <span><strong className="text-slate-800">Property Listings:</strong> Details, photos, and location data when you post a property.</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="w-2 h-2 rounded-full bg-[#d4af37] mt-2 shrink-0" />
-                <span><strong className="text-theme-text">Usage Data:</strong> How you interact with our platform, searches, and saved properties.</span>
+                <span><strong className="text-slate-800">Usage Data:</strong> How you interact with our platform, searches, and saved properties.</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="w-2 h-2 rounded-full bg-[#d4af37] mt-2 shrink-0" />
-                <span><strong className="text-theme-text">Device Information:</strong> IP address, browser type, and operating system for security.</span>
+                <span><strong className="text-slate-800">Device Information:</strong> IP address, browser type, and operating system for security.</span>
               </li>
             </ul>
           </section>

@@ -29,7 +29,7 @@ const SavedProperties = () => {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
       <main className="pt-32 pb-12 px-4 relative z-10">
       <div className="max-w-7xl mx-auto">
@@ -38,8 +38,8 @@ const SavedProperties = () => {
             <Heart className="text-[#d4af37] w-6 h-6 fill-[#d4af37]" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-theme-text">My Wishlist</h1>
-            <p className="text-theme-text text-sm">Properties you&apos;ve saved for later</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">My Wishlist</h1>
+            <p className="text-slate-800 text-sm">Properties you&apos;ve saved for later</p>
           </div>
         </div>
 
@@ -62,8 +62,8 @@ const SavedProperties = () => {
             <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <Home className="text-slate-400 w-10 h-10" />
             </div>
-            <h2 className="text-xl font-bold text-theme-text mb-2">No saved properties yet</h2>
-            <p className="text-theme-text mb-8 max-w-md mx-auto">
+            <h2 className="text-xl font-bold text-slate-800 mb-2">No saved properties yet</h2>
+            <p className="text-slate-800 mb-8 max-w-md mx-auto">
               Start browsing Pakistan&apos;s most premium listings and click the heart icon to save them here.
             </p>
             <Link to="/search" className="btn-primary inline-flex items-center gap-2 px-8 py-3">

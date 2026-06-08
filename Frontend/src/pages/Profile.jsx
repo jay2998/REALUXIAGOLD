@@ -132,7 +132,7 @@ const Profile = () => {
 
   if (loadingProfile || isProfileLoading) {
     return (
-      <div className="min-h-screen bg-theme-bg">
+      <div className="min-h-screen bg-slate-50">
         <Navbar />
         <ProfileSkeleton />
         <Footer />
@@ -141,11 +141,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute -top-48 -right-48 w-96 h-96 bg-orb-primary rounded-full" />
-        <div className="absolute -bottom-48 -left-48 w-96 h-96 bg-orb-gold rounded-full" />
-      </div>
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
       <EditProfileModal
         isOpen={showEditProfileModal}
@@ -171,23 +167,23 @@ const Profile = () => {
 
               <div className="text-center mb-8">
                 <div className="flex items-center justify-center gap-2 mb-1">
-                  <h2 className="text-2xl font-bold text-theme-text">{mockUser.name}</h2>
+                  <h2 className="text-2xl font-bold text-slate-800">{mockUser.name}</h2>
                   {mockUser.verified && <ShieldCheck className="w-5 h-5 text-primary-600" />}
                 </div>
                 <p className="text-primary-600 font-semibold text-sm uppercase tracking-widest">{user?.role}</p>
-                <p className="text-theme-text text-sm mt-1">Member since {mockUser.joined}</p>
+                <p className="text-slate-800 text-sm mt-1">Member since {mockUser.joined}</p>
               </div>
 
               <div className="space-y-4 pt-8 border-t border-slate-200">
-                <div className="flex items-center gap-3 text-theme-text">
+                <div className="flex items-center gap-3 text-slate-800">
                   <Mail className="w-5 h-5 text-primary-600 shrink-0" />
                   <span className="text-sm truncate">{mockUser.email}</span>
                 </div>
-                <div className="flex items-center gap-3 text-theme-text">
+                <div className="flex items-center gap-3 text-slate-800">
                   <Phone className="w-5 h-5 text-primary-600 shrink-0" />
                   <span className="text-sm">{mockUser.phone}</span>
                 </div>
-                <div className="flex items-center gap-3 text-theme-text">
+                <div className="flex items-center gap-3 text-slate-800">
                   <MapPin className="w-5 h-5 text-primary-600 shrink-0" />
                   <span className="text-sm truncate">
                     {user?.city ? `${user.city}, Pakistan` : 'City not set'}
@@ -197,16 +193,16 @@ const Profile = () => {
                 {userType === 'AGENT' && (
                   <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200">
                     <div className="text-center">
-                      <p className="text-theme-text font-bold text-lg">{myListings.length}</p>
-                      <p className="text-theme-text text-xs">Listings</p>
+                      <p className="text-slate-800 font-bold text-lg">{myListings.length}</p>
+                      <p className="text-slate-800 text-xs">Listings</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-theme-text font-bold text-lg">{(myListings.reduce((acc, p) => acc + (p.views || 0), 0))}</p>
-                      <p className="text-theme-text text-xs">Views</p>
+                      <p className="text-slate-800 font-bold text-lg">{(myListings.reduce((acc, p) => acc + (p.views || 0), 0))}</p>
+                      <p className="text-slate-800 text-xs">Views</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-theme-text font-bold text-lg">{(myListings.reduce((acc, p) => acc + (p.responses || 0), 0))}</p>
-                      <p className="text-theme-text text-xs">Responses</p>
+                      <p className="text-slate-800 font-bold text-lg">{(myListings.reduce((acc, p) => acc + (p.responses || 0), 0))}</p>
+                      <p className="text-slate-800 text-xs">Responses</p>
                     </div>
                   </div>
                 )}
@@ -242,14 +238,14 @@ const Profile = () => {
             <div className="flex gap-8 mb-8 border-b border-theme-border">
               <button
                 onClick={() => setActiveTab('listings')}
-                className={`pb-4 px-2 font-bold text-sm sm:text-lg transition-all relative ${activeTab === 'listings' ? 'text-primary-600' : 'text-theme-text hover:text-slate-900'}`}
+                className={`pb-4 px-2 font-bold text-sm sm:text-lg transition-all relative ${activeTab === 'listings' ? 'text-primary-600' : 'text-slate-800 hover:text-slate-900'}`}
               >
                 {userType === 'AGENT' ? 'My Listings' : 'Recent Views'}
                 {activeTab === 'listings' && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-1 bg-primary-500 rounded-full" />}
               </button>
               <button
                 onClick={() => setActiveTab('favorites')}
-                className={`pb-4 px-2 font-bold text-sm sm:text-lg transition-all relative ${activeTab === 'favorites' ? 'text-primary-600' : 'text-theme-text hover:text-slate-900'}`}
+                className={`pb-4 px-2 font-bold text-sm sm:text-lg transition-all relative ${activeTab === 'favorites' ? 'text-primary-600' : 'text-slate-800 hover:text-slate-900'}`}
               >
                 Saved Properties
                 {activeTab === 'favorites' && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-1 bg-primary-500 rounded-full" />}
@@ -320,8 +316,8 @@ const Profile = () => {
                                 className="absolute inset-0 z-20 bg-white/90 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center p-6"
                               >
                                 <AlertTriangle className="w-10 h-10 text-rose-400 mb-3" />
-                                <p className="text-theme-text font-bold mb-1">Delete Listing?</p>
-                                <p className="text-theme-text text-sm text-center mb-4">This action cannot be undone.</p>
+                                <p className="text-slate-800 font-bold mb-1">Delete Listing?</p>
+                                <p className="text-slate-800 text-sm text-center mb-4">This action cannot be undone.</p>
                                 <div className="flex gap-2">
                                   <button
                                     onClick={() => setDeleteId(null)}
@@ -346,10 +342,10 @@ const Profile = () => {
                         <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
                           <HomeIcon className="w-10 h-10 text-slate-300" />
                         </div>
-                        <h3 className="text-xl font-bold text-theme-text mb-2">
+                        <h3 className="text-xl font-bold text-slate-800 mb-2">
                           {userType === 'AGENT' ? 'No Listings Yet' : 'No Recent Views'}
                         </h3>
-                        <p className="text-theme-text mb-8 max-w-md mx-auto">
+                        <p className="text-slate-800 mb-8 max-w-md mx-auto">
                           {userType === 'AGENT'
                             ? "You haven't posted any properties yet. Start listing your first property today!"
                             : "Properties you view will appear here. Start browsing to find your dream home!"}
@@ -380,8 +376,8 @@ const Profile = () => {
                     <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
                       <Heart className="w-10 h-10 text-slate-300" />
                     </div>
-                    <h3 className="text-xl font-bold text-theme-text mb-2">No Saved Properties</h3>
-                    <p className="text-theme-text mb-8 max-w-md mx-auto">
+                    <h3 className="text-xl font-bold text-slate-800 mb-2">No Saved Properties</h3>
+                    <p className="text-slate-800 mb-8 max-w-md mx-auto">
                       {myListings.length > 0
                         ? "You haven't saved any properties yet. Click the heart icon on any listing to save it here."
                         : "You have no saved properties yet. Start browsing to find your dream home!"}

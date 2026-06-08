@@ -10,21 +10,21 @@ export default {
     extend: {
       colors: {
         primary: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
-          950: '#1e1b4b',
+          50: '#e6f7f8',
+          100: '#b3e8ea',
+          200: '#80d9dc',
+          300: '#4dcacd',
+          400: '#26bbbf',
+          500: '#002f34',
+          600: '#00262a',
+          700: '#001d20',
+          800: '#001416',
+          900: '#000b0c',
         },
         accent: {
           gold: '#D4AF37',
           platinum: '#E5E4E2',
+          teal: '#23e5db',
         },
         theme: {
           bg: 'var(--theme-bg-color)',
@@ -71,22 +71,28 @@ export default {
 
       addComponents({
         '.btn-primary': {
-          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-primary-600 hover:bg-primary-700 transition-all duration-300 shadow-lg shadow-primary-600/30': {},
+          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-bold text-white bg-accent-teal hover:bg-teal-400 transition-all duration-200': {},
           '&:disabled': {
             '@apply opacity-50 cursor-not-allowed': {},
           },
         },
+        '.btn-primary:hover': {
+          'box-shadow': '0 2px 8px rgba(35, 229, 219, 0.4)',
+        },
         '.btn-secondary': {
-          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-700 border border-slate-200 bg-slate-100 hover:bg-slate-200 hover:border-slate-300 transition-all duration-300': {},
+          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-bold text-slate-700 border border-slate-300 bg-white hover:bg-slate-50 transition-all duration-200': {},
           '&:disabled': {
             '@apply opacity-50 cursor-not-allowed': {},
           },
         },
         '.btn-danger': {
-          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-rose-600 hover:bg-rose-700 transition-all duration-300 shadow-lg shadow-rose-600/30': {},
+          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-bold text-white bg-rose-500 hover:bg-rose-600 transition-all duration-200': {},
           '&:disabled': {
             '@apply opacity-50 cursor-not-allowed': {},
           },
+        },
+        '.btn-outline': {
+          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-bold text-primary-500 border-2 border-primary-500 bg-white hover:bg-primary-50 transition-all duration-200': {},
         },
         '.btn-loading': {
           '@apply opacity-70 cursor-not-allowed': {},
@@ -94,20 +100,14 @@ export default {
       });
 
       addUtilities({
-        '.glass-card': {
-          '@apply bg-white/60 backdrop-blur-xl border border-slate-200 rounded-3xl': {},
-        },
-        '.premium-gradient-text': {
-          '@apply bg-gradient-to-r from-primary-500 to-accent-gold text-transparent bg-clip-text': {},
+        '.card': {
+          '@apply bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-200': {},
         },
         '.smooth-transition': {
           '@apply transition-all duration-300 ease-in-out': {},
         },
-        '.shadow-gold': {
-          'box-shadow': '0 0 15px rgba(212, 175, 55, 0.4), 0 0 30px rgba(212, 175, 55, 0.2)',
-        },
         '.input-field': {
-          '@apply w-full p-3 rounded-xl bg-white border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200': {},
+          '@apply w-full p-3 rounded-lg bg-white border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-teal focus:border-accent-teal transition-all duration-200': {},
         },
         '.custom-scrollbar': {
           '&::-webkit-scrollbar': {

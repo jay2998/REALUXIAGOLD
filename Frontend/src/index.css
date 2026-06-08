@@ -1,46 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --accent-gold: #d4af37;
-  }
-
   html {
     color-scheme: light;
   }
 
   body {
-    @apply font-inter antialiased;
+    @apply font-inter antialiased bg-slate-50 text-slate-800;
     word-break: break-word;
     overflow-wrap: break-word;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-outfit font-bold;
+    @apply font-bold;
   }
 }
 
-@layer components {
-  .glass-card-premium {
-    @apply bg-gradient-to-br from-white to-white/80 backdrop-blur-xl border border-slate-200/40 hover:border-primary-500/20 transition-all duration-500 rounded-3xl shadow-xl shadow-black/5;
-  }
-
-  .btn-gold {
-    @apply bg-gradient-to-r from-accent-gold to-yellow-600 hover:from-yellow-500 hover:to-accent-gold text-white px-6 py-3 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 active:scale-95 shadow-lg shadow-accent-gold/20;
-  }
-}
-
-.bg-orb-primary {
-  background: radial-gradient(ellipse at center, rgba(79, 70, 229, 0.18) 0%, transparent 70%);
-}
-
-.bg-orb-gold {
-  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.14) 0%, transparent 70%);
-}
+/* Legacy theme aliases — map to OLX-style */
+.bg-theme-bg { @apply bg-slate-50; }
+.text-theme-text { @apply text-slate-800; }
+.text-theme-nav { @apply text-slate-800; }
+.border-theme-border { @apply border-slate-200; }
+.glass-card { @apply bg-white border border-slate-200 rounded-lg; }
+.premium-gradient-text { @apply text-accent-teal; }
+.bg-orb-primary, .bg-orb-gold { display: none; }
 
 ::-webkit-scrollbar {
   width: 6px;

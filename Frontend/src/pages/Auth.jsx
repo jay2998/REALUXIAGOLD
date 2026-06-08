@@ -76,11 +76,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white text-theme-text flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute -top-48 -right-48 w-96 h-96 bg-orb-primary rounded-full" />
-        <div className="absolute -bottom-48 -left-48 w-96 h-96 bg-orb-gold rounded-full" />
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white text-slate-800 flex items-center justify-center p-4 relative overflow-hidden">
 
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}

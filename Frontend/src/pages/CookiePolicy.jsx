@@ -17,12 +17,7 @@ const CookiePolicy = () => {
   };
 
   return (
-    <div className="min-h-screen bg-theme-bg text-theme-text relative overflow-hidden">
-      {/* Background orbs */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/3 -left-48 w-96 h-96 bg-orb-primary rounded-full" />
-        <div className="absolute top-2/3 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
-      </div>
+    <div className="min-h-screen bg-slate-50 text-slate-800">
       <Navbar />
       <main className="pt-32 pb-20 max-w-4xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-16">

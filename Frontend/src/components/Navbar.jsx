@@ -1,38 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  Menu, X, User, Crown, Home, Search, MessageSquare,
-  PlusCircle, LogIn, Heart, MessageCircle,
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Search, PlusCircle, User, LogIn, Heart, MessageCircle, Menu, X, Home } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { isAuthenticated, user, signOut } = useAuth();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navLinks = useMemo(
-    () => [
-      { name: 'Home', path: '/', icon: Home },
-      { name: 'Browse', path: '/search', icon: Search },
-      { name: 'Saved', path: '/saved', icon: Heart, protected: true },
-      { name: 'Chat', path: '/chat', icon: MessageCircle, protected: true },
-      { name: 'Support', path: '/support', icon: MessageSquare },
-    ],
-    []
-  );
+  const isActive = (path) => pathname === path || pathname.startsWith(path + '/');
 
   const handleSignOut = () => {
     signOut();
@@ -41,82 +20,71 @@ const Navbar = () => {
   };
 
   return (
-    <nav
-      className={`z-50 fixed top-0 left-0 right-0 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/95 backdrop-blur-lg border-b border-slate-200 shadow-sm py-3'
-          : 'bg-white/80 py-5'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 h-full">
-        <div className="flex items-center justify-between h-full">
+    <nav className="z-50 fixed top-0 left-0 right-0 bg-white border-b border-slate-200 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group flex-shrink-0 min-w-0">
-            <div className="w-10 h-10 bg-gradient-to-br from-accent-gold to-yellow-600 rounded-xl flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-              <Crown className="text-white w-5 h-5" />
+          <Link to="/" className="flex items-center gap-2 shrink-0 group">
+            <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center">
+              <Home className="w-4 h-4 text-white" />
             </div>
-            <span className="text-sm sm:text-lg md:text-xl font-outfit font-extrabold tracking-tight whitespace-nowrap">
-              <span className="text-slate-800">REALUXIA</span>
-              <span className="text-accent-gold">GOLD</span>
+            <span className="text-lg font-extrabold tracking-tight text-primary-500">
+              REALUXIA
             </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center justify-center flex-1 min-w-0">
-            <div className="flex items-center gap-0.5 lg:gap-1 flex-nowrap overflow-hidden">
-              {navLinks.map((link) => {
-                if (link.protected && !isAuthenticated) return null;
-                return (
-                  <Link
-                    key={link.name}
-                    to={link.path}
-                    className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all font-medium flex items-center gap-1.5 lg:gap-2 px-2 lg:px-3.5 py-2 rounded-xl text-sm whitespace-nowrap"
-                  >
-                    <link.icon className="w-[18px] h-[18px] shrink-0 text-slate-500" />
-                    <span>{link.name}</span>
-                  </Link>
-                );
-              })}
+          {/* Search Bar */}
+          <div className="hidden md:flex flex-1 max-w-lg mx-8">
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search properties by location, city, or type..."
+                className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-teal focus:border-accent-teal focus:bg-white transition-all"
+                onFocus={() => navigate('/search')}
+              />
             </div>
           </div>
 
           {/* Actions */}
-          <div className="hidden md:flex items-center gap-2 lg:gap-3 flex-shrink-0">
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            <Link to="/search" className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isActive('/search') ? 'text-accent-teal bg-accent-teal/5 font-bold' : 'text-slate-600 hover:bg-slate-100'}`}>
+              Browse
+            </Link>
+
+            {isAuthenticated && (
+              <>
+                <Link to="/saved" className={`p-2 rounded-lg transition-colors ${isActive('/saved') ? 'text-accent-teal bg-accent-teal/5' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'}`} title="Saved Properties">
+                  <Heart className="w-5 h-5" />
+                </Link>
+                <Link to="/chat" className={`p-2 rounded-lg transition-colors ${isActive('/chat') ? 'text-accent-teal bg-accent-teal/5' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'}`} title="Messages">
+                  <MessageCircle className="w-5 h-5" />
+                </Link>
+              </>
+            )}
 
             {user?.role?.toUpperCase() === 'AGENT' && (
-              <Link
-                to="/post-property"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-accent-gold/10 text-accent-gold hover:bg-accent-gold/20 border border-accent-gold/20 transition-all"
-              >
-                <PlusCircle className="w-[18px] h-[18px]" />
-                <span className="leading-none">List Property</span>
+              <Link to="/post-property" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold bg-accent-teal text-primary-500 hover:shadow-md transition-all">
+                <PlusCircle className="w-4 h-4" />
+                SELL
               </Link>
             )}
 
             {isAuthenticated ? (
-              <>
-                <Link to="/profile" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all">
-                  <User className="w-[18px] h-[18px] text-slate-500" />
-                  <span className="max-w-[100px] truncate leading-none">{user?.name?.split(' ')[0] || 'Profile'}</span>
-                </Link>
-                <button type="button" onClick={handleSignOut} className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shadow-sm border border-slate-200">
-                  Sign Out
-                </button>
-              </>
+              <Link to="/profile" className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isActive('/profile') ? 'text-accent-teal bg-accent-teal/5 font-bold' : 'text-slate-600 hover:bg-slate-100'}`}>
+                <User className="w-4 h-4" />
+                <span className="max-w-[80px] truncate">{user?.name?.split(' ')[0] || 'Profile'}</span>
+              </Link>
             ) : (
-              <Link to="/auth" className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-accent-gold text-white hover:bg-yellow-600 transition-all shadow-sm shadow-accent-gold/20">
-                <LogIn className="w-[18px] h-[18px]" />
+              <Link to="/auth" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold text-white bg-primary-500 hover:bg-primary-600 transition-colors">
+                <LogIn className="w-4 h-4" />
                 Sign In
               </Link>
             )}
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            className="md:hidden p-2 text-slate-800 shrink-0"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle navigation"
-          >
+          {/* Mobile Toggle */}
+          <button className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" onClick={() => setIsOpen(!isOpen)} aria-label="Toggle menu">
             {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
@@ -129,58 +97,43 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-b border-slate-200 bg-white shadow-lg"
+            className="md:hidden border-t border-slate-200 bg-white shadow-lg"
           >
-            <div className="px-4 py-4 mt-2 flex flex-col gap-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 py-2 px-2.5 rounded-xl text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-all"
-                >
-                  <link.icon className="w-5 h-5 text-accent-gold shrink-0" />
-                  <span>{link.name}</span>
-                </Link>
-              ))}
-
-              <div className="h-px bg-slate-200 my-2" />
-
-              {user?.role?.toUpperCase() === 'AGENT' && (
-                <Link
-                  to="/post-property"
-                  onClick={() => setIsOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl text-sm font-semibold bg-accent-gold/10 text-accent-gold border border-accent-gold/20"
-                >
-                  <PlusCircle className="w-5 h-5" />
-                  List Property
-                </Link>
-              )}
-
-              {isAuthenticated ? (
-                <>
-                  <Link
-                    to="/profile"
-                    onClick={() => setIsOpen(false)}
-                    className="inline-flex items-center gap-3 py-2 px-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all"
-                  >
-                    <User className="w-5 h-5 text-accent-gold shrink-0" />
-                    Profile
+            <div className="px-4 py-4 space-y-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input type="text" placeholder="Search properties..." className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 bg-slate-50 text-sm" onFocus={() => { navigate('/search'); setIsOpen(false); }} />
+              </div>
+              <div className="space-y-1">
+                <Link to="/" onClick={() => setIsOpen(false)} className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive('/') && !isActive('/search') ? 'text-accent-teal bg-accent-teal/5 font-bold' : 'text-slate-700 hover:bg-slate-100'}`}>Home</Link>
+                <Link to="/search" onClick={() => setIsOpen(false)} className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive('/search') ? 'text-accent-teal bg-accent-teal/5 font-bold' : 'text-slate-700 hover:bg-slate-100'}`}>Browse Properties</Link>
+                {isAuthenticated && (
+                  <>
+                    <Link to="/saved" onClick={() => setIsOpen(false)} className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive('/saved') ? 'text-accent-teal bg-accent-teal/5 font-bold' : 'text-slate-700 hover:bg-slate-100'}`}>Saved Properties</Link>
+                    <Link to="/chat" onClick={() => setIsOpen(false)} className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive('/chat') ? 'text-accent-teal bg-accent-teal/5 font-bold' : 'text-slate-700 hover:bg-slate-100'}`}>Messages</Link>
+                  </>
+                )}
+              </div>
+              <div className="h-px bg-slate-200" />
+              <div className="space-y-2">
+                {isAuthenticated ? (
+                  <>
+                    <Link to="/profile" onClick={() => setIsOpen(false)} className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive('/profile') ? 'text-accent-teal bg-accent-teal/5 font-bold' : 'text-slate-700 hover:bg-slate-100'}`}>
+                      <User className="w-4 h-4 text-slate-400" /> Profile
+                    </Link>
+                    {user?.role?.toUpperCase() === 'AGENT' && (
+                      <Link to="/post-property" onClick={() => setIsOpen(false)} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-bold bg-accent-teal text-primary-500">
+                        <PlusCircle className="w-4 h-4" /> SELL
+                      </Link>
+                    )}
+                    <button onClick={handleSignOut} className="w-full py-2.5 rounded-lg text-sm font-medium text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">Sign Out</button>
+                  </>
+                ) : (
+                  <Link to="/auth" onClick={() => setIsOpen(false)} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-bold text-white bg-primary-500">
+                    <LogIn className="w-4 h-4" /> Sign In
                   </Link>
-                  <button type="button" onClick={handleSignOut} className="inline-flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all border border-slate-200">
-                    Sign Out
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/auth"
-                  onClick={() => setIsOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl text-sm font-semibold bg-accent-gold text-white"
-                >
-                  <LogIn className="w-5 h-5 shrink-0" />
-                  Sign In
-                </Link>
-              )}
+                )}
+              </div>
             </div>
           </motion.div>
         )}

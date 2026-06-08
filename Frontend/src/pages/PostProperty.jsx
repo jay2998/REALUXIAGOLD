@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -22,6 +22,29 @@ import * as z from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { postFormData, putFormData, getJson } from '../lib/api';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+
+const customMarkerIcon = new L.Icon({
+  iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
+
+function FlyToMarker({ coords }) {
+  const map = useMap();
+  useEffect(() => {
+    if (coords) {
+      map.flyTo([coords.lat, coords.lng], 15, { duration: 1 });
+    }
+  }, [coords, map]);
+  return null;
+}
 
 // Specific validation for Pakistani phone formats (03XX..., +923..., 00923...)
 const pakPhoneRegex = /^((\+92)|(0092)|(0))3[0-9]{2}[- ]?[0-9]{7}$/;
@@ -62,6 +85,37 @@ const PostProperty = () => {
   // previews entries: { url, file?, isExisting }
   const [previews, setPreviews] = useState([]);
   const [fileError, setFileError] = useState('');
+
+  const [mapCoords, setMapCoords] = useState(null);
+  const [geocoding, setGeocoding] = useState(false);
+  const geoTimer = useRef(null);
+
+  const watchedLocation = watch('location');
+  const watchedCity = watch('city');
+  const watchedAddress = watch('address');
+
+  useEffect(() => {
+    if (geoTimer.current) clearTimeout(geoTimer.current);
+    const query = [watchedLocation, watchedCity, watchedAddress].filter(Boolean).join(', ');
+    if (!query || query.length < 5) {
+      setMapCoords(null);
+      return;
+    }
+    geoTimer.current = setTimeout(async () => {
+      setGeocoding(true);
+      try {
+        const data = await getJson(`/geocode?address=${encodeURIComponent(query)}`);
+        if (data?.lat && data?.lng) {
+          setMapCoords({ lat: parseFloat(data.lat), lng: parseFloat(data.lng) });
+        }
+      } catch {
+        setMapCoords(null);
+      } finally {
+        setGeocoding(false);
+      }
+    }, 800);
+    return () => { if (geoTimer.current) clearTimeout(geoTimer.current); };
+  }, [watchedLocation, watchedCity, watchedAddress]);
 
   const cities = useMemo(
     () => ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'],
@@ -200,6 +254,10 @@ const PostProperty = () => {
 
       if (!values.beds) data.set('beds', '0');
       if (!values.baths) data.set('baths', '0');
+      if (mapCoords) {
+        data.set('lat', String(mapCoords.lat));
+        data.set('lng', String(mapCoords.lng));
+      }
 
       const keepImages = previews.filter((p) => p.isExisting).map((p) => p.url);
       data.append('keepImages', JSON.stringify(keepImages));
@@ -226,15 +284,11 @@ const PostProperty = () => {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-theme-bg relative overflow-hidden">
-        <div className="fixed inset-0 pointer-events-none z-0">
-          <div className="absolute top-1/4 -left-48 w-96 h-96 bg-orb-primary rounded-full" />
-          <div className="absolute top-3/4 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
-        </div>
+      <div className="min-h-screen bg-slate-50">
         <Navbar />
         <main className="pt-32 pb-20 relative z-10">
           <div className="max-w-4xl mx-auto px-4 md:px-6 text-center py-20">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-theme-text mb-4">List Your <span className="premium-gradient-text">Property</span></h1>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-800 mb-4">List Your Property</h1>
             <p className="text-slate-500 mb-8">Sign in to post your property for sale or rent.</p>
             <button onClick={() => navigate('/auth', { state: { from: { pathname: '/post-property' } } })} className="btn-primary">Sign In</button>
           </div>
@@ -245,12 +299,7 @@ const PostProperty = () => {
   }
 
   return (
-    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
-      {/* Background orbs */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/4 -left-48 w-96 h-96 bg-orb-primary rounded-full" />
-        <div className="absolute top-3/4 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
-      </div>
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
 
       <main className="pt-32 pb-20 relative z-10">
@@ -447,6 +496,40 @@ const PostProperty = () => {
                         <div className="space-y-2 md:col-span-2">
                           <label className="text-sm font-semibold text-slate-700 ml-1">Exact Address</label>
                           <input type="text" placeholder="e.g. Block K, Street 4, Plot 45" className="input-field" {...register('address')} />
+                        </div>
+                      </div>
+
+                      <div className="mt-6">
+                        <div className="flex items-center justify-between mb-3">
+                          <label className="text-sm font-semibold text-slate-700 ml-1">Live Map Preview</label>
+                          {geocoding && (
+                            <span className="text-xs text-slate-400 flex items-center gap-1">
+                              <Loader2 className="w-3 h-3 animate-spin" /> Locating…
+                            </span>
+                          )}
+                        </div>
+                        <div className="h-64 rounded-2xl overflow-hidden border border-slate-200">
+                          {mapCoords ? (
+                            <MapContainer
+                              center={[mapCoords.lat, mapCoords.lng]}
+                              zoom={15}
+                              scrollWheelZoom={false}
+                              style={{ height: '100%', width: '100%' }}
+                            >
+                              <TileLayer
+                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                              />
+                              <FlyToMarker coords={mapCoords} />
+                              <Marker position={[mapCoords.lat, mapCoords.lng]} icon={customMarkerIcon}>
+                                <Popup>{watchedLocation || watchedAddress}</Popup>
+                              </Marker>
+                            </MapContainer>
+                          ) : (
+                            <div className="w-full h-full bg-slate-50 flex items-center justify-center text-slate-400 text-sm">
+                              {watchedLocation || watchedCity ? geocoding ? 'Locating…' : 'Enter a detailed address to see the map' : 'Fill in city and location above'}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </section>

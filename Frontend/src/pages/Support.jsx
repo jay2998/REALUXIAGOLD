@@ -27,19 +27,13 @@ const Support = () => {
   const [openIndex, setOpenIndex] = useState(null);
 
   return (
-    <div className="min-h-screen bg-theme-bg relative overflow-hidden">
-      {/* Background Polish */}
-      <div className="absolute top-0 left-0 w-full h-full z-0 pointer-events-none">
-        <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary-600/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-accent-gold/5 rounded-full blur-[120px]" />
-      </div>
-
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
 
       <div className="pt-32 pb-20 px-4 max-w-4xl mx-auto relative z-10">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-extrabold text-theme-text mb-4">Support & FAQ</h1>
-          <p className="text-theme-text text-lg">How can we help you navigate Pakistan's premium property network?</p>
+          <h1 className="text-4xl font-extrabold text-slate-800 mb-4">Support & FAQ</h1>
+          <p className="text-slate-800 text-lg">How can we help you navigate Pakistan's premium property network?</p>
         </div>
 
         {/* Contact Grid */}
@@ -51,15 +45,15 @@ const Support = () => {
           ].map((item, i) => (
             <div key={i} className="glass-card p-6 rounded-2xl border border-slate-200 text-center hover:border-slate-300 transition-colors">
               <item.icon className={`w-8 h-8 mx-auto mb-4 ${item.color}`} />
-              <h3 className="text-theme-text font-bold mb-1">{item.title}</h3>
-              <p className="text-theme-text text-sm">{item.desc}</p>
+              <h3 className="text-slate-800 font-bold mb-1">{item.title}</h3>
+              <p className="text-slate-800 text-sm">{item.desc}</p>
             </div>
           ))}
         </div>
 
         {/* FAQ Accordion */}
         <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-theme-text mb-6 flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
             <HelpCircle className="text-[#d4af37]" />
             Frequently Asked Questions
           </h2>
@@ -69,18 +63,18 @@ const Support = () => {
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
                 className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-slate-100/50 transition-colors"
               >
-                <span className="text-theme-text font-semibold">{faq.question}</span>
+                <span className="text-slate-800 font-semibold">{faq.question}</span>
                 {openIndex === index ? (
                   <ChevronUp className="text-[#d4af37] w-5 h-5" />
                 ) : (
-                  <ChevronDown className="text-theme-text w-5 h-5" />
+                  <ChevronDown className="text-slate-800 w-5 h-5" />
                 )}
               </button>
               {openIndex === index && (
                 <motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
-                  className="px-6 pb-5 text-theme-text text-sm leading-relaxed"
+                  className="px-6 pb-5 text-slate-800 text-sm leading-relaxed"
                 >
                   {faq.answer}
                 </motion.div>
@@ -91,8 +85,8 @@ const Support = () => {
 
         {/* Final CTA */}
         <div className="mt-16 p-8 rounded-3xl bg-gradient-to-r from-accent-gold/20 to-transparent border border-slate-200 text-center">
-          <h3 className="text-xl font-bold text-theme-text mb-2">Still have questions?</h3>
-          <p className="text-theme-text mb-6 text-sm">Our team is ready to assist you with any inquiries regarding property listings or agent verification.</p>
+          <h3 className="text-xl font-bold text-slate-800 mb-2">Still have questions?</h3>
+          <p className="text-slate-800 mb-6 text-sm">Our team is ready to assist you with any inquiries regarding property listings or agent verification.</p>
           <button className="btn-primary px-8 py-3">Submit a Ticket</button>
         </div>
       </div>

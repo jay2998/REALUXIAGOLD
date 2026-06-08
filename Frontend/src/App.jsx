@@ -36,7 +36,7 @@ function App() {
         <Router>
           <ScrollToTop />
 
-          <div className="selection:bg-primary-500/30 selection:text-primary-200 bg-theme-bg min-h-screen">
+          <div className="selection:bg-primary-500/30 selection:text-primary-200 bg-slate-50 min-h-screen">
             {/* Navbar fixed top offset */}
             <div className="pt-[72px]">
               <Routes>
