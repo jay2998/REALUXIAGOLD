@@ -104,7 +104,7 @@ const Navbar = () => {
                 </button>
               </>
             ) : (
-              <Link to="/login" className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-accent-gold text-white hover:bg-yellow-600 transition-all shadow-sm shadow-accent-gold/20">
+              <Link to="/auth" className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-accent-gold text-white hover:bg-yellow-600 transition-all shadow-sm shadow-accent-gold/20">
                 <LogIn className="w-[18px] h-[18px]" />
                 Sign In
               </Link>
@@ -173,7 +173,7 @@ const Navbar = () => {
                 </>
               ) : (
                 <Link
-                  to="/login"
+                  to="/auth"
                   onClick={() => setIsOpen(false)}
                   className="inline-flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl text-sm font-semibold bg-accent-gold text-white"
                 >

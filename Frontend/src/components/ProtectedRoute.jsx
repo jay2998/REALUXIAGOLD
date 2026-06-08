@@ -7,7 +7,7 @@ const ProtectedRoute = ({ children, role }) => {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return <Navigate to="/auth" replace state={{ from: location }} />;
   }
 
   if (role && user?.role?.toUpperCase() !== role.toUpperCase()) {

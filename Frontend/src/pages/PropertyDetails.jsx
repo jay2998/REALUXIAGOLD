@@ -3,13 +3,14 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   Bath, Bed, Building2, MapPin, Phone, Square, ChevronLeft,
   CheckCircle2, ShieldCheck, Mail, MessageCircle, Share2, Heart,
-  ImageOff, Loader2, CalendarDays, MessageSquareText, ArrowRight
+  ImageOff, Loader2, CalendarDays, MessageSquareText, ArrowRight, Send, CheckCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { PropertyDetailsSkeleton } from '../components/LoadingSkeleton';
-import { getJson } from '../lib/api';
+import { getJson, postJson } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 import { formatPrice, formatPhone, getWhatsAppLink, truncate } from '../lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import Lightbox from 'yet-another-react-lightbox';
@@ -37,6 +38,8 @@ const PropertyDetails = () => {
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
 
+  const { isAuthenticated, token } = useAuth();
+
   const [activeImage, setActiveImage] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
   const [imgError, setImgError] = useState({});
@@ -45,6 +48,8 @@ const PropertyDetails = () => {
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [similarProperties, setSimilarProperties] = useState([]);
   const [loadingSimilar, setLoadingSimilar] = useState(true);
+  const [enquiryMsg, setEnquiryMsg] = useState('');
+  const [enquiryStatus, setEnquiryStatus] = useState('idle');
 
   // Reset UI state when navigating to a different property
   useEffect(() => {
@@ -125,9 +130,17 @@ const PropertyDetails = () => {
     }
   };
 
-  const handleSaveToggle = () => {
-    // TODO: Implement API call to save/unsave property
-    setIsSaved(!isSaved);
+  const handleSaveToggle = async () => {
+    if (!isAuthenticated) {
+      navigate('/auth', { state: { from: { pathname: `/property/${id}` } } });
+      return;
+    }
+    try {
+      await postJson(`/properties/${id}/save`, {}, token);
+      setIsSaved(!isSaved);
+    } catch (err) {
+      console.error('Failed to toggle save:', err);
+    }
   };
 
   return (
@@ -428,6 +441,49 @@ const PropertyDetails = () => {
                     </Link>
                   </div>
                 )}
+              </div>
+
+              {/* Enquiry Form */}
+              <div className="glass-card p-8 rounded-[2rem]">
+                <h2 className="text-xl font-bold text-theme-text mb-4">Send Enquiry</h2>
+                <textarea
+                  rows={4}
+                  placeholder="I'm interested in this property..."
+                  className="input-field resize-none mb-4"
+                  value={enquiryMsg}
+                  onChange={(e) => setEnquiryMsg(e.target.value)}
+                />
+                <button
+                  onClick={async () => {
+                    if (!enquiryMsg.trim() || enquiryStatus === 'sending') return;
+                    if (!isAuthenticated) {
+                      navigate('/auth', { state: { from: { pathname: `/property/${id}` } } });
+                      return;
+                    }
+                    setEnquiryStatus('sending');
+                    try {
+                      await postJson('/contact-requests', { propertyId: id, message: enquiryMsg }, token);
+                      setEnquiryMsg('');
+                      setEnquiryStatus('success');
+                      setTimeout(() => setEnquiryStatus('idle'), 4000);
+                    } catch (err) {
+                      console.error('Enquiry failed:', err);
+                      setEnquiryStatus('error');
+                      setTimeout(() => setEnquiryStatus('idle'), 4000);
+                    }
+                  }}
+                  className="btn-primary w-full"
+                  disabled={enquiryStatus === 'sending'}
+                >
+                  {enquiryStatus === 'sending' ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : enquiryStatus === 'success' ? (
+                    <CheckCircle className="w-4 h-4" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                  {enquiryStatus === 'sending' ? 'Sending...' : enquiryStatus === 'success' ? 'Sent!' : enquiryStatus === 'error' ? 'Failed - Try Again' : 'Send Enquiry'}
+                </button>
               </div>
 
               {/* Safety Tips */}

@@ -8,7 +8,7 @@ import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Shield, Award, Users, Search, Building2,
-  MessageSquare, CheckCircle2, Star, HomeIcon, Square, Store,
+  MessageSquare, CheckCircle2, Star, Home as HomeIcon, Square, Store,
   DoorOpen, TrendingUp, ChevronLeft, ChevronRight, Phone,
 } from 'lucide-react';
 import { getJson } from '../lib/api';
@@ -580,7 +580,7 @@ const Home = () => {
               Join Pakistan's fastest growing property network and showcase your listings to thousands of premium buyers.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link to="/register" className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-[#d4af37] to-yellow-600 hover:from-yellow-500 hover:to-[#d4af37] transition-all duration-300 shadow-lg shadow-[#d4af37]/30 active:scale-95">
+              <Link to="/auth" className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-[#d4af37] to-yellow-600 hover:from-yellow-500 hover:to-[#d4af37] transition-all duration-300 shadow-lg shadow-[#d4af37]/30 active:scale-95">
                 Become an Agent
               </Link>
               <button onClick={() => navigate('/search')} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all duration-200 active:scale-95">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MessageCircle, Send, User, Loader2, Check, CheckCheck, ChevronLeft, Phone, Info, MoreVertical, MessageSquare, ArrowLeft } from 'lucide-react';
+import { MessageCircle, Send, User, Loader2, Check, CheckCheck, ChevronLeft, Phone, Info, MessageSquare } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getJson, postJson } from '../lib/api';
 import io from 'socket.io-client';
@@ -270,7 +270,7 @@ const ChatScreen = () => {
               {messages.map(msg => (
                 <div
                   key={msg.id || msg.timestamp}
-                  className={`flex ${msg.sender === user.id ? 'justify-end' : 'justify-start'}`}
+                  className={`flex ${msg.senderId === user.id ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className="max-w-[80%] md:max-w-[60%]">
                     <div className={`p-4 rounded-3xl shadow-2xl relative ${

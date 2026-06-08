@@ -21,7 +21,7 @@ const PropertyCard = ({ property, onPress }) => {
       </View>
       <View style={styles.cardContent}>
         <Text style={[styles.cardPrice, { color: GOLD }]}>{formatPrice(property.price)}</Text>
-        <Text style={[styles.cardTitle, { color: colors?.text || '#fff' }]} numberOfLines={1}>{property.title}</Text>
+        <Text style={[styles.cardTitle, { color: colors?.text || '#0f172a' }]} numberOfLines={1}>{property.title}</Text>
         <View style={styles.cardLocation}>
           <MapPin size={12} color="#475569" />
           <Text style={[styles.cardLocationText, { color: colors?.muted || '#475569' }]}>{property.location}, {property.city}</Text>
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#ffffff' },
   header: { flexDirection: 'row', alignItems: 'center', padding: 12, paddingTop: 8, gap: 8 },
   searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: '#ffffff', borderRadius: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: '#e2e8f0', height: 44 },
-  searchInput: { flex: 1, color: '#fff', fontSize: 14, marginLeft: 8 },
+  searchInput: { flex: 1, color: '#0f172a', fontSize: 14, marginLeft: 8 },
   filterBtn: { width: 44, height: 44, backgroundColor: '#ffffff', borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', alignItems: 'center', justifyContent: 'center' },
   filtersPanel: { padding: 12, paddingTop: 0, borderBottomWidth: 1, borderBottomColor: '#e2e8f0' },
   filterLabel: { color: '#475569', fontSize: 12, fontWeight: '700', marginTop: 8, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 },

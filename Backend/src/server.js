@@ -5,6 +5,7 @@ const os = require('os');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const { createApp } = require('./app');
+const { prisma } = require('./lib/prisma');
 
 const getLocalIp = () => {
   const interfaces = os.networkInterfaces();
@@ -30,8 +31,8 @@ function startServer() {
     socket.on('typing_start', ({ receiverId, senderId }) => {
       io.to(receiverId).emit('typing', { senderId, isTyping: true });
     });
-    socket.on('typing_stop', ({ receiverId }) => {
-      io.to(receiverId).emit('typing', { isTyping: false });
+    socket.on('typing_stop', ({ receiverId, senderId }) => {
+      io.to(receiverId).emit('typing', { senderId, isTyping: false });
     });
   });
 
@@ -47,6 +48,16 @@ function startServer() {
     console.log(`╚══════════════════════════════════════════════════════════╝`);
     console.log(`\nUse http://${LOCAL_IP}:${PORT}/api in your mobile app .env.local`);
   });
+
+  const shutdown = async () => {
+    console.log('\nShutting down gracefully...');
+    server.close(async () => {
+      await prisma.$disconnect();
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 
   return { server, io };
 }

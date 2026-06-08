@@ -26,14 +26,11 @@ const getDefaultApiBaseUrl = () => {
 // http://YOUR_COMPUTER_LAN_IP:5002/api
 let API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || getDefaultApiBaseUrl()).replace(/\/$/, '');
 
-// Normalize common typo: 192.1668.x.x -> 192.168.x.x
-API_BASE_URL = API_BASE_URL.replace('192.1668.100.9', '192.168.100.9');
-
-if (API_BASE_URL.endsWith('/api/v1')) {
-  API_BASE_URL = API_BASE_URL.replace('/api/v1', '/api');
+// Normalize API base URL — strip /v1 suffix and warn on missing /api path
+if (/\/api\/v1\/?$/i.test(API_BASE_URL)) {
+  API_BASE_URL = API_BASE_URL.replace(/\/api\/v1\/?$/i, '/api');
 }
 
-// Warn if base URL doesn't look like it targets the backend prefix.
 if (!API_BASE_URL.includes('/api')) {
   console.warn('[API] API_BASE_URL does not include /api prefix:', API_BASE_URL);
 }

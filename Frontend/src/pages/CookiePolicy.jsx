@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Cookie, Info, Settings, CheckCircle2, X, ShieldCheck } from 'lucide-react';
-import CookieConsent, { Cookies } from "react-cookie-consent";
 
 const CookiePolicy = () => {
   // GDPR State Management: Default to false (opt-in required) or retrieve from storage
@@ -15,13 +14,6 @@ const CookiePolicy = () => {
   const updatePreference = (type, value) => {
     setPreferences(prev => ({ ...prev, [type]: value }));
     localStorage.setItem(`cookie_pref_${type}`, value);
-
-    if (type === 'analytics' && !value) {
-      // GDPR Compliance: Remove Google Analytics cookies if opted out
-      Cookies.remove("_ga");
-      Cookies.remove("_gid");
-      Cookies.remove("_gat");
-    }
   };
 
   return (
@@ -177,27 +169,6 @@ const CookiePolicy = () => {
           </section>
         </div>
       </main>
-
-      <CookieConsent
-        location="bottom"
-        buttonText="Accept All"
-        declineButtonText="Manage Settings"
-        enableDeclineButton
-        cookieName="realuxia_gdpr_consent"
-        style={{ background: "#ffffff", borderTop: "1px solid #e2e8f0", padding: "1.5rem" }}
-        buttonStyle={{ backgroundColor: "#d4af37", color: "#000", fontWeight: "bold", borderRadius: "0.75rem", padding: "0.75rem 2rem" }}
-        declineButtonStyle={{ backgroundColor: "transparent", border: "1px solid #e2e8f0", color: "#64748b", borderRadius: "0.75rem" }}
-        expires={150}
-        onAccept={() => {
-          updatePreference('analytics', true);
-          updatePreference('functional', true);
-        }}
-      >
-        <span className="text-sm text-theme-text">
-          We use cookies to ensure you get the best experience on Pakistan's #1 Real Estate platform. 
-          <Link to="/cookie-policy" className="text-[#d4af37] ml-1 underline">Read Policy</Link>
-        </span>
-      </CookieConsent>
 
       <Footer />
     </div>

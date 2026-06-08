@@ -29,10 +29,22 @@ const deleteAccount = catchAsync(async (req, res) => {
   res.json({ message: 'Account deleted successfully' });
 });
 
+const refresh = catchAsync(async (req, res) => {
+  const { refreshToken } = req.body;
+  if (!refreshToken) {
+    const err = new Error('Refresh token is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const result = await authService.refreshToken(refreshToken);
+  res.json(result);
+});
+
 module.exports = {
   register,
   login,
   me,
   updateProfile,
   deleteAccount,
+  refresh,
 };

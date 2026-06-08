@@ -1,11 +1,10 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 import Home from './pages/Home';
 import Search from './pages/Search';
 import PropertyDetails from './pages/PropertyDetails';
-import Login from './pages/Login';
-import Register from './pages/Register';
+import Auth from './pages/Auth';
 import Profile from './pages/Profile';
 import Support from './pages/Support';
 import SavedProperties from './pages/SavedProperties';
@@ -44,8 +43,7 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/property/:id" element={<PropertyDetails />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
+                <Route path="/auth" element={<Auth />} />
                 <Route
                   path="/profile"
                   element={
@@ -76,12 +74,13 @@ function App() {
                 <Route path="/cookies" element={<CookiePolicy />} />
                 <Route
                   path="/post-property"
-                  element={
-                    <ProtectedRoute role="agent">
-                      <PostProperty />
-                    </ProtectedRoute>
-                  }
+                  element={<ProtectedRoute><PostProperty /></ProtectedRoute>}
                 />
+                <Route
+                  path="/post-property/:id"
+                  element={<ProtectedRoute><PostProperty /></ProtectedRoute>}
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </div>
           </div>

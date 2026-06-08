@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Bed, Bath, Square, MapPin, Heart, ImageOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatPrice, truncate } from '../lib/utils';
+import { postJson } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80';
 
 const PropertyCard = ({ property, horizontal = false }) => {
   const [imgError, setImgError] = useState(false);
   const [liked, setLiked] = useState(false);
+  const { isAuthenticated, token } = useAuth();
+  const navigate = useNavigate();
 
   const imageUrl = !imgError
     ? (property.image || property.images?.[0]?.url || FALLBACK_IMAGE)
@@ -107,7 +111,13 @@ const PropertyCard = ({ property, horizontal = false }) => {
         </Link>
         <div className="absolute top-4 right-4 flex flex-col gap-2">
           <button
-            onClick={() => setLiked(!liked)}
+            onClick={async () => {
+              if (!isAuthenticated) { navigate('/auth', { state: { from: { pathname: window.location.pathname } } }); return; }
+              try {
+                await postJson(`/properties/${property.id}/save`, {}, token);
+                setLiked(!liked);
+              } catch {}
+            }}
             className={`w-9 h-9 rounded-full backdrop-blur-md flex items-center justify-center transition-colors ${
               liked ? 'bg-rose-500 text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
             }`}

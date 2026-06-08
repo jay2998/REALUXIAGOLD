@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, ActivityIndicator, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, ActivityIndicator, Dimensions, Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Plus, X, Check, MapPin, DollarSign, Bed, Bath, Square, ChevronRight, ChevronLeft, LocateFixed, Image as ImageIcon, Trash2, Info, LayoutList, Video, Camera } from 'lucide-react-native';
 import Toast from 'react-native-toast-message';
@@ -162,6 +162,14 @@ export default function PostPropertyScreen() {
   const prevStep = () => setCurrentStep(prev => prev - 1);
 
   const handleSubmit = async () => {
+    if (!token) {
+      Alert.alert('Sign In Required', 'Please sign in or create an account to list a property.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Sign In', onPress: () => navigation.navigate('Auth') },
+        { text: 'Register', onPress: () => navigation.navigate('Auth') },
+      ]);
+      return;
+    }
     if (!form.title.trim() || !form.price || !form.location.trim()) {
       Toast.show({ type: 'error', text1: 'Missing Info', text2: 'Please provide a Title, Price, and Area.' });
       return;

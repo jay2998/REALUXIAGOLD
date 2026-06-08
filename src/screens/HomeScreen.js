@@ -47,7 +47,7 @@ const PropertyCard = ({ property, onPress }) => {
   const GOLD = colors?.gold || '#d4af37';
   const CARD = colors?.card || '#ffffff';
   const BORDER = colors?.border || 'rgba(212,175,55,0.18)';
-  const TEXT = colors?.text || '#fff';
+  const TEXT = colors?.text || '#0f172a';
 
   const imageUrl = property.images?.[0]?.url || property.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80';
 
@@ -340,7 +340,7 @@ export default function HomeScreen() {
           <Building2 size={32} color={GOLD} style={styles.ctaIcon} />
           <Text style={styles.ctaTitle}>Are you a Real Estate Agent?</Text>
           <Text style={styles.ctaDesc}>Join Pakistan's fastest growing property network and showcase your listings to thousands of buyers.</Text>
-          <TouchableOpacity style={styles.ctaButton} onPress={() => navigation.navigate('Register')}>
+          <TouchableOpacity style={styles.ctaButton} onPress={() => navigation.navigate('Auth')}>
             <Text style={styles.ctaButtonText}>Become an Agent</Text>
           </TouchableOpacity>
         </View>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar, View, Text, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
@@ -12,8 +12,7 @@ import SearchScreen from './src/screens/SearchScreen';
 import PropertyDetailsScreen from './src/screens/PropertyDetailsScreen';
 import PostPropertyScreen from './src/screens/PostPropertyScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
-import LoginScreen from './src/screens/LoginScreen';
-import RegisterScreen from './src/screens/RegisterScreen';
+import AuthScreen from './src/screens/AuthScreen';
 import ChatScreen from './src/screens/ChatScreen';
 
 import { Home, Search, Plus, Phone, User } from 'lucide-react-native';
@@ -95,6 +94,39 @@ function TabBarIcon({ icon: Icon, focused, label }) {
   );
 }
 
+function PostTabGuard() {
+  const navigation = useNavigation();
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
+        <View style={{ alignItems: 'center' }}>
+          <Text style={{ color: '#d4af37', fontSize: 36, fontWeight: '800', marginBottom: 8 }}>+</Text>
+          <Text style={{ color: '#0f172a', fontSize: 20, fontWeight: '700', textAlign: 'center' }}>List Your Property</Text>
+          <Text style={{ color: '#475569', fontSize: 14, textAlign: 'center', marginTop: 8, marginBottom: 24 }}>
+            Sign in to post your property for sale or rent.
+          </Text>
+          <TouchableOpacity
+            style={{ backgroundColor: '#d4af37', paddingHorizontal: 32, paddingVertical: 14, borderRadius: 16, width: '100%', alignItems: 'center' }}
+            onPress={() => navigation.navigate('Auth')}
+          >
+            <Text style={{ color: '#0f172a', fontSize: 16, fontWeight: '700' }}>Sign In</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{ borderWidth: 1, borderColor: '#d4af37', paddingHorizontal: 32, paddingVertical: 14, borderRadius: 16, width: '100%', alignItems: 'center', marginTop: 8 }}
+            onPress={() => navigation.navigate('Auth')}
+          >
+            <Text style={{ color: '#d4af37', fontSize: 16, fontWeight: '700' }}>Create Account</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  return <PostPropertyScreen />;
+}
+
 function MainTabs() {
   const { user } = useAuth();
   const { colors } = useTheme();
@@ -159,18 +191,16 @@ function MainTabs() {
           }}
         />
 
-        {isAgent && (
-          <Tab.Screen
-            name="PostTab"
-            component={PostPropertyScreen}
-            options={{
-              tabBarLabel: '',
-              tabBarIcon: ({ focused }) => (
-                <TabBarIcon icon={Plus} focused={focused} label="List" />
-              ),
-            }}
-          />
-        )}
+        <Tab.Screen
+          name="PostTab"
+          component={PostTabGuard}
+          options={{
+            tabBarLabel: '',
+            tabBarIcon: ({ focused }) => (
+              <TabBarIcon icon={Plus} focused={focused} label="List" />
+            ),
+          }}
+        />
 
         <Tab.Screen
           name="ChatTab"
@@ -202,8 +232,7 @@ const linking = {
   prefixes: ['realuxia://', 'https://realuxiagold.com'],
   config: {
     screens: {
-      Login: 'login',
-      Register: 'register',
+      Auth: 'auth',
       MainTabs: {
         path: 'app',
         screens: {
@@ -220,7 +249,7 @@ const linking = {
 };
 
 function RootNavigator() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -240,7 +269,7 @@ function RootNavigator() {
 
   return (
     <Stack.Navigator
-      initialRouteName={!isAuthenticated ? 'Login' : 'MainTabs'}
+      initialRouteName="MainTabs"
       screenOptions={{
         headerStyle: { backgroundColor: '#ffffff' },
         headerTintColor: GOLD,
@@ -250,15 +279,8 @@ function RootNavigator() {
         contentStyle: { backgroundColor: '#ffffff' },
       }}
     >
-      {!isAuthenticated ? (
-        <>
-          <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
-        </>
-      ) : (
-        <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
-      )}
-
+      <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
+      <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
       <Stack.Screen name="PropertyDetails" component={PropertyDetailsScreen} options={{ title: 'Property Details' }} />
     </Stack.Navigator>
   );

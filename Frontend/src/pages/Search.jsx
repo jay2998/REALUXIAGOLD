@@ -4,7 +4,6 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import SearchFilters from '../components/SearchFilters';
-// import PropertyMap from '../components/PropertyMap'; // Assuming this exists or will be created
 import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
 import { Filter, Grid, List as ListIcon, X, SearchX, RefreshCcw, TrendingUp, Map as MapIcon, MapPin } from 'lucide-react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';

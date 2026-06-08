@@ -9,6 +9,8 @@ const authRoutes = require('./routes/auth.routes');
 const propertyRoutes = require('./routes/property.routes');
 const messageRoutes = require('./routes/message.routes');
 const geocodingRoutes = require('./routes/geocoding.routes');
+const contactRoutes = require('./routes/contact.routes');
+const errorHandler = require('../../utils/errorHandler');
 
 function createApp({ io } = {}) {
   const app = express();
@@ -16,6 +18,11 @@ function createApp({ io } = {}) {
 
   app.use(helmet());
   app.use(cors());
+
+  app.use((req, res, next) => {
+    req.requestId = Math.random().toString(36).substring(7);
+    next();
+  });
 
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -34,12 +41,13 @@ function createApp({ io } = {}) {
   app.use('/api', propertyRoutes);
   app.use('/api', messageRoutes);
   app.use('/api', geocodingRoutes);
+  app.use('/api', contactRoutes);
 
-  app.use((err, req, res, next) => {
-    console.error('SERVER_ERROR:', err.stack);
-    const statusCode = err.statusCode || 500;
-    res.status(statusCode).json({ message: err.message || 'Internal Server Error' });
+  app.use('/api/*', (req, res) => {
+    res.status(404).json({ message: 'Route not found' });
   });
+
+  app.use(errorHandler);
 
   return app;
 }

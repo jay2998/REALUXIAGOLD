@@ -103,6 +103,26 @@ async function generateTokens(user) {
   };
 }
 
+async function refreshToken(token) {
+  let decoded;
+  try {
+    decoded = jwt.verify(token, JWT_REFRESH_SECRET);
+  } catch {
+    const err = new Error('Invalid or expired refresh token');
+    err.statusCode = 401;
+    throw err;
+  }
+
+  const user = await authRepository.findUserById(decoded.id);
+  if (!user || user.refreshToken !== token) {
+    const err = new Error('Refresh token has been revoked');
+    err.statusCode = 401;
+    throw err;
+  }
+
+  return generateTokens(user);
+}
+
 async function getMe(userId) {
   const user = await authRepository.findUserById(userId);
   if (!user) {
@@ -164,4 +184,4 @@ async function deleteAccount(userId) {
   return { message: 'Account deleted' };
 }
 
-module.exports = { register, login, getMe, updateProfile, deleteAccount, requestPasswordReset, verifyEmailFlow, setupTwoFactorAuth };
+module.exports = { register, login, refreshToken, getMe, updateProfile, deleteAccount, requestPasswordReset, verifyEmailFlow, setupTwoFactorAuth };

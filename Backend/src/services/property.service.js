@@ -1,4 +1,4 @@
-const { geocodeAddress } = require('../../utils/geocodingService');
+const { geocodeAddress } = require('./geocodingService');
 
 
 

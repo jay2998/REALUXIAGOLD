@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, Linking, StyleSheet, Dimensions, ActivityIndicator } from 'react-native';
-import { useRoute } from '@react-navigation/native';
-import { MapPin, Bed, Bath, Square, Phone, MessageCircle, ShieldCheck, Calendar } from 'lucide-react-native';
-import { getJson, formatPrice, getWhatsAppLink } from '../lib/api';
+import { View, Text, ScrollView, TouchableOpacity, Image, Linking, StyleSheet, Dimensions, ActivityIndicator, TextInput, Alert } from 'react-native';
+import { useRoute, useNavigation } from '@react-navigation/native';
+import { MapPin, Bed, Bath, Square, Phone, MessageCircle, ShieldCheck, Calendar, Send } from 'lucide-react-native';
+import { getJson, postJson, formatPrice, getWhatsAppLink } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 import Toast from 'react-native-toast-message';
 import { useTheme } from '../context/ThemeContext';
 
@@ -12,13 +13,17 @@ const { width } = Dimensions.get('window');
 
 export default function PropertyDetailsScreen() {
   const route = useRoute();
+  const navigation = useNavigation();
   const { colors } = useTheme();
+  const { token } = useAuth();
   const GOLD = colors?.gold || '#d4af37';
 
   const { propertyId } = route.params || {};
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [enquiryMsg, setEnquiryMsg] = useState('');
+  const [enquirySending, setEnquirySending] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -174,6 +179,56 @@ export default function PropertyDetailsScreen() {
             </View>
           )}
         </View>
+
+        {/* Enquiry Form */}
+        <View style={styles.enquiryCard}>
+          <Text style={[styles.sectionTitle, { color: colors?.text || '#0f172a' }]}>Send Enquiry</Text>
+          <View style={styles.enquiryInputWrap}>
+            <TextInput
+              style={styles.enquiryInput}
+              placeholder="I'm interested in this property..."
+              placeholderTextColor="#94a3b8"
+              value={enquiryMsg}
+              onChangeText={setEnquiryMsg}
+              multiline
+              numberOfLines={3}
+            />
+          </View>
+          <TouchableOpacity
+            style={[styles.enquiryBtn, enquirySending && { opacity: 0.6 }]}
+            onPress={() => {
+              if (!enquiryMsg.trim()) {
+                Toast.show({ type: 'error', text1: 'Message Required', text2: 'Please enter your enquiry message.' });
+                return;
+              }
+              if (!token) {
+                Alert.alert('Sign In Required', 'Please sign in or create an account to send an enquiry.', [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Sign In', onPress: () => navigation.navigate('Auth') },
+                  { text: 'Register', onPress: () => navigation.navigate('Auth', { mode: 'register' }) },
+                ]);
+                return;
+              }
+              (async () => {
+                setEnquirySending(true);
+                try {
+                  await postJson('/contact-requests', { propertyId, message: enquiryMsg }, token);
+                  Alert.alert('Enquiry Sent', 'Your enquiry has been sent to the agent.', [
+                    { text: 'OK', onPress: () => setEnquiryMsg('') }
+                  ]);
+                } catch (err) {
+                  Toast.show({ type: 'error', text1: 'Failed', text2: err.message || 'Could not send enquiry.' });
+                } finally {
+                  setEnquirySending(false);
+                }
+              })();
+            }}
+            disabled={enquirySending}
+          >
+            <Send size={16} color="#030712" />
+            <Text style={styles.enquiryBtnText}>Send Enquiry</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={{ height: 30 }} />
@@ -193,16 +248,16 @@ const styles = StyleSheet.create({
   thumbImage: { width: '100%', height: '100%' },
   details: { padding: 16 },
   price: { color: GOLD, fontSize: 24, fontWeight: '800', marginBottom: 6 },
-  title: { color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 6 },
+  title: { color: '#0f172a', fontSize: 20, fontWeight: '700', marginBottom: 6 },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
   locationText: { color: '#475569', fontSize: 14 },
   address: { color: '#475569', fontSize: 13, marginBottom: 12 },
   specsRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 16 },
   specBox: { backgroundColor: '#ffffff', borderRadius: 12, padding: 12, alignItems: 'center', width: '23%', borderWidth: 1, borderColor: '#e2e8f0' },
-  specValue: { color: '#fff', fontSize: 13, fontWeight: '700', marginTop: 6 },
+  specValue: { color: '#0f172a', fontSize: 13, fontWeight: '700', marginTop: 6 },
   specLabel: { color: '#475569', fontSize: 10, marginTop: 2 },
   section: { marginTop: 16 },
-  sectionTitle: { color: '#fff', fontSize: 16, fontWeight: '700', marginBottom: 10 },
+  sectionTitle: { color: '#0f172a', fontSize: 16, fontWeight: '700', marginBottom: 10 },
   description: { color: '#475569', fontSize: 14, lineHeight: 22 },
   amenitiesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   amenityChip: { backgroundColor: '#ffffff', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6, borderWidth: 1, borderColor: '#e2e8f0' },
@@ -211,10 +266,15 @@ const styles = StyleSheet.create({
   agentHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   agentAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: GOLD },
   agentAvatarText: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  agentName: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  agentName: { color: '#0f172a', fontSize: 16, fontWeight: '700' },
   agentRole: { color: '#475569', fontSize: 12, marginTop: 2 },
   callBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: GOLD, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: GOLD },
   callBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
   waBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#22c55e', padding: 12, borderRadius: 12 },
   waBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  enquiryCard: { backgroundColor: '#ffffff', borderRadius: 16, padding: 16, marginTop: 16, borderWidth: 1, borderColor: '#e2e8f0' },
+  enquiryInputWrap: { backgroundColor: '#f8fafc', borderRadius: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: '#e2e8f0', marginTop: 8 },
+  enquiryInput: { color: '#0f172a', fontSize: 14, minHeight: 80, textAlignVertical: 'top', paddingTop: 12 },
+  enquiryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: GOLD, padding: 12, borderRadius: 12, marginTop: 12 },
+  enquiryBtnText: { color: '#030712', fontSize: 14, fontWeight: '700' },
 });

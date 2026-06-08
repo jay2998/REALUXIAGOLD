@@ -176,6 +176,11 @@ const PostProperty = () => {
   const prevStep = () => setCurrentStep((s) => Math.max(1, s - 1));
 
   const onFormSubmit = async (values) => {
+    if (!token) {
+      navigate('/auth', { state: { from: { pathname: '/post-property' } } });
+      return;
+    }
+
     if (previews.length === 0) {
       setFileError('At least one image is required');
       setCurrentStep(3);
@@ -218,6 +223,26 @@ const PostProperty = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (!token) {
+    return (
+      <div className="min-h-screen bg-theme-bg relative overflow-hidden">
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <div className="absolute top-1/4 -left-48 w-96 h-96 bg-orb-primary rounded-full" />
+          <div className="absolute top-3/4 -right-48 w-96 h-96 bg-orb-gold rounded-full" />
+        </div>
+        <Navbar />
+        <main className="pt-32 pb-20 relative z-10">
+          <div className="max-w-4xl mx-auto px-4 md:px-6 text-center py-20">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-theme-text mb-4">List Your <span className="premium-gradient-text">Property</span></h1>
+            <p className="text-slate-500 mb-8">Sign in to post your property for sale or rent.</p>
+            <button onClick={() => navigate('/auth', { state: { from: { pathname: '/post-property' } } })} className="btn-primary">Sign In</button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-theme-bg relative overflow-hidden">

@@ -42,7 +42,7 @@ const getInitials = (name) => {
 
 export default function ProfileScreen() {
   const navigation = useNavigation();
-  const { user, token, signOut } = useAuth();
+  const { user, token, signOut, updateUser } = useAuth();
   const { colors } = useTheme();
   const GOLD = colors?.gold || '#d4af37';
   const BG = colors?.bg || '#ffffff';
@@ -50,14 +50,19 @@ export default function ProfileScreen() {
 
   const [activeTab, setActiveTab] = useState('listings');
   const [myListings, setMyListings] = useState([]);
+  const [savedProperties, setSavedProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const loadData = async () => {
     try {
       setLoading(true);
-      const listings = await getJson('/properties/mine', token);
+      const [listings, saved] = await Promise.all([
+        getJson('/properties/mine', token),
+        getJson('/properties/saved', token),
+      ]);
       setMyListings(Array.isArray(listings) ? listings : []);
+      setSavedProperties(Array.isArray(saved) ? saved : []);
     } catch (err) {
       Toast.show({
         type: 'error',
@@ -65,6 +70,7 @@ export default function ProfileScreen() {
         text2: 'Failed to sync your profile data'
       });
       setMyListings([]);
+      setSavedProperties([]);
     } finally {
       setLoading(false);
     }
@@ -77,7 +83,14 @@ export default function ProfileScreen() {
   }, []);
 
   useEffect(() => {
-    if (token) loadData();
+    if (token) {
+      loadData();
+      getJson('/auth/me', token).then(data => {
+        if (data?.user) updateUser(data.user);
+      }).catch(err => {
+        console.error('Failed to refresh profile:', err);
+      });
+    }
   }, [token]);
 
   const handleDelete = (propertyId) => {
@@ -111,6 +124,32 @@ export default function ProfileScreen() {
   };
 
   const isAgent = user?.role === 'agent';
+
+  if (!token) {
+    return (
+      <ScrollView style={[styles.container, { backgroundColor: BG }]}>
+        <View style={[styles.profileCard, { backgroundColor: CARD, borderColor: colors?.cardBorder || '#e2e8f0', alignItems: 'center', padding: 40 }]}>
+          <Crown size={48} color={GOLD} />
+          <Text style={[styles.name, { color: colors?.text || '#0f172a', marginTop: 16, textAlign: 'center' }]}>Welcome to Realuxia Gold</Text>
+          <Text style={[styles.infoText, { color: colors?.muted || '#475569', textAlign: 'center', marginTop: 8, marginBottom: 24 }]}>
+            Sign in to manage your profile and listings.
+          </Text>
+          <TouchableOpacity
+            style={[styles.ctaBtn, { backgroundColor: GOLD, width: '100%' }]}
+            onPress={() => navigation.navigate('Auth')}
+          >
+            <Text style={styles.ctaBtnText}>Sign In</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.ctaBtn, { backgroundColor: 'transparent', borderWidth: 1, borderColor: GOLD, width: '100%', marginTop: 8 }]}
+            onPress={() => navigation.navigate('Auth')}
+          >
+            <Text style={[styles.ctaBtnText, { color: GOLD }]}>Create Account</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView
@@ -207,14 +246,26 @@ export default function ProfileScreen() {
         )}
 
         {activeTab === 'favorites' && (
-          <View style={styles.empty}>
-            <Heart size={40} color={colors?.muted || '#475569'} />
-            <Text style={[styles.emptyTitle, { color: colors?.muted || '#475569' }]}>No Saved Properties</Text>
-            <Text style={[styles.emptyDesc, { color: colors?.muted || '#475569' }]}>Properties you save will appear here.</Text>
-            <TouchableOpacity style={[styles.ctaBtn, { backgroundColor: GOLD }]} onPress={() => navigation.navigate('SearchTab')}>
-              <Text style={styles.ctaBtnText}>Browse Properties</Text>
-            </TouchableOpacity>
-          </View>
+          savedProperties.length === 0 ? (
+            <View style={styles.empty}>
+              <Heart size={40} color={colors?.muted || '#475569'} />
+              <Text style={[styles.emptyTitle, { color: colors?.muted || '#475569' }]}>No Saved Properties</Text>
+              <Text style={[styles.emptyDesc, { color: colors?.muted || '#475569' }]}>Properties you save will appear here.</Text>
+              <TouchableOpacity style={[styles.ctaBtn, { backgroundColor: GOLD }]} onPress={() => navigation.navigate('SearchTab')}>
+                <Text style={styles.ctaBtnText}>Browse Properties</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={{ gap: 12 }}>
+              {savedProperties.map(p => (
+                <PropertyCard
+                  key={p.id}
+                  property={p}
+                  onPress={() => navigation.navigate('PropertyDetails', { propertyId: p.id })}
+                />
+              ))}
+            </View>
+          )
         )}
       </View>
 
