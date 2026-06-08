@@ -22,14 +22,12 @@ const PropertyCard = ({ property, horizontal = false }) => {
   const cardContent = (
     <>
       <div className="relative h-48 bg-slate-100 overflow-hidden">
-        <Link to={`/property/${property.id}`}>
-          <img
-            src={imageUrl}
-            alt={property.title}
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-          />
-        </Link>
+        <img
+          src={imageUrl}
+          alt={property.title}
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+        />
         <button
           onClick={async (e) => {
             e.preventDefault();
@@ -66,10 +64,8 @@ const PropertyCard = ({ property, horizontal = false }) => {
 
       <div className="p-4">
         <p className="text-xl font-bold text-primary-500 mb-1">{priceDisplay}</p>
-        <h3 className="text-sm font-semibold text-slate-800 leading-snug mb-2">
-          <Link to={`/property/${property.id}`} className="hover:text-accent-teal transition-colors">
-            {property.title}
-          </Link>
+        <h3 className="text-sm font-semibold text-slate-800 leading-snug mb-2 hover:text-accent-teal transition-colors">
+          {property.title}
         </h3>
         <div className="flex items-center gap-1 text-slate-500 text-xs mb-3">
           <MapPin className="w-3 h-3 shrink-0" />

@@ -8,9 +8,9 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
   const isControlled = externalFilters && externalOnChange;
 
   const [localFilters, setLocalFilters] = useState({
-    city: 'Lahore',
+    city: 'All Cities',
     type: 'sale',
-    category: 'House',
+    category: 'All Categories',
     beds: 'Any',
     baths: 'Any',
     minPrice: '',
@@ -43,9 +43,9 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
     }
   }, [isControlled, JSON.stringify(externalFilters), searchParams]);
 
-  const cities = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'];
+  const cities = ['All Cities', 'Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan'];
 
-  const categories = ['House', 'Flat', 'Plot', 'Commercial', 'Room'];
+  const categories = ['All Categories', 'House', 'Flat', 'Plot', 'Commercial', 'Room'];
   const amenityOptions = ['Security', 'Pool', 'Gym', 'Parking', 'Gas', 'Electricity', 'Water', 'Garden'];
 
   const handleChange = (field, value) => {
@@ -67,9 +67,9 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
 
   const activeFilterCount = useMemo(() => {
     const defaults = {
-      city: 'Lahore',
+      city: 'All Cities',
       type: 'sale',
-      category: 'House',
+      category: 'All Categories',
       beds: 'Any',
       baths: 'Any',
       minPrice: '',
@@ -85,9 +85,9 @@ const SearchFilters = ({ horizontal = false, filters: externalFilters, onChange:
 
   const handleClear = () => {
     const cleared = {
-      city: 'Lahore',
-      type: 'sale',
-      category: 'House',
+      city: 'All Cities',
+      type: '',
+      category: 'All Categories',
       beds: 'Any',
       baths: 'Any',
       minPrice: '',

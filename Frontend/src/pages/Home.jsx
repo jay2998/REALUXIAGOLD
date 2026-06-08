@@ -15,12 +15,16 @@ const Home = () => {
   const navigate = useNavigate();
 
   const fallbackProperties = [
-    { id: 'fallback-1', title: 'Luxury 5 Marla House in DHA Phase 6', price: '2.8 Crore', location: 'DHA Phase 6', city: 'Lahore', beds: 4, baths: 5, size: '5 Marla', type: 'sale', category: 'House', image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80' },
-    { id: 'fallback-2', title: 'Modern Apartment in Bahria Town', price: '1.5 Crore', location: 'Bahria Town Sector C', city: 'Islamabad', beds: 3, baths: 3, size: '1,800 sq ft', type: 'sale', category: 'Flat', image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80' },
-    { id: 'fallback-3', title: '10 Marla Corner Plot for Sale', price: '75 Lakh', location: 'Gulberg III', city: 'Lahore', beds: 0, baths: 0, size: '10 Marla', type: 'sale', category: 'Plot', image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80' },
-    { id: 'fallback-4', title: '2 Kanal Farmhouse with Pool', price: '12 Crore', location: 'Raiwind Road', city: 'Lahore', beds: 6, baths: 7, size: '2 Kanal', type: 'sale', category: 'House', image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&q=80' },
-    { id: 'fallback-5', title: 'Commercial Shop in Saddar', price: '45 Lakh', location: 'Saddar Bazaar', city: 'Rawalpindi', beds: 0, baths: 1, size: '250 sq ft', type: 'sale', category: 'Commercial', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80' },
-    { id: 'fallback-6', title: 'Furnished Studio for Rent', price: '35,000/month', location: 'Clifton Block 5', city: 'Karachi', beds: 1, baths: 1, size: '600 sq ft', type: 'rent', category: 'Flat', image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80' },
+    { id: 'fallback-1', title: 'Brand New 5 Marla House in DHA Phase 6', price: '2.8 Crore', location: 'DHA Phase 6', city: 'Lahore', beds: 4, baths: 5, size: '5 Marla', type: 'sale', category: 'House', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-2', title: '3-Bed Apartment with City View in Bahria Town', price: '1.5 Crore', location: 'Bahria Town Sector C', city: 'Islamabad', beds: 3, baths: 3, size: '1,800 sq ft', type: 'sale', category: 'Flat', image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-3', title: '10 Marla Corner Plot in Gulberg III', price: '75 Lakh', location: 'Gulberg III', city: 'Lahore', beds: 0, baths: 0, size: '10 Marla', type: 'sale', category: 'Plot', image: 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-4', title: '2 Kanal Farmhouse with Swimming Pool', price: '12 Crore', location: 'Raiwind Road', city: 'Lahore', beds: 6, baths: 7, size: '2 Kanal', type: 'sale', category: 'House', image: 'https://images.unsplash.com/photo-1613977257365-aaae5a9817ff?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-5', title: 'Commercial Shop in Saddar Bazaar', price: '45 Lakh', location: 'Saddar Bazaar', city: 'Rawalpindi', beds: 0, baths: 1, size: '250 sq ft', type: 'sale', category: 'Commercial', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-6', title: 'Furnished Studio Apartment in Clifton', price: '35,000/month', location: 'Clifton Block 5', city: 'Karachi', beds: 1, baths: 1, size: '600 sq ft', type: 'rent', category: 'Flat', image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-7', title: '5 Marla House in Model Town Extension', price: '1.8 Crore', location: 'Model Town Extension', city: 'Lahore', beds: 3, baths: 4, size: '5 Marla', type: 'sale', category: 'House', image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-8', title: 'Residential Plot in DHA Phase 8', price: '2.2 Crore', location: 'DHA Phase 8', city: 'Lahore', beds: 0, baths: 0, size: '1 Kanal', type: 'sale', category: 'Plot', image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-9', title: '1 Kanal House in F-10/3 Islamabad', price: '8.5 Crore', location: 'F-10/3', city: 'Islamabad', beds: 5, baths: 6, size: '1 Kanal', type: 'sale', category: 'House', image: 'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=800&q=80' },
+    { id: 'fallback-10', title: '3 Marla House in Gulshan-e-Maymar', price: '85 Lakh', location: 'Gulshan-e-Maymar', city: 'Karachi', beds: 2, baths: 3, size: '3 Marla', type: 'sale', category: 'House', image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80' },
   ];
 
   const [featuredProperties, setFeaturedProperties] = useState(fallbackProperties);
@@ -71,16 +75,22 @@ const Home = () => {
       <Navbar />
 
       {/* Hero */}
-      <section className="bg-gradient-to-b from-white to-slate-50 pt-24 pb-12 md:pb-16">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <section className="relative pt-24 pb-12 md:pb-16 overflow-hidden">
+        <div className="absolute inset-0">
+          <video autoPlay muted loop playsInline poster="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1920&q=80" className="w-full h-full object-cover">
+            <source src="https://videos.pexels.com/video-files/17224631/17224631-hd_1920_1080_30fps.mp4" type="video/mp4" />
+          </video>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 md:px-6">
           <div className="text-center max-w-3xl mx-auto mb-8 md:mb-10">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-teal/10 border border-accent-teal/20 text-accent-teal text-xs font-bold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-gold/20 border border-accent-gold/30 text-accent-gold text-xs font-bold uppercase tracking-wider mb-4 backdrop-blur-sm">
               <TrendingUp className="w-3.5 h-3.5" /> Pakistan's #1 Real Estate Platform
             </div>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-primary-500 leading-tight mb-4">
+            <h1 className="text-3xl md:text-5xl font-extrabold text-white leading-tight mb-4 drop-shadow-lg">
               Find Your Perfect Property in Pakistan
             </h1>
-            <p className="text-slate-500 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+            <p className="text-gray-200 text-base md:text-lg leading-relaxed max-w-2xl mx-auto drop-shadow">
               Browse thousands of verified listings across all major cities. Buy, sell, or rent with confidence.
             </p>
           </div>
@@ -116,8 +126,12 @@ const Home = () => {
       </section>
 
       {/* Featured Properties */}
-      <section className="py-8 md:py-10 bg-white border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <section className="relative py-10 md:py-12 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80" alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-slate-50/95" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-lg font-bold text-slate-800">Featured Properties</h2>
@@ -150,20 +164,24 @@ const Home = () => {
       </section>
 
       {/* Why Choose Us */}
-      <section className="py-10 md:py-14">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <section className="relative py-14 md:py-18 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src="https://images.unsplash.com/photo-1560520653-9e0e4c89eb11?auto=format&fit=crop&w=1920&q=80" alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-white/92" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 md:px-6">
           <div className="text-center mb-8">
-            <h2 className="text-lg font-bold text-slate-800">Why Choose REALUXIA</h2>
-            <p className="text-sm text-slate-500 mt-1">We make property transactions simple, transparent, and secure.</p>
+            <h2 className="text-lg font-bold text-primary-500">Why Choose <span className="text-accent-gold">REALUXIA</span></h2>
+            <p className="text-sm text-slate-600 mt-1">We make property transactions simple, transparent, and secure.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {features.map((item, i) => (
-              <div key={i} className="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-md transition-shadow">
-                <div className="w-11 h-11 rounded-xl bg-accent-teal/10 flex items-center justify-center mb-4">
-                  <item.icon className="w-5 h-5 text-accent-teal" />
+              <div key={i} className="bg-white/95 backdrop-blur-sm rounded-xl border border-slate-200 p-6 hover:shadow-md transition-shadow">
+                <div className="w-11 h-11 rounded-xl bg-accent-gold/10 flex items-center justify-center mb-4">
+                  <item.icon className="w-5 h-5 text-accent-gold" />
                 </div>
-                <h3 className="font-bold text-slate-800 mb-1.5">{item.title}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed">{item.desc}</p>
+                <h3 className="font-bold text-primary-500 mb-1.5">{item.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -171,7 +189,7 @@ const Home = () => {
       </section>
 
       {/* Popular Cities */}
-      <section className="py-8 md:py-10 bg-white border-y border-slate-200">
+      <section className="py-10 md:py-12 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="text-center mb-6">
             <h2 className="text-lg font-bold text-slate-800">Popular Cities</h2>
@@ -180,11 +198,15 @@ const Home = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             {cities.map((city) => (
               <button key={city.name} onClick={() => navigate(`/search?city=${city.name}`)}
-                className="p-4 md:p-5 rounded-xl text-center bg-white border border-slate-200 hover:border-accent-teal hover:shadow-md transition-all"
+                className="relative p-4 md:p-5 rounded-xl text-center overflow-hidden group border border-slate-200 hover:border-accent-teal hover:shadow-md transition-all"
               >
-                <MapPin className="w-5 h-5 text-slate-400 mx-auto mb-1.5" />
-                <div className="text-sm font-bold text-slate-800">{city.name}</div>
-                <div className="text-xs text-slate-400">{city.count} listings</div>
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <img src={`https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=400&q=60`} alt="" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-primary-500/80" />
+                </div>
+                <MapPin className="w-5 h-5 text-slate-400 mx-auto mb-1.5 relative" />
+                <div className="text-sm font-bold text-slate-800 group-hover:text-white transition-colors relative">{city.name}</div>
+                <div className="text-xs text-slate-400 group-hover:text-teal-200 transition-colors relative">{city.count} listings</div>
               </button>
             ))}
           </div>
@@ -192,8 +214,14 @@ const Home = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-12 md:py-16 bg-primary-500">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 text-center">
+      <section className="relative py-16 md:py-20 overflow-hidden">
+        <div className="absolute inset-0">
+          <video autoPlay muted loop playsInline poster="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80" className="w-full h-full object-cover">
+            <source src="https://videos.pexels.com/video-files/8334350/8334350-hd_1920_1080_30fps.mp4" type="video/mp4" />
+          </video>
+          <div className="absolute inset-0 bg-gradient-to-r from-primary-500/95 to-primary-500/80" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 md:px-6 text-center">
           <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">Are you a real estate agent?</h2>
           <p className="text-teal-200 text-sm md:text-base mb-6 max-w-lg mx-auto">Join Pakistan's fastest growing property network. Showcase your listings to thousands of serious buyers.</p>
           <div className="flex flex-wrap justify-center gap-3">

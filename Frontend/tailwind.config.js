@@ -24,7 +24,7 @@ export default {
         accent: {
           gold: '#D4AF37',
           platinum: '#E5E4E2',
-          teal: '#23e5db',
+          teal: '#D4AF37',
         },
         theme: {
           bg: 'var(--theme-bg-color)',
@@ -71,13 +71,13 @@ export default {
 
       addComponents({
         '.btn-primary': {
-          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-bold text-white bg-accent-teal hover:bg-teal-400 transition-all duration-200': {},
+          '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-bold text-white bg-accent-teal hover:bg-yellow-600 transition-all duration-200': {},
           '&:disabled': {
             '@apply opacity-50 cursor-not-allowed': {},
           },
         },
         '.btn-primary:hover': {
-          'box-shadow': '0 2px 8px rgba(35, 229, 219, 0.4)',
+          'box-shadow': '0 2px 8px rgba(212, 175, 55, 0.4)',
         },
         '.btn-secondary': {
           '@apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-bold text-slate-700 border border-slate-300 bg-white hover:bg-slate-50 transition-all duration-200': {},
