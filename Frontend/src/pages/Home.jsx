@@ -39,12 +39,12 @@ const Home = () => {
   ];
 
   const cities = [
-    { name: 'Lahore', count: '1,200+' },
-    { name: 'Islamabad', count: '850+' },
-    { name: 'Karachi', count: '2,100+' },
-    { name: 'Rawalpindi', count: '600+' },
-    { name: 'Gujranwala', count: '300+' },
-    { name: 'Multan', count: '250+' },
+    { name: 'Lahore', count: '1,200+', image: 'https://unsplash.com/photos/tI7tQHxxedY/download?force=true&w=400' },
+    { name: 'Islamabad', count: '850+', image: 'https://unsplash.com/photos/8J8TnrHMC4c/download?force=true&w=400' },
+    { name: 'Karachi', count: '2,100+', image: 'https://unsplash.com/photos/e94PdLIwSJc/download?force=true&w=400' },
+    { name: 'Rawalpindi', count: '600+', image: 'https://unsplash.com/photos/BojQMY8syfI/download?force=true&w=400' },
+    { name: 'Gujranwala', count: '300+', image: 'https://unsplash.com/photos/NgzdlZSmsTg/download?force=true&w=400' },
+    { name: 'Multan', count: '250+', image: 'https://unsplash.com/photos/AWTJMjFjSok/download?force=true&w=400' },
   ];
 
   const features = [
@@ -198,15 +198,16 @@ const Home = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             {cities.map((city) => (
               <button key={city.name} onClick={() => navigate(`/search?city=${city.name}`)}
-                className="relative p-4 md:p-5 rounded-xl text-center overflow-hidden group border border-slate-200 hover:border-accent-teal hover:shadow-md transition-all"
+                className="relative p-4 md:p-5 rounded-xl text-center overflow-hidden group border border-slate-200 hover:border-accent-teal hover:shadow-md transition-all h-36"
               >
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <img src={`https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=400&q=60`} alt="" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-primary-500/80" />
+                <img src={city.image} alt={city.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
+                <div className="absolute inset-0 bg-primary-500/40 group-hover:bg-primary-500/20 transition-colors" />
+                <div className="relative flex flex-col items-center justify-end h-full">
+                  <MapPin className="w-5 h-5 text-white/80 mb-1" />
+                  <div className="text-sm font-bold text-white drop-shadow-sm">{city.name}</div>
+                  <div className="text-xs text-white/70 drop-shadow-sm">{city.count} listings</div>
                 </div>
-                <MapPin className="w-5 h-5 text-slate-400 mx-auto mb-1.5 relative" />
-                <div className="text-sm font-bold text-slate-800 group-hover:text-white transition-colors relative">{city.name}</div>
-                <div className="text-xs text-slate-400 group-hover:text-teal-200 transition-colors relative">{city.count} listings</div>
               </button>
             ))}
           </div>
