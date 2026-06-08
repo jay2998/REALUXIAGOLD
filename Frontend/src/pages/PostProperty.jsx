@@ -366,7 +366,7 @@ const PostProperty = () => {
                             <input
                               type="text"
                               placeholder="e.g. 7500000"
-                              className={`input-field pl-10 ${errors.price ? 'border-rose-500' : ''}`}
+                              className={`input-field pl-12 ${errors.price ? 'border-rose-500' : ''}`}
                               {...register('price')}
                             />
                           </div>
@@ -384,7 +384,7 @@ const PostProperty = () => {
                             <input
                               type="text"
                               placeholder="03XXXXXXXXX"
-                              className={`input-field pl-10 ${errors.contactPhone ? 'border-rose-500' : ''}`}
+                              className={`input-field pl-12 ${errors.contactPhone ? 'border-rose-500' : ''}`}
                               {...register('contactPhone')}
                             />
                           </div>
@@ -547,7 +547,7 @@ const PostProperty = () => {
                           <label className="text-sm font-semibold text-slate-700 ml-1">Bedrooms</label>
                           <div className="relative">
                             <Bed className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                            <input type="number" min="0" className="input-field pl-10 appearance-none" {...register('beds')} />
+                            <input type="number" min="0" className="input-field pl-12 appearance-none" {...register('beds')} />
                           </div>
                         </div>
 
@@ -555,7 +555,7 @@ const PostProperty = () => {
                           <label className="text-sm font-semibold text-slate-700 ml-1">Bathrooms</label>
                           <div className="relative">
                             <Bath className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                            <input type="number" min="0" className="input-field pl-10 appearance-none" {...register('baths')} />
+                            <input type="number" min="0" className="input-field pl-12 appearance-none" {...register('baths')} />
                           </div>
                         </div>
 

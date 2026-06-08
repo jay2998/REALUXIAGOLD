@@ -97,6 +97,9 @@ export default {
         '.btn-loading': {
           '@apply opacity-70 cursor-not-allowed': {},
         },
+        '.input-field': {
+          '@apply w-full py-3 px-4 rounded-lg bg-white border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-teal focus:border-accent-teal transition-all duration-200': {},
+        },
       });
 
       addUtilities({
@@ -105,9 +108,6 @@ export default {
         },
         '.smooth-transition': {
           '@apply transition-all duration-300 ease-in-out': {},
-        },
-        '.input-field': {
-          '@apply w-full p-3 rounded-lg bg-white border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-teal focus:border-accent-teal transition-all duration-200': {},
         },
         '.custom-scrollbar': {
           '&::-webkit-scrollbar': {
