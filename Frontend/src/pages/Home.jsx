@@ -87,9 +87,7 @@ const Home = () => {
         <div className="relative w-full py-20 md:py-28">
           <div className="container-page">
             <div className="text-center max-w-4xl mx-auto mb-10 md:mb-12">
-              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-accent-gold/15 border border-accent-gold/30 text-accent-gold text-xs font-bold uppercase tracking-wider mb-6 backdrop-blur-md animate-fade-in">
-                <TrendingUp className="w-3.5 h-3.5" /> Pakistan's #1 Real Estate Platform
-              </div>
+
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.1] mb-6 drop-shadow-lg">
                 Find Your <span className="text-gradient-gold">Perfect</span> Property
               </h1>

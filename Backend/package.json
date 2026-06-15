@@ -4,7 +4,8 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "set NODE_ENV=development&& nodemon src/server.js"
+    "dev": "set NODE_ENV=development&& nodemon src/server.js",
+    "build": "npx prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
