@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Mail, Lock, User, Phone, Eye, EyeOff, Crown, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -15,6 +15,7 @@ const passwordRules = [
 ];
 
 const Auth = () => {
+  useEffect(() => { document.title = 'Sign In / Register | REALUXIA GOLD'; }, []);
   const [mode, setMode] = useState('login');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');

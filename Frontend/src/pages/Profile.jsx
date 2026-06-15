@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -17,6 +18,7 @@ import EditProfileModal from '../components/EditProfileModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 const Profile = () => {
+  useEffect(() => { document.title = 'My Profile | REALUXIA GOLD'; }, []);
   const [activeTab, setActiveTab] = useState('listings');
   const [myListings, setMyListings] = useState([]);
   const [loadingProfile, setLoadingProfile] = useState(true);

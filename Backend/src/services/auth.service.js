@@ -184,4 +184,8 @@ async function deleteAccount(userId) {
   return { message: 'Account deleted' };
 }
 
-module.exports = { register, login, refreshToken, getMe, updateProfile, deleteAccount, requestPasswordReset, verifyEmailFlow, setupTwoFactorAuth };
+async function listAgents({ page, limit, city, q }) {
+  return authRepository.findAllAgents({ page, limit, city, q });
+}
+
+module.exports = { register, login, refreshToken, getMe, updateProfile, deleteAccount, requestPasswordReset, verifyEmailFlow, setupTwoFactorAuth, listAgents };

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Shield, Lock, Eye, UserCheck, Trash2, Mail } from 'lucide-react';
 
 const PrivacyPolicy = () => {
+  useEffect(() => { document.title = 'Privacy Policy | REALUXIA GOLD'; }, []);
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <Navbar />

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { FileText, Scale, Home, AlertTriangle, Ban, Mail } from 'lucide-react';
 
 const TermsOfService = () => {
+  useEffect(() => { document.title = 'Terms of Service | REALUXIA GOLD'; }, []);
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <Navbar />

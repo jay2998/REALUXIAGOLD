@@ -4,7 +4,7 @@ async function searchProperties({ where, orderBy, skip, take, includeSavedCount 
   return prisma.property.findMany({
     where: { ...where, deletedAt: null },
     include: { 
-      agent: { select: { id: true, name: true, phone: true } }, 
+      agent: { select: { id: true, name: true, phone: true, isVerified: true } }, 
       images: { select: { url: true } },
       ...(includeSavedCount && { _count: { select: { savedBy: true } } })
     },
@@ -21,7 +21,7 @@ async function getPropertyById(id) {
   return prisma.property.findUnique({
     where: { id },
     include: { 
-      agent: { select: { id: true, name: true, phone: true, email: true, city: true } }, 
+      agent: { select: { id: true, name: true, phone: true, email: true, city: true, isVerified: true } }, 
       images: true,
       _count: { select: { savedBy: true } } // Always include for single property view
     },
@@ -31,7 +31,7 @@ async function getPropertyById(id) {
 async function getMyProperties(agentId) {
   return prisma.property.findMany({
     where: { agentId, deletedAt: null },
-    include: { agent: true, images: true },
+    include: { agent: { select: { id: true, name: true, phone: true, isVerified: true } }, images: true },
     orderBy: { createdAt: 'desc' },
   });
 }
@@ -42,7 +42,7 @@ async function getSavedPropertiesByUserId(userId, { skip, take }) {
     include: {
       property: {
         include: { 
-          agent: { select: { name: true, phone: true } }, 
+          agent: { select: { name: true, phone: true, isVerified: true } }, 
           images: true,
           _count: { select: { savedBy: true } }
         }
@@ -58,7 +58,7 @@ async function getSavedPropertiesByUserId(userId, { skip, take }) {
 async function createProperty({ data }) {
   return prisma.property.create({
     data,
-    include: { agent: true, images: true },
+    include: { agent: { select: { id: true, name: true, phone: true, isVerified: true } }, images: true },
   });
 }
 
@@ -66,7 +66,7 @@ async function updateProperty({ propertyId, data }) {
   return prisma.property.update({
     where: { id: propertyId },
     data,
-    include: { agent: true, images: true },
+    include: { agent: { select: { id: true, name: true, phone: true, isVerified: true } }, images: true },
   });
 }
 

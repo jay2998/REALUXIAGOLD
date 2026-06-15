@@ -10,26 +10,54 @@ const propertyRoutes = require('./routes/property.routes');
 const messageRoutes = require('./routes/message.routes');
 const geocodingRoutes = require('./routes/geocoding.routes');
 const contactRoutes = require('./routes/contact.routes');
-const errorHandler = require('../../utils/errorHandler');
+const errorHandler = require('../utils/errorHandler');
 
 function createApp({ io } = {}) {
   const app = express();
   app.set('trust proxy', 1);
 
+  const allowedOrigins = process.env.NODE_ENV === 'production'
+    ? ['https://realuxiagold.com', 'https://www.realuxiagold.com']
+    : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+
   app.use(helmet());
-  app.use(cors());
+  app.use(cors({
+    origin: process.env.NODE_ENV === 'production' ? allowedOrigins : '*',
+    credentials: true,
+  }));
 
   app.use((req, res, next) => {
     req.requestId = Math.random().toString(36).substring(7);
     next();
   });
 
-  const limiter = rateLimit({
+  const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 100,
     message: { message: 'Too many requests, please try again later' },
   });
-  app.use('/api/auth', limiter);
+  app.use('/api/auth', authLimiter);
+
+  const generalLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 200,
+    message: { message: 'Too many requests, please try again later' },
+  });
+  app.use('/api', generalLimiter);
+
+  const geocodeLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 10,
+    message: { message: 'Too many geocoding requests, please slow down' },
+  });
+  app.use('/api/geocode', geocodeLimiter);
+
+  const contactLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 20,
+    message: { message: 'Too many contact requests, please try again later' },
+  });
+  app.use('/api/contact-requests', contactLimiter);
 
   app.use(morgan('dev'));
   app.use(express.json({ limit: '2mb' }));

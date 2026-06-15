@@ -75,14 +75,23 @@ async function getCoordsForAddress(address) {
 }
 
 function validatePropertyData(data) {
-  if (!data.title || data.title.length < 10 || data.title.length > 200) 
-    throw { statusCode: 400, message: 'Title must be between 10 and 200 characters' };
-  if (!data.price || parseFloat(data.price) <= 0) 
-    throw { statusCode: 400, message: 'Price must be greater than 0' };
+  if (!data.title || data.title.length < 10 || data.title.length > 200) {
+    const err = new Error('Title must be between 10 and 200 characters');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (!data.price || parseFloat(data.price) <= 0) {
+    const err = new Error('Price must be greater than 0');
+    err.statusCode = 400;
+    throw err;
+  }
   const beds = parseInt(data.beds);
   const baths = parseInt(data.baths);
-  if (beds < 0 || beds > 10 || baths < 0 || baths > 10)
-    throw { statusCode: 400, message: 'Beds/Baths must be between 0 and 10' };
+  if (beds < 0 || beds > 10 || baths < 0 || baths > 10) {
+    const err = new Error('Beds/Baths must be between 0 and 10');
+    err.statusCode = 400;
+    throw err;
+  }
 }
 
 async function createProperty({ user, files, body }) {
@@ -204,7 +213,7 @@ async function updateProperty({ user, propertyId, files, body }) {
     amenities: parsedAmenities,
   };
 
-  if (user.role === 'admin') {
+  if (user.role === 'ADMIN') {
     updateData.isFeatured = getIsFeaturedForRole({ role: user.role, isFeatured: body.isFeatured });
   }
 

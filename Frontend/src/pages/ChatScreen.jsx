@@ -7,6 +7,7 @@ import Navbar from '../components/Navbar';
 import { Link } from 'react-router-dom';
 
 const ChatScreen = () => {
+  useEffect(() => { document.title = 'Messages | REALUXIA GOLD'; }, []);
   const { token, user } = useAuth();
   const [conversations, setConversations] = useState([]);
   const [selectedChat, setSelectedChat] = useState(null);

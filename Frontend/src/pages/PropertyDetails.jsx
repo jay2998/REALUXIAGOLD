@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   Bath, Bed, Building2, MapPin, Phone, Square, ChevronLeft,
-  CheckCircle2, ShieldCheck, Mail, MessageCircle, Share2, Heart,
-  ImageOff, Loader2, CalendarDays, MessageSquareText, ArrowRight, Send, CheckCircle
+  CheckCircle2, Crown, Mail, MessageCircle, Share2, Heart,
+  ImageOff, Loader2, CalendarDays, MessageSquareText, ArrowRight, Send, CheckCircle,
+  ShieldCheck, Filter
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/Navbar';
@@ -25,6 +26,7 @@ const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1600585154340-be6161a5
 
 const PropertyDetails = () => {
   const { id } = useParams();
+  useEffect(() => { document.title = 'Property Details | REALUXIA GOLD'; }, []);
   const navigate = useNavigate();
   const mapRef = useRef();
 
@@ -151,12 +153,12 @@ const PropertyDetails = () => {
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 overflow-hidden">
-            <button onClick={() => navigate(-1)} className="hover:text-primary-600 transition-colors flex items-center gap-1 shrink-0">
+            <button onClick={() => navigate(-1)} className="hover:text-accent-gold transition-colors flex items-center gap-1 shrink-0">
               <ChevronLeft className="w-4 h-4" />
               Back
             </button>
             <span className="shrink-0">/</span>
-            <Link to="/search" className="hover:text-primary-600 transition-colors shrink-0">Properties</Link>
+            <Link to="/search" className="hover:text-accent-gold transition-colors shrink-0">Properties</Link>
             <span className="shrink-0">/</span>
             <span className="text-slate-500 truncate min-w-0">{property.title}</span>
           </div>
@@ -194,14 +196,14 @@ const PropertyDetails = () => {
                   <div className="absolute top-4 right-4 flex gap-2">
                     <button
                       onClick={handleShare}
-                      className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white hover:bg-primary-600 transition-colors"
+                      className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white hover:bg-accent-gold transition-colors"
                     >
                       <Share2 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleSaveToggle}
                       className={`w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-colors ${
-                        isSaved ? 'bg-rose-500 text-white' : 'bg-black/40 text-white hover:bg-primary-600'
+                        isSaved ? 'bg-rose-500 text-white' : 'bg-black/40 text-white hover:bg-accent-gold'
                       }`}
                     >
                       <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
@@ -209,7 +211,7 @@ const PropertyDetails = () => {
                   </div>
                   <div className="absolute bottom-4 left-4">
                     <span className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider ${
-                      property.type === 'sale' ? 'bg-primary-600 text-white' : 'bg-accent-gold text-black'
+                      property.type === 'sale' ? 'bg-accent-gold text-primary-500' : 'bg-accent-teal text-white'
                     }`}>
                       For {property.type === 'sale' ? 'Sale' : 'Rent'}
                     </span>
@@ -224,7 +226,7 @@ const PropertyDetails = () => {
                         key={idx}
                         onClick={() => setActiveImage(idx)}
                         className={`relative shrink-0 w-24 h-16 rounded-xl overflow-hidden border-2 transition-all ${
-                          activeImage === idx ? 'border-primary-500' : 'border-transparent hover:border-slate-300'
+                          activeImage === idx ? 'border-accent-gold' : 'border-transparent hover:border-slate-300'
                         }`}
                       >
                         <img src={img} alt="" className="w-full h-full object-cover" />
@@ -248,12 +250,12 @@ const PropertyDetails = () => {
               <div className="glass-card p-8 rounded-[2rem]">
                 <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
                   <div className="flex-1">
-                    <p className="text-primary-600 font-semibold uppercase tracking-[0.2em] text-sm mb-2">
+                    <p className="text-accent-gold-dark font-semibold uppercase tracking-[0.2em] text-sm mb-2">
                       {property.category} · For {property.type}
                     </p>
                     <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-theme-text break-words">{property.title}</h1>
                     <div className="flex items-center gap-2 text-slate-500 mt-3">
-                      <MapPin className="w-4 h-4 text-primary-500" />
+                      <MapPin className="w-4 h-4 text-accent-gold" />
                       <span>{property.location}, {property.city}</span>
                     </div>
                     {property.address && (
@@ -264,11 +266,11 @@ const PropertyDetails = () => {
                     )}
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-primary-600">{priceDisplay}</div>
-                    {property.isVerified && (
-                      <span className="inline-flex items-center gap-1 text-xs text-emerald-600 mt-2">
-                        <ShieldCheck className="w-3 h-3" />
-                        Verified Listing
+                    <div className="text-3xl font-bold text-accent-gold-dark">{priceDisplay}</div>
+                    {property.isFeatured && (
+                      <span className="inline-flex items-center gap-1 text-xs text-amber-600 mt-2">
+                        <Crown className="w-3 h-3" />
+                        Featured Listing
                       </span>
                     )}
                     <div className="flex items-center gap-2 text-slate-500 text-sm mt-2">
@@ -280,22 +282,22 @@ const PropertyDetails = () => {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="glass-card p-4 rounded-2xl text-center">
-                    <Bed className="w-5 h-5 text-primary-500 mb-2 mx-auto" />
+                    <Bed className="w-5 h-5 text-accent-gold mb-2 mx-auto" />
                     <p className="text-slate-500 text-sm">Bedrooms</p>
                     <p className="text-theme-text font-semibold text-lg">{property.beds || 0}</p>
                   </div>
                   <div className="glass-card p-4 rounded-2xl text-center">
-                    <Bath className="w-5 h-5 text-primary-500 mb-2 mx-auto" />
+                    <Bath className="w-5 h-5 text-accent-teal mb-2 mx-auto" />
                     <p className="text-slate-500 text-sm">Bathrooms</p>
                     <p className="text-theme-text font-semibold text-lg">{property.baths || 0}</p>
                   </div>
                   <div className="glass-card p-4 rounded-2xl text-center">
-                    <Square className="w-5 h-5 text-primary-500 mb-2 mx-auto" />
+                    <Square className="w-5 h-5 text-accent-gold mb-2 mx-auto" />
                     <p className="text-slate-500 text-sm">Area</p>
                     <p className="text-theme-text font-semibold text-lg">{property.size || 'N/A'}</p>
                   </div>
                   <div className="glass-card p-4 rounded-2xl text-center">
-                    <Building2 className="w-5 h-5 text-primary-500 mb-2 mx-auto" />
+                    <Building2 className="w-5 h-5 text-accent-teal mb-2 mx-auto" />
                     <p className="text-slate-500 text-sm">Category</p>
                     <p className="text-theme-text font-semibold text-lg">{property.category}</p>
                   </div>
@@ -309,7 +311,7 @@ const PropertyDetails = () => {
                   {property.description && property.description.length > 300 && (
                     <button
                       onClick={() => setShowFullDescription(!showFullDescription)}
-                      className="text-primary-500 hover:underline mt-2 text-sm"
+                      className="text-accent-gold hover:underline mt-2 text-sm font-medium"
                     >
                       {showFullDescription ? 'Show Less' : 'Read More'}
                     </button>
@@ -326,7 +328,7 @@ const PropertyDetails = () => {
                           key={amenity}
                           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100/60 border border-slate-200 text-theme-text text-sm"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-primary-500" />
+                          <CheckCircle2 className="w-4 h-4 text-accent-gold" />
                           {amenity}
                         </span>
                       ))}
@@ -368,14 +370,14 @@ const PropertyDetails = () => {
                 {agent ? (
                   <div className="space-y-6">
                     <div className="flex items-center gap-4">
-                      <div className="w-16 h-16 rounded-2xl bg-primary-600/20 flex items-center justify-center text-primary-600 text-xl font-bold">
+                      <div className="w-16 h-16 rounded-2xl bg-accent-gold/20 flex items-center justify-center text-accent-gold-dark text-xl font-bold">
                         {agent.name?.charAt(0).toUpperCase() || 'A'}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="text-lg font-bold text-theme-text">{agent.name}</h3>
                           {agent.role === 'AGENT' && (
-                            <ShieldCheck className="w-4 h-4 text-primary-500" />
+                            <ShieldCheck className="w-4 h-4 text-accent-gold" />
                           )}
                         </div>
                         <p className="text-slate-500 text-sm">{agent.role === 'AGENT' ? 'Verified Agent' : 'Member'}</p>
@@ -385,12 +387,12 @@ const PropertyDetails = () => {
                     <div className="space-y-3 pt-4 border-t border-slate-200">
                       {agent.phone && (
                         <div className="flex items-center gap-3 text-theme-text">
-                          <Phone className="w-4 h-4 text-primary-500" />
+                          <Phone className="w-4 h-4 text-accent-teal" />
                           <span className="text-sm">{formatPhone(agent.phone)}</span>
                         </div>
                       )}
                       <div className="flex items-center gap-3 text-theme-text">
-                        <Mail className="w-4 h-4 text-primary-500" />
+                        <Mail className="w-4 h-4 text-accent-gold" />
                         <span className="text-sm">{agent.email}</span>
                       </div>
                     </div>
@@ -484,20 +486,20 @@ const PropertyDetails = () => {
               {/* Safety Tips */}
               <div className="glass-card p-6 rounded-[2rem]">
                 <h3 className="text-lg font-bold text-theme-text mb-3 flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-primary-500" />
+                  <ShieldCheck className="w-5 h-5 text-accent-gold" />
                   Safety Tips
                 </h3>
                 <ul className="space-y-2 text-sm text-slate-500">
                   <li className="flex gap-2">
-                    <span className="text-primary-500">•</span>
+                    <span className="text-accent-gold">•</span>
                     Always visit the property in person before paying.
                   </li>
                   <li className="flex gap-2">
-                    <span className="text-primary-500">•</span>
+                    <span className="text-accent-gold">•</span>
                     Never transfer money without verifying ownership documents.
                   </li>
                   <li className="flex gap-2">
-                    <span className="text-primary-500">•</span>
+                    <span className="text-accent-gold">•</span>
                     Use our WhatsApp chat to keep a record of all communications.
                   </li>
                 </ul>
@@ -511,7 +513,7 @@ const PropertyDetails = () => {
           <section className="mt-16 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
               <div>
-                <span className="text-[#d4af37] font-bold uppercase tracking-widest text-sm">More Options</span>
+                <span className="text-accent-gold font-bold uppercase tracking-widest text-sm">More Options</span>
                 <h2 className="text-3xl font-bold text-theme-text mt-2">Similar Properties in {property.city}</h2>
               </div>
               <button onClick={() => navigate(`/search?city=${property.city}`)} className="btn-secondary">
@@ -538,7 +540,7 @@ const PropertyDetails = () => {
       </main>
 
       {/* Sticky Mobile CTA */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-theme-nav border-t border-theme-border p-4 z-50 shadow-lg">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 z-50 shadow-lg">
         <div className="flex gap-3">
           <button
             onClick={() => navigate('/chat', { state: { recipientId: agent?.id, name: agent?.name } })}

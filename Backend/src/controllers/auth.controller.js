@@ -40,6 +40,12 @@ const refresh = catchAsync(async (req, res) => {
   res.json(result);
 });
 
+const listAgents = catchAsync(async (req, res) => {
+  const { page = 1, limit = 20, city, q } = req.query;
+  const result = await authService.listAgents({ page: +page, limit: +limit, city, q });
+  res.json(result);
+});
+
 module.exports = {
   register,
   login,
@@ -47,4 +53,5 @@ module.exports = {
   updateProfile,
   deleteAccount,
   refresh,
+  listAgents,
 };

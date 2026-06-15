@@ -73,6 +73,7 @@ const stepFields = {
 };
 
 const PostProperty = () => {
+  useEffect(() => { document.title = 'Post Property | REALUXIA GOLD'; }, []);
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();

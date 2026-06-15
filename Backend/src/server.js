@@ -2,10 +2,13 @@ const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
 const os = require('os');
+const jwt = require('jsonwebtoken');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const { createApp } = require('./app');
 const { prisma } = require('./lib/prisma');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 
 const getLocalIp = () => {
   const interfaces = os.networkInterfaces();
@@ -18,21 +21,45 @@ const getLocalIp = () => {
 };
 
 function startServer() {
-  const io = new Server({ cors: { origin: '*' } });
+  const io = new Server({
+    cors: {
+      origin: process.env.NODE_ENV === 'production'
+        ? ['https://realuxiagold.com', 'https://www.realuxiagold.com']
+        : '*',
+    },
+  });
   const app = createApp({ io });
 
   const server = http.createServer(app);
   io.attach(server);
 
+  io.use((socket, next) => {
+    const token = socket.handshake.auth?.token;
+    if (!token) return next(new Error('Authentication required'));
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      socket.userId = decoded.id;
+      next();
+    } catch {
+      next(new Error('Invalid token'));
+    }
+  });
+
   io.on('connection', (socket) => {
     socket.on('join', (userId) => {
-      if (userId) socket.join(userId);
+      if (userId && userId === socket.userId) {
+        socket.join(userId);
+      }
     });
     socket.on('typing_start', ({ receiverId, senderId }) => {
-      io.to(receiverId).emit('typing', { senderId, isTyping: true });
+      if (senderId === socket.userId) {
+        io.to(receiverId).emit('typing', { senderId, isTyping: true });
+      }
     });
     socket.on('typing_stop', ({ receiverId, senderId }) => {
-      io.to(receiverId).emit('typing', { senderId, isTyping: false });
+      if (senderId === socket.userId) {
+        io.to(receiverId).emit('typing', { senderId, isTyping: false });
+      }
     });
   });
 

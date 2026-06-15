@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MessageSquare, Mail, Phone, ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Navbar from '../components/Navbar';
@@ -24,6 +24,7 @@ const faqs = [
 ];
 
 const Support = () => {
+  useEffect(() => { document.title = 'Support & FAQ | REALUXIA GOLD'; }, []);
   const [openIndex, setOpenIndex] = useState(null);
 
   return (

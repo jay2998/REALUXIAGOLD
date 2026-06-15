@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 
 import Home from './pages/Home';
 import Search from './pages/Search';
@@ -13,10 +13,14 @@ import ChatScreen from './pages/ChatScreen';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import CookiePolicy from './pages/CookiePolicy';
+import NotFound from './pages/NotFound';
+import AgentDirectory from './pages/AgentDirectory';
+import SavedSearches from './pages/SavedSearches';
 
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -32,6 +36,7 @@ const ScrollToTop = () => {
 function App() {
   return (
     <ThemeProvider>
+      <LanguageProvider>
       <AuthProvider>
         <Router>
           <ScrollToTop />
@@ -60,6 +65,8 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="/agents" element={<AgentDirectory />} />
+                <Route path="/saved-searches" element={<SavedSearches />} />
                 <Route path="/support" element={<Support />} />
                 <Route
                   path="/saved"
@@ -80,12 +87,13 @@ function App() {
                   path="/post-property/:id"
                   element={<ProtectedRoute><PostProperty /></ProtectedRoute>}
                 />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </div>
           </div>
         </Router>
       </AuthProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

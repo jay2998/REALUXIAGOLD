@@ -10,6 +10,7 @@ import Footer from '../components/Footer';
 import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
 
 const SavedProperties = () => {
+  useEffect(() => { document.title = 'Saved Properties | REALUXIA GOLD'; }, []);
   const { token } = useAuth();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,27 +7,51 @@
 @layer base {
   html {
     color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
-    @apply font-inter antialiased bg-slate-50 text-slate-800;
+    @apply font-inter antialiased bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200;
     word-break: break-word;
     overflow-wrap: break-word;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-bold;
+    @apply font-bold tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-accent-gold/30 text-primary-500;
   }
 }
 
-/* Legacy theme aliases — map to OLX-style */
+@layer components {
+  .container-page {
+    @apply max-w-7xl mx-auto px-4 md:px-6 lg:px-8;
+  }
+
+  .section-padding {
+    @apply py-12 md:py-16 lg:py-20;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-extrabold text-slate-800;
+  }
+
+  .section-subtitle {
+    @apply text-slate-500 mt-2 max-w-2xl;
+  }
+}
+
 .bg-theme-bg { @apply bg-slate-50; }
 .text-theme-text { @apply text-slate-800; }
 .text-theme-nav { @apply text-slate-800; }
 .border-theme-border { @apply border-slate-200; }
-.glass-card { @apply bg-white border border-slate-200 rounded-lg; }
-.premium-gradient-text { @apply text-accent-teal; }
-.bg-orb-primary, .bg-orb-gold { display: none; }
+.glass-card { @apply bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-2xl shadow-lg shadow-black/5; }
 
 ::-webkit-scrollbar {
   width: 6px;

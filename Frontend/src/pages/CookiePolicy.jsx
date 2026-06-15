@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Cookie, Info, Settings, CheckCircle2, X, ShieldCheck } from 'lucide-react';
 
 const CookiePolicy = () => {
+  useEffect(() => { document.title = 'Cookie Policy | REALUXIA GOLD'; }, []);
   // GDPR State Management: Default to false (opt-in required) or retrieve from storage
   const [preferences, setPreferences] = useState({
     functional: localStorage.getItem('cookie_pref_functional') === 'true',
