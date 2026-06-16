@@ -5,7 +5,7 @@ import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, User, Phone, MapPin, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { putJson } from '../lib/api'; // Assuming a PUT endpoint for profile updates
+import { putJson } from '../lib/api';
 
 // Zod schema for validation
 const profileSchema = z.object({
@@ -48,7 +48,6 @@ const EditProfileModal = ({ isOpen, onClose }) => {
     setIsSubmitting(true);
     setError('');
     try {
-      // Assuming a PUT /api/auth/me endpoint for profile updates
       const updatedUser = await putJson('/auth/me', data, token);
       updateUser(updatedUser.user); // Update context with new user data
       onClose();

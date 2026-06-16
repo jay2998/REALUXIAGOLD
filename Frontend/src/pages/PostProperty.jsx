@@ -9,11 +9,10 @@ import {
   Bed,
   Bath,
   CheckCircle2,
-  Info,
-  Image as ImageIcon,
   Plus,
   X,
   Loader2,
+  Phone,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
@@ -381,7 +380,7 @@ const PostProperty = () => {
                         <div className="space-y-2">
                           <label className="text-sm font-semibold text-slate-700 ml-1">Contact Phone *</label>
                           <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
+                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                             <input
                               type="text"
                               placeholder="03XXXXXXXXX"

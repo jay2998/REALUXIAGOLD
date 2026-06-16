@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, ActivityIndicator, Dimensions, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, Dimensions, Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { Plus, X, Check, MapPin, DollarSign, Bed, Bath, Square, ChevronRight, ChevronLeft, LocateFixed, Image as ImageIcon, Trash2, Info, LayoutList, Video, Camera } from 'lucide-react-native';
+import { Plus, X, Check, MapPin, DollarSign, Bed, Bath, Square, ChevronRight, ChevronLeft, LocateFixed, Trash2, Video, Camera } from 'lucide-react-native';
 import { WebView } from 'react-native-webview';
 import Toast from 'react-native-toast-message';
 import * as ImagePicker from 'expo-image-picker';
@@ -159,7 +159,6 @@ export default function PostPropertyScreen() {
         setVideos(prev => [...prev, result.assets[0]].slice(0, 3));
       }
     } catch (err) {
-      console.log('pickVideo error:', err);
       Toast.show({ type: 'error', text1: 'Gallery Error', text2: String(err?.message || err || '') });
     }
   };
@@ -270,7 +269,6 @@ export default function PostPropertyScreen() {
 
       navigation.goBack();
     } catch (err) {
-      console.error('Submission Error:', err);
       Toast.show({ type: 'error', text1: 'Submission Failed', text2: err.message || 'Please check your connection.' });
     } finally {
       setSubmitting(false);

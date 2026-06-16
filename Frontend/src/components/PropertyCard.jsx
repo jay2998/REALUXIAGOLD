@@ -8,7 +8,7 @@ import { parseArea, formatArea, getStoredAreaUnit, AREA_UNITS } from '../lib/are
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80';
 
-const PropertyCard = ({ property, horizontal = false }) => {
+const PropertyCard = ({ property, horizontal = false, showSavedButton = true }) => {
   const [imgError, setImgError] = useState(false);
   const [liked, setLiked] = useState(false);
   const [areaUnit, setAreaUnit] = useState(getStoredAreaUnit);
@@ -41,24 +41,25 @@ const PropertyCard = ({ property, horizontal = false }) => {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         
-        {/* Save Button */}
-        <button
-          onClick={async (e) => {
-            e.preventDefault();
-            if (!isAuthenticated) { navigate('/auth', { state: { from: { pathname: window.location.pathname } } }); return; }
-            try {
-              await postJson(`/properties/${property.id}/save`, {}, token);
-              setLiked(!liked);
-            } catch (err) {
-              console.error('Failed to save property:', err);
-            }
-          }}
-          className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-110 ${
-            liked ? 'bg-rose-500 text-white' : 'bg-white/90 text-slate-600 hover:bg-white'
-          }`}
-        >
-          <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
-        </button>
+        {showSavedButton && (
+          <button
+            onClick={async (e) => {
+              e.preventDefault();
+              if (!isAuthenticated) { navigate('/auth', { state: { from: { pathname: window.location.pathname } } }); return; }
+              try {
+                await postJson(`/properties/${property.id}/save`, {}, token);
+                setLiked(!liked);
+              } catch (err) {
+                console.error('Failed to save property:', err);
+              }
+            }}
+            className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-110 ${
+              liked ? 'bg-rose-500 text-white' : 'bg-white/90 text-slate-600 hover:bg-white'
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
+          </button>
+        )}
 
         {/* Labels */}
         <div className="absolute bottom-3 left-3 flex gap-2">

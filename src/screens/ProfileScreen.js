@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleSheet, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { User, Mail, Phone, MapPin, LogOut, Home, Heart, ShieldCheck, Trash2, Crown } from 'lucide-react-native';
 import { getJson, deleteJson, formatPrice } from '../lib/api';
@@ -87,9 +87,7 @@ export default function ProfileScreen() {
       loadData();
       getJson('/auth/me', token).then(data => {
         if (data?.user) updateUser(data.user);
-      }).catch(err => {
-        console.error('Failed to refresh profile:', err);
-      });
+      }).catch(() => {});
     }
   }, [token]);
 

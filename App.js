@@ -13,7 +13,7 @@ import PropertyDetailsScreen from './src/screens/PropertyDetailsScreen';
 import PostPropertyScreen from './src/screens/PostPropertyScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import AuthScreen from './src/screens/AuthScreen';
-import ChatScreen from './src/screens/ChatScreen';
+import SupportScreen from './src/screens/SupportScreen';
 
 import { Home, Search, Plus, Phone, User } from 'lucide-react-native';
 import Toast from 'react-native-toast-message';
@@ -204,7 +204,7 @@ function MainTabs() {
 
         <Tab.Screen
           name="ChatTab"
-          component={ChatScreen}
+          component={SupportScreen}
           options={{
             tabBarLabel: '',
             tabBarIcon: ({ focused }) => (

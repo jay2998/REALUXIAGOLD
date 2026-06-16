@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, RefreshControl, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, RefreshControl, StyleSheet, FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Search, MapPin, Bed, Bath, Square, SlidersHorizontal, X, Filter } from 'lucide-react-native';
 import { getJson, formatPrice } from '../lib/api';

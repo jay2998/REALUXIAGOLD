@@ -1,14 +1,10 @@
 const axios = require('axios');
+const logger = require('../../utils/logger');
 
-/**
- * Converts a physical address into coordinates using LocationIQ.
- * @param {string} address - The full address string.
- * @returns {Promise<{lat: number, lng: number} | null>}
- */
 const geocodeAddress = async (address) => {
     const apiKey = process.env.LOCATIONIQ_API_KEY;
     if (!apiKey) {
-        console.error('LocationIQ API Key is missing in .env');
+        logger.warn('LocationIQ API Key is missing in .env');
         return null;
     }
 
@@ -22,9 +18,10 @@ const geocodeAddress = async (address) => {
                 lng: parseFloat(response.data[0].lon)
             };
         }
+        logger.warn(`No geocoding results for address: ${address}`);
         return null;
     } catch (error) {
-        console.error('LocationIQ Geocoding Error:', error.response ? error.response.data : error.message);
+        logger.error(`LocationIQ Geocoding Error for "${address}": ${error.response ? JSON.stringify(error.response.data) : error.message}`);
         return null;
     }
 };

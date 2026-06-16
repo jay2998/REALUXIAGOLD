@@ -26,6 +26,7 @@ const Profile = () => {
   const [deleteId, setDeleteId] = useState(null);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
+  const [showErrorDialog, setShowErrorDialog] = useState({ show: false, message: '' });
   const { user, token, signOut, updateUser } = useAuth();
   const navigate = useNavigate();
   const userType = (user?.role || 'TENANT').toUpperCase();
@@ -95,15 +96,11 @@ const Profile = () => {
   }, [token, user, activeTab]);
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this listing? This action cannot be undone.')) {
-      setDeleteId(null);
-      return;
-    }
     try {
       await deleteJson(`/properties/${id}`, token);
       setMyListings((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
-      alert(err.message || 'Failed to delete listing');
+      setShowErrorDialog({ show: true, message: err.message || 'Failed to delete listing' });
     } finally {
       setDeleteId(null);
     }
@@ -116,7 +113,7 @@ const Profile = () => {
         p.id === propertyId ? { ...p, status: newStatus } : p
       ));
     } catch (err) {
-      alert(err.message || 'Failed to update property status');
+      setShowErrorDialog({ show: true, message: err.message || 'Failed to update property status' });
     }
   };
 
@@ -126,7 +123,7 @@ const Profile = () => {
       signOut();
       navigate('/');
     } catch (err) {
-      alert(err.message || 'Failed to delete account.');
+      setShowErrorDialog({ show: true, message: err.message || 'Failed to delete account.' });
     } finally {
       setShowDeleteAccountModal(false);
     }
@@ -150,6 +147,7 @@ const Profile = () => {
         onClose={() => setShowEditProfileModal(false)}
       />
       <ConfirmDialog isOpen={showDeleteAccountModal} onClose={() => setShowDeleteAccountModal(false)} onConfirm={handleDeleteAccount} title="Delete Account?" message="Are you sure you want to delete your account? This action is irreversible and all your data will be lost." confirmText="Delete Account" />
+      <ConfirmDialog isOpen={showErrorDialog.show} onClose={() => setShowErrorDialog({ show: false, message: '' })} onConfirm={() => setShowErrorDialog({ show: false, message: '' })} title="Error" message={showErrorDialog.message} confirmText="OK" confirmButtonClass="bg-accent-gold hover:bg-yellow-500 text-primary-500" />
 
       <main className="pt-32 pb-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
         <div className="flex flex-col lg:flex-row gap-12">

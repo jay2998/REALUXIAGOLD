@@ -4,6 +4,9 @@ import { Facebook, Instagram, Linkedin, Mail, Phone, MapPin, Crown } from 'lucid
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const contactPhone = import.meta.env.VITE_CONTACT_PHONE || '+92 300 1234567';
+  const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || 'support@realuxiagold.com';
+  const contactAddress = import.meta.env.VITE_CONTACT_ADDRESS || '72-C Gulberg III, Lahore, Pakistan';
 
   return (
     <footer className="bg-white border-t border-slate-200 dark:bg-slate-900 dark:border-slate-800">
@@ -89,16 +92,16 @@ const Footer = () => {
                   rel="noopener noreferrer"
                   className="hover:text-accent-gold transition-colors"
                 >
-                  72-C Gulberg III, Lahore, Pakistan
+                  {contactAddress}
                 </a>
               </li>
               <li className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-sm">
                 <Phone className="w-4 h-4 text-accent-gold shrink-0" />
-                <a href="tel:+923001234567" className="hover:text-accent-gold transition-colors">+92 300 1234567</a>
+                <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="hover:text-accent-gold transition-colors">{contactPhone}</a>
               </li>
               <li className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-sm">
                 <Mail className="w-4 h-4 text-accent-gold shrink-0" />
-                <a href="mailto:support@realuxiagold.com" className="hover:text-accent-gold transition-colors">support@realuxiagold.com</a>
+                <a href={`mailto:${contactEmail}`} className="hover:text-accent-gold transition-colors">{contactEmail}</a>
               </li>
             </ul>
           </div>

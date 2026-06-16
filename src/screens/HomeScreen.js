@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image, RefreshControl, StyleSheet, Dimensions, FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Search, MapPin, Bed, Bath, Square, ChevronRight, Shield, Award, Users, Home, Crown, Building2, LayoutGrid } from 'lucide-react-native';
+import { Search, MapPin, Bed, Bath, Square, ChevronRight, Shield, Award, Users, Home, Crown, Building2 } from 'lucide-react-native';
 import { getJson, formatPrice } from '../lib/api';
 import { useTheme } from '../context/ThemeContext';
 

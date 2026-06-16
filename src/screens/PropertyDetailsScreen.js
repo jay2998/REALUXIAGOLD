@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, Linking, StyleSheet, Dimensions, ActivityIndicator, TextInput, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, Linking, StyleSheet, Dimensions, TextInput, Alert } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { MapPin, Bed, Bath, Square, Phone, MessageCircle, ShieldCheck, Calendar, Send } from 'lucide-react-native';
 import { getJson, postJson, formatPrice, getWhatsAppLink } from '../lib/api';

@@ -71,20 +71,18 @@ async function updateProperty({ propertyId, data }) {
 }
 
 async function replaceImagesForProperty({ propertyId, keepImages, newImageUrls }) {
-  // Mirrors previous server.js behavior:
-  // - delete all existing images for propertyId
-  // - create images with kept + new urls
-  await prisma.image.deleteMany({ where: { propertyId } });
-
   const imageCreatePayload = [...(keepImages || []), ...(newImageUrls || []).map((url) => ({ url }))];
 
-  return prisma.property.update({
-    where: { id: propertyId },
-    data: {
-      images: {
-        create: imageCreatePayload,
+  return prisma.$transaction(async (tx) => {
+    await tx.image.deleteMany({ where: { propertyId } });
+    return tx.property.update({
+      where: { id: propertyId },
+      data: {
+        images: {
+          create: imageCreatePayload,
+        },
       },
-    },
+    });
   });
 }
 

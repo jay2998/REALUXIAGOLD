@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import PropertyCard from '../components/PropertyCard';
 import SearchFilters from '../components/SearchFilters';
 import { PropertyCardSkeleton } from '../components/LoadingSkeleton';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { Filter, Grid, List as ListIcon, X, SearchX, RefreshCcw, TrendingUp, Map as MapIcon, MapPin, Search, BookmarkPlus, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { getJson } from '../lib/api';
@@ -59,6 +60,7 @@ const SearchPage = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [sortBy, setSortBy] = useState('Featured');
   const [showStickyBar, setShowStickyBar] = useState(false);
+  const [notification, setNotification] = useState({ show: false, title: '', message: '' });
   const loadMoreRef = useRef(null);
   const resultsRef = useRef(null);
   const mainRef = useRef(null);
@@ -198,7 +200,7 @@ const SearchPage = () => {
       const existing = JSON.parse(localStorage.getItem(SAVED_SEARCHES_KEY) || '[]');
       existing.unshift(entry);
       localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(existing.slice(0, 20)));
-      alert('Search saved! View it in your profile.');
+      setNotification({ show: true, title: 'Saved!', message: 'Search saved! View it in your profile.' });
     } catch { /* ignore */ }
   }, [filters]);
 
@@ -537,6 +539,15 @@ const SearchPage = () => {
       </main>
 
       <Footer />
+      <ConfirmDialog
+        isOpen={notification.show}
+        onClose={() => setNotification({ show: false, title: '', message: '' })}
+        onConfirm={() => setNotification({ show: false, title: '', message: '' })}
+        title={notification.title}
+        message={notification.message}
+        confirmText="OK"
+        confirmButtonClass="bg-accent-gold hover:bg-yellow-500 text-primary-500"
+      />
     </div>
   );
 };

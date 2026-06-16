@@ -35,9 +35,6 @@ if (!API_BASE_URL.includes('/api')) {
   console.warn('[API] API_BASE_URL does not include /api prefix:', API_BASE_URL);
 }
 
-// DEBUG: log the actual URL being used (visible in Metro logs)
-console.log('[API] Using base URL:', API_BASE_URL);
-
 const parseError = async (response) => {
   try {
     const data = await response.json();
@@ -49,7 +46,6 @@ const parseError = async (response) => {
 
 // Fetch with timeout to prevent infinite loading
 const fetchWithTimeout = (url, options, timeout = 15000) => {
-  console.log('[API] Requesting:', url);
   return Promise.race([
     fetch(url, options),
     new Promise((_, reject) =>
