@@ -4,7 +4,6 @@ import 'theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/help_screen.dart';
-import 'screens/admin_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +39,6 @@ class _MainShellState extends State<MainShell> {
     HomeScreen(),
     SearchScreen(),
     HelpScreen(),
-    AdminScreen(),
   ];
 
   @override
@@ -67,11 +65,6 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.support_agent),
             selectedIcon: Icon(Icons.support_agent, color: AppColors.goldDark),
             label: 'Help',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.admin_panel_settings_outlined),
-            selectedIcon: Icon(Icons.admin_panel_settings, color: AppColors.goldDark),
-            label: 'Admin',
           ),
         ],
       ),

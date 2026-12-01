@@ -69,7 +69,7 @@ class _SearchScreenState extends State<SearchScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = '$e\n\n(API: ${Api.baseUrl})';
         _loading = false;
       });
     }

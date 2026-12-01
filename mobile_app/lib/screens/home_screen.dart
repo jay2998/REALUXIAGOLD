@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = '$e\n\n(API: ${Api.baseUrl})';
         _loading = false;
       });
     }

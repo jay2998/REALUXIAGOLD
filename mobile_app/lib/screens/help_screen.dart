@@ -63,6 +63,54 @@ class HelpScreen extends StatelessWidget {
 
           const SizedBox(height: 24),
 
+          // ---- Dealers / owners CTA ----
+          Card(
+            color: AppColors.navy800,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.handshake_outlined, color: AppColors.gold, size: 22),
+                      SizedBox(width: 8),
+                      Text('For Property Dealers & Owners',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Interested in a property? Want to advertise with us or sell your property? '
+                    'Property dealers and owners are welcome — contact us and we\'ll list it for you.',
+                    style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, height: 1.6),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () => launchUrl(
+                        Uri.parse(Site.whatsappLink(
+                            'Hi Realuxia Gold, I am interested in advertising / listing my property.')),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      icon: const Icon(Icons.chat, size: 18),
+                      label: const Text('Contact Us on WhatsApp'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF25D366),
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+
           const Text('Frequently Asked Questions',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),

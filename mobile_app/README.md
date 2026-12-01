@@ -41,8 +41,8 @@ flutter build apk --release --dart-define=API_BASE_URL=https://your-backend.onre
 - **Home** — featured + latest listings, categories, cities, WhatsApp CTA
 - **Search** — filters (city, type, category, beds, keyword)
 - **Help** — WhatsApp / email / call contacts + FAQs
-- **Admin** — email+password login (ADMIN role only) → property list,
-  add/edit (photos + video), featured/status toggles, delete
+- Admin management lives in the separate `admin_app/` project — the
+  customer app has no admin UI.
 
 ## Notes
 
