@@ -6,6 +6,11 @@ const CITY_COORDS = {
   Lahore: { lat: 31.5204, lng: 74.3587 },
   Islamabad: { lat: 33.6844, lng: 73.0479 },
   Karachi: { lat: 24.8607, lng: 67.0011 },
+  Rawalpindi: { lat: 33.5651, lng: 73.0169 },
+  Gujranwala: { lat: 32.1877, lng: 74.1945 },
+  Faisalabad: { lat: 31.4504, lng: 73.1350 },
+  Multan: { lat: 30.1575, lng: 71.5249 },
+  Peshawar: { lat: 34.0151, lng: 71.5249 },
 };
 
 async function main() {
@@ -41,8 +46,8 @@ async function main() {
         name: `Agent ${i}`,
         role: 'AGENT',
         isVerified: true,
-        phone: `+92 300 12345${i}`,
-        city: i % 2 === 0 ? 'Lahore' : 'Islamabad',
+        phone: '+923377486486',
+        city: 'Lahore',
       },
     }));
   }
@@ -61,8 +66,8 @@ async function main() {
   }
 
   const agents = users.filter(u => u.role === 'AGENT');
-  const cities = ['Lahore', 'Islamabad', 'Karachi', 'Lahore', 'Islamabad', 'Karachi'];
-  const categories = ['HOUSE', 'FLAT', 'PLOT', 'COMMERCIAL', 'ROOM'];
+  const cities = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Gujranwala', 'Faisalabad', 'Multan', 'Peshawar'];
+  const categories = ['APARTMENT', 'HOUSE'];
   const types = ['SALE', 'RENT'];
   const amenities = ['Parking', 'Garden', 'WiFi', 'Balcony', 'Gym', 'Swimming Pool', 'Security'];
 
@@ -70,11 +75,16 @@ async function main() {
     Lahore: ['DHA Phase 6', 'Gulberg III', 'Model Town', 'Johar Town', 'Bahria Town'],
     Islamabad: ['Sector F-7', 'Sector G-10', 'Sector E-11', 'Bahria Town', 'Blue Area'],
     Karachi: ['Clifton Block 5', 'DHA Phase 8', 'Gulshan-e-Maymar', 'Bahria Town', 'Korangi'],
+    Rawalpindi: ['Bahria Town', 'Westridge', 'Satellite Town', 'Chaklala'],
+    Gujranwala: ['Satellite Town', 'Model Town', 'Civil Lines'],
+    Faisalabad: ['D Ground', 'Peoples Colony', 'Canal Road'],
+    Multan: ['Shah Rukn-e-Alam', 'Gulgasht Colony', 'LMQ Road'],
+    Peshawar: ['Hayatabad', 'University Town', 'Karkhano Market'],
   };
 
   for (let i = 1; i <= 110; i++) {
     const type = types[i % 2];
-    const category = categories[i % 5];
+    const category = categories[i % categories.length];
     const city = cities[i % 6];
     const agent = agents[i % agents.length];
     const coords = CITY_COORDS[city] || CITY_COORDS.Lahore;

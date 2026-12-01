@@ -33,20 +33,29 @@ const getMine = catchAsync(async (req, res) => {
   res.json(properties);
 });
 
+const uploadedFiles = (req) => ({
+  files: req.files?.images || [],
+  video: req.files?.video?.[0] || null,
+});
+
 const create = catchAsync(async (req, res) => {
+  const { files, video } = uploadedFiles(req);
   const property = await propertyService.createProperty({
     user: getUser(req),
-    files: req.files,
+    files,
+    video,
     body: req.body,
   });
   res.status(201).json(property);
 });
 
 const update = catchAsync(async (req, res) => {
+  const { files, video } = uploadedFiles(req);
   const property = await propertyService.updateProperty({
     user: getUser(req),
     propertyId: req.params.id,
-    files: req.files,
+    files,
+    video,
     body: req.body,
   });
   res.json(property);

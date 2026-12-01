@@ -39,11 +39,16 @@ router.post('/properties/:id/save', protect, propertyController.toggleSave);
 router.get('/properties/mine', protect, propertyController.getMine);
 router.get('/properties/:id', propertyController.getById);
 
-const uploadToCloudinary = require('../middlewares/uploadToCloudinary');
+const { upload } = require('../middlewares/uploadToCloudinary');
 
-// Create/update (Cloudinary image upload)
-router.post('/properties', protect, uploadToCloudinary.array('images', 6), propertyController.create);
-router.put('/properties/:id', protect, uploadToCloudinary.array('images', 6), propertyController.update);
+// Create/update (Cloudinary image + video upload)
+const propertyUpload = upload.fields([
+  { name: 'images', maxCount: 6 },
+  { name: 'video', maxCount: 1 },
+]);
+
+router.post('/properties', protect, propertyUpload, propertyController.create);
+router.put('/properties/:id', protect, propertyUpload, propertyController.update);
 
 
 

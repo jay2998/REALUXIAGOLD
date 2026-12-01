@@ -24,9 +24,9 @@ async function searchProperties(reqQuery) {
   const take = parseInt(limit);
 
   const where = {};
-  if (city && city !== 'All Cities') where.city = { equals: city, mode: 'insensitive' };
-  if (type && type !== 'all') where.type = { equals: type, mode: 'insensitive' };
-  if (category && category !== 'All Categories') where.category = { equals: category, mode: 'insensitive' };
+  if (city && city !== 'All Cities') where.city = { contains: city, mode: 'insensitive' };
+  if (type && type !== 'all' && type !== 'All Types') where.type = type.toUpperCase();
+  if (category && category !== 'All Categories') where.category = category.toUpperCase();
   if (beds && beds !== 'Any' && beds !== '0') where.beds = { gte: parseInt(beds) };
   if (baths && baths !== 'Any' && baths !== '0') where.baths = { gte: parseInt(baths) };
   if (status) where.status = status;
@@ -74,6 +74,26 @@ async function getCoordsForAddress(address) {
   return coords ? { lat: coords.lat, lng: coords.lng } : { lat: null, lng: null };
 }
 
+const ALLOWED_CATEGORIES = ['APARTMENT', 'HOUSE'];
+
+function requireAdmin(user) {
+  if (!user || user.role !== 'ADMIN') {
+    const err = new Error('Not authorized - Admin only');
+    err.statusCode = 403;
+    throw err;
+  }
+}
+
+function validateCategory(category) {
+  const normalized = (category || '').toUpperCase();
+  if (!ALLOWED_CATEGORIES.includes(normalized)) {
+    const err = new Error('Category must be APARTMENT or HOUSE');
+    err.statusCode = 400;
+    throw err;
+  }
+  return normalized;
+}
+
 function validatePropertyData(data) {
   if (!data.title || data.title.length < 10 || data.title.length > 200) {
     const err = new Error('Title must be between 10 and 200 characters');
@@ -94,9 +114,12 @@ function validatePropertyData(data) {
   }
 }
 
-async function createProperty({ user, files, body }) {
+async function createProperty({ user, files, video, body }) {
+  requireAdmin(user);
   validatePropertyData(body);
   if (!files || files.length === 0) throw { statusCode: 400, message: 'At least 1 image is required' };
+
+  const videoUrl = video?.path || video?.secure_url || body.videoUrl || null;
 
   const {
     title,
@@ -117,7 +140,7 @@ async function createProperty({ user, files, body }) {
 
   // Normalize enum values to uppercase for Prisma
   const normalizedType = (type || '').toUpperCase();
-  const normalizedCategory = (category || '').toUpperCase();
+  const normalizedCategory = validateCategory(category);
   const normalizedStatus = (status || 'AVAILABLE').toUpperCase();
 
   // CloudinaryStorage middleware uploads directly; each file typically contains `path` as the secure URL.
@@ -150,12 +173,14 @@ async function createProperty({ user, files, body }) {
       isFeatured: getIsFeaturedForRole({ role: user.role, isFeatured }),
       amenities: parsedAmenities,
       agentId: user.id,
+      videoUrl,
       images: imageUrls.length > 0 ? { create: imageUrls.map((url) => ({ url })) } : undefined,
     },
   });
 }
 
-async function updateProperty({ user, propertyId, files, body }) {
+async function updateProperty({ user, propertyId, files, video, body }) {
+  requireAdmin(user);
   validatePropertyData(body);
 
   const { keepImages } = body;
@@ -198,7 +223,7 @@ async function updateProperty({ user, propertyId, files, body }) {
   const updateData = {
     title: body.title,
     type: (body.type || '').toUpperCase(),
-    category: (body.category || '').toUpperCase(),
+    category: validateCategory(body.category),
     price: parsePriceToNumber(body.price),
     city: body.city,
     location: body.location,
@@ -212,6 +237,12 @@ async function updateProperty({ user, propertyId, files, body }) {
     status: (body.status || 'AVAILABLE').toUpperCase(),
     amenities: parsedAmenities,
   };
+
+  if (video?.path || video?.secure_url) {
+    updateData.videoUrl = video.path || video.secure_url;
+  } else if (body.videoUrl !== undefined) {
+    updateData.videoUrl = body.videoUrl || null;
+  }
 
   if (user.role === 'ADMIN') {
     updateData.isFeatured = getIsFeaturedForRole({ role: user.role, isFeatured: body.isFeatured });
@@ -249,6 +280,7 @@ async function updateProperty({ user, propertyId, files, body }) {
 }
 
 async function toggleStatus({ user, propertyId, status }) {
+  requireAdmin(user);
   const validStatuses = ['AVAILABLE', 'SOLD', 'RENTED'];
   if (!validStatuses.includes(status)) {
     const err = new Error('Invalid status');
@@ -293,6 +325,7 @@ async function toggleFeatured({ user, propertyId, isFeatured }) {
 }
 
 async function deleteProperty({ user, propertyId }) {
+  requireAdmin(user);
   const existing = await propertyRepository.getPropertyById(propertyId);
   if (!existing) {
     const err = new Error('Property not found');

@@ -20,11 +20,8 @@ enum PropertyType {
 }
 
 enum PropertyCategory {
+  APARTMENT
   HOUSE
-  FLAT
-  PLOT
-  COMMERCIAL
-  ROOM
 }
 
 enum PropertyStatus {
@@ -91,6 +88,7 @@ model Property {
   // Relationships
   agent       User             @relation("AgentProperties", fields: [agentId], references: [id])
   agentId     String
+  videoUrl    String?
   images      Image[]
   savedBy     SavedProperty[]
   requests    ContactRequest[]

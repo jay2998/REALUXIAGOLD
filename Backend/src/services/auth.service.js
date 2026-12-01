@@ -38,7 +38,7 @@ async function register({ name, email, password, role, phone, city }) {
     name,
     email,
     password: hashedPassword,
-    role: (role || 'TENANT').toUpperCase(),
+    role: 'TENANT',
     phone,
     city,
   });

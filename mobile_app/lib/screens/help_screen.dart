@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../config.dart';
+import '../theme.dart';
+
+class HelpScreen extends StatelessWidget {
+  const HelpScreen({super.key});
+
+  static const _faqs = [
+    (
+      'How do I enquire about a property?',
+      'Open any property listing and tap "Enquire on WhatsApp" or "Enquire via Email". '
+          'Your message reaches our team directly with the property details included.'
+    ),
+    (
+      'What kinds of properties do you list?',
+      'We list apartments and houses for sale (purchase) and for rent across major '
+          'Pakistani cities — Lahore, Islamabad, Karachi, Rawalpindi, Gujranwala, '
+          'Faisalabad, Multan, Peshawar, Sialkot and Quetta.'
+    ),
+    (
+      'How are property sizes measured?',
+      'We use local Pakistani units — Kanal and Marla for plot and land area '
+          '(1 Kanal = 20 Marla), and sq ft where applicable.'
+    ),
+    (
+      'Are the listings verified?',
+      'Yes. Every property is verified by our team to ensure authentic details, '
+          'real photos and accurate pricing before it goes live.'
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Help & Support')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // ---- Contact cards ----
+          _ContactCard(
+            icon: Icons.chat,
+            title: 'WhatsApp',
+            subtitle: Site.whatsappDisplay,
+            color: const Color(0xFF25D366),
+            onTap: () => launchUrl(Uri.parse(Site.whatsappLink()),
+                mode: LaunchMode.externalApplication),
+          ),
+          _ContactCard(
+            icon: Icons.email_outlined,
+            title: 'Email Us',
+            subtitle: Site.email,
+            color: AppColors.goldDark,
+            onTap: () => launchUrl(Uri.parse(Site.emailLink())),
+          ),
+          _ContactCard(
+            icon: Icons.call_outlined,
+            title: 'Call Us',
+            subtitle: Site.whatsappDisplay,
+            color: AppColors.teal,
+            onTap: () => launchUrl(Uri.parse('tel:+${Site.whatsappNumber}')),
+          ),
+
+          const SizedBox(height: 24),
+
+          const Text('Frequently Asked Questions',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          ..._faqs.map(
+            (faq) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                title: Text(faq.$1,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                iconColor: AppColors.goldDark,
+                collapsedIconColor: AppColors.textMuted,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(faq.$2,
+                        style: const TextStyle(
+                            fontSize: 13.5, height: 1.6, color: AppColors.textMuted)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => launchUrl(Uri.parse(Site.whatsappLink()),
+                  mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.chat),
+              label: const Text('Chat on WhatsApp'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF25D366),
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContactCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ContactCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        onTap: onTap,
+        leading: CircleAvatar(
+          backgroundColor: color.withOpacity(0.12),
+          child: Icon(icon, color: color),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text(subtitle,
+            style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+        trailing: const Icon(Icons.open_in_new, size: 18, color: AppColors.textMuted),
+      ),
+    );
+  }
+}
