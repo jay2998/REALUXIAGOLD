@@ -1,0 +1,24 @@
+name: Keep API awake
+
+# Pings the Render-hosted API so the free-tier instance doesn't sleep.
+# Free tier sleeps after ~15 min idle; every-10-min pings keep it warm.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: # allow manual trigger from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 \
+              https://realuxiagold.onrender.com/api/health || true)
+            echo "attempt $i -> HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 1
