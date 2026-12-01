@@ -29,6 +29,7 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _category;
   String _type = 'all'; // all | SALE | RENT
   int _beds = 0;
+  List<String> _cities = Site.majorCities;
 
   List<Property> _results = [];
   bool _loading = false;
@@ -40,6 +41,9 @@ class _SearchScreenState extends State<SearchScreen> {
     _city = widget.initialCity;
     _category = widget.initialCategory;
     if (widget.initialType != null) _type = widget.initialType!.toUpperCase();
+    Api.getCities(fallback: Site.majorCities).then((cities) {
+      if (mounted) setState(() => _cities = cities);
+    });
     _search();
   }
 
@@ -122,7 +126,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         setState(() => _city = null);
                         _search();
                       }),
-                      ...Site.majorCities.take(6).map((c) => _chip(
+                      ..._cities.take(8).map((c) => _chip(
                             c,
                             _city == c,
                             () {

@@ -136,6 +136,14 @@ model SavedProperty {
   @@index([userId])
 }
 
+model City {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
 model ContactRequest {
   id         String        @id @default(uuid())
   message    String

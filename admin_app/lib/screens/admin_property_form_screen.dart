@@ -37,6 +37,7 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
   String _status = 'AVAILABLE';
   bool _isFeatured = false;
   final Set<String> _amenities = {};
+  List<String> _cities = Site.majorCities;
 
   final List<File> _newImages = [];
   File? _newVideo;
@@ -77,6 +78,15 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
         if (parts.length > 1) _sizeUnit = parts.sublist(1).join(' ');
       }
     }
+
+    Api.getCities(fallback: Site.majorCities).then((cities) {
+      if (!mounted) return;
+      setState(() {
+        _cities = cities;
+        // Keep the current selection valid even if its city was removed.
+        if (!_cities.contains(_city)) _cities = [_city, ..._cities];
+      });
+    });
   }
 
   @override
@@ -228,7 +238,7 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
                   child: DropdownButtonFormField<String>(
                     initialValue: _city,
                     decoration: const InputDecoration(labelText: 'City *'),
-                    items: Site.majorCities
+                    items: _cities
                         .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                         .toList(),
                     onChanged: (v) => setState(() => _city = v ?? 'Lahore'),

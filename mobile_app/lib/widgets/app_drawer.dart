@@ -2,7 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
+import '../services/api.dart';
 import '../theme.dart';
+import '../screens/about_screen.dart';
 import '../screens/search_screen.dart';
 import '../widgets/whatsapp_logo.dart';
 
@@ -149,6 +151,16 @@ class AppDrawer extends StatelessWidget {
                     onSelectTab?.call(3);
                   },
                 ),
+                _DrawerItem(
+                  iconWidget: const Icon(Icons.info_outline_rounded, size: 22, color: AppColors.navy700),
+                  label: 'About Us',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AboutScreen()),
+                    );
+                  },
+                ),
 
                 const Divider(indent: 16, endIndent: 16, height: 24, color: AppColors.borderLight),
 
@@ -177,12 +189,16 @@ class AppDrawer extends StatelessWidget {
                 const Divider(indent: 16, endIndent: 16, height: 24, color: AppColors.borderLight),
 
                 const _HeaderLabel('TOP CITIES'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: Site.majorCities.take(6).map((city) {
+                FutureBuilder<List<String>>(
+                  future: Api.getCities(fallback: Site.majorCities),
+                  builder: (context, snap) {
+                    final cities = snap.data ?? Site.majorCities;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: cities.take(8).map((city) {
                       return InkWell(
                         onTap: () => _openSearch(context, city: city),
                         borderRadius: BorderRadius.circular(12),
@@ -203,8 +219,10 @@ class AppDrawer extends StatelessWidget {
                           ),
                         ),
                       );
-                    }).toList(),
-                  ),
+                        }).toList(),
+                      ),
+                    );
+                  },
                 ),
 
                 const Divider(indent: 16, endIndent: 16, height: 24, color: AppColors.borderLight),

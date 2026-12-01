@@ -98,6 +98,31 @@ class Api {
     return Property.fromJson(Map<String, dynamic>.from(jsonDecode(res.body) as Map));
   }
 
+  // ---------------- Cities ----------------
+
+  static List<String>? _cachedCities;
+
+  /// City names managed by the admin. Cached per session; falls back to
+  /// [fallback] (defaults) when the API is unreachable.
+  static Future<List<String>> getCities({List<String>? fallback}) async {
+    if (_cachedCities != null) return _cachedCities!;
+    try {
+      final res = await http.get(_uri('/cities'), headers: _headers);
+      if (res.statusCode == 200) {
+        final list = jsonDecode(res.body) as List;
+        final names = list
+            .map((e) => (e as Map)['name']?.toString() ?? '')
+            .where((n) => n.isNotEmpty)
+            .toList();
+        if (names.isNotEmpty) {
+          _cachedCities = names;
+          return names;
+        }
+      }
+    } catch (_) {}
+    return fallback ?? const [];
+  }
+
   // ---------------- Auth ----------------
 
   static Future<Map<String, dynamic>> login(String email, String password) async {

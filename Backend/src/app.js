@@ -10,6 +10,7 @@ const propertyRoutes = require('./routes/property.routes');
 const messageRoutes = require('./routes/message.routes');
 const geocodingRoutes = require('./routes/geocoding.routes');
 const contactRoutes = require('./routes/contact.routes');
+const cityRoutes = require('./routes/city.routes');
 const errorHandler = require('../utils/errorHandler');
 
 function createApp({ io } = {}) {
@@ -70,6 +71,7 @@ function createApp({ io } = {}) {
   app.use('/api', messageRoutes);
   app.use('/api', geocodingRoutes);
   app.use('/api', contactRoutes);
+  app.use('/api', cityRoutes);
 
   app.use('/api/*', (req, res) => {
     res.status(404).json({ message: 'Route not found' });

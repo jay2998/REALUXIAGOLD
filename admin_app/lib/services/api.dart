@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/city.dart';
 import '../models/property.dart';
 
 /// Thin wrapper around the REALUXIA GOLD REST API.
@@ -97,6 +98,52 @@ class Api {
       throw ApiException('Property not found (${res.statusCode})');
     }
     return Property.fromJson(Map<String, dynamic>.from(jsonDecode(res.body) as Map));
+  }
+
+  // ---------------- Cities ----------------
+
+  /// Returns city names. Falls back to [fallback] when the API is unreachable.
+  static Future<List<String>> getCities({List<String>? fallback}) async {
+    try {
+      final res = await http.get(_uri('/cities'), headers: _headers);
+      if (res.statusCode != 200) throw ApiException('cities ${res.statusCode}');
+      final list = jsonDecode(res.body) as List;
+      final names = list
+          .map((e) => (e as Map)['name']?.toString() ?? '')
+          .where((n) => n.isNotEmpty)
+          .toList();
+      if (names.isNotEmpty) return names;
+    } catch (_) {}
+    return fallback ?? const [];
+  }
+
+  static Future<void> addCity(String name) async {
+    final res = await http.post(
+      _uri('/cities'),
+      headers: _headers,
+      body: jsonEncode({'name': name}),
+    );
+    if (res.statusCode != 201) {
+      final data = jsonDecode(res.body);
+      throw ApiException(data['message']?.toString() ?? 'Add city failed (${res.statusCode})');
+    }
+  }
+
+  static Future<void> deleteCity(String id) async {
+    final res = await http.delete(_uri('/cities/$id'), headers: _headers);
+    if (res.statusCode != 200) {
+      final data = jsonDecode(res.body);
+      throw ApiException(data['message']?.toString() ?? 'Delete city failed (${res.statusCode})');
+    }
+  }
+
+  static Future<List<City>> listCities() async {
+    final res = await http.get(_uri('/cities'), headers: _headers);
+    if (res.statusCode != 200) throw ApiException('Failed to load cities (${res.statusCode})');
+    final list = jsonDecode(res.body) as List;
+    return list
+        .map((e) => City.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
   }
 
   // ---------------- Auth ----------------

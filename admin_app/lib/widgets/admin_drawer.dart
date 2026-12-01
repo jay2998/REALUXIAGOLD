@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../screens/admin_cities_screen.dart';
 import '../services/api.dart';
 import '../theme.dart';
 
@@ -128,6 +129,20 @@ class AdminDrawer extends StatelessWidget {
                   onTap: () {
                     Navigator.pop(context);
                     onAddProperty();
+                  },
+                ),
+
+                ListTile(
+                  leading: const Icon(Icons.location_city_outlined, color: AppColors.navy800),
+                  title: const Text('Manage Cities',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Top cities shown in the customer app',
+                      style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminCitiesScreen()),
+                    );
                   },
                 ),
 
