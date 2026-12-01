@@ -82,11 +82,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverAppBar(
               floating: true,
               snap: true,
-              toolbarHeight: 76.0,
+              toolbarHeight: 84.0,
               backgroundColor: AppColors.navy800,
               leading: Builder(
                 builder: (ctx) => IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 26),
+                  icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 28),
                   onPressed: () => appScaffoldKey.currentState?.openDrawer(),
                   tooltip: 'Menu',
                 ),
@@ -94,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
               title: const _Logo(),
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.search, color: Colors.white, size: 24),
+                  icon: const Icon(Icons.search, color: Colors.white, size: 26),
                   onPressed: () => _openSearch(),
                 ),
                 const SizedBox(width: 4),
@@ -368,40 +368,46 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
           child: Image.asset(
             'assets/images/realuxia_logo.png',
-            height: 48,
+            height: 46,
             fit: BoxFit.contain,
           ),
         ),
-        const SizedBox(height: 2),
-        const Text(
-          'Elevating every address.',
-          style: TextStyle(
-            color: AppColors.gold,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-            height: 1.1,
-          ),
+        const SizedBox(width: 10),
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'REALUXIA GOLD',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.1,
+                height: 1.1,
+              ),
+            ),
+            SizedBox(height: 3),
+            Text(
+              'Elevating every address.',
+              style: TextStyle(
+                color: AppColors.gold,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                height: 1.1,
+              ),
+            ),
+          ],
         ),
       ],
     );
