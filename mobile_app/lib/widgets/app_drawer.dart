@@ -198,7 +198,7 @@ class AppDrawer extends StatelessWidget {
                       child: Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: cities.take(8).map((city) {
+                        children: cities.map((city) {
                       return InkWell(
                         onTap: () => _openSearch(context, city: city),
                         borderRadius: BorderRadius.circular(12),

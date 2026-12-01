@@ -126,7 +126,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         setState(() => _city = null);
                         _search();
                       }),
-                      ..._cities.take(8).map((c) => _chip(
+                      ..._cities.map((c) => _chip(
                             c,
                             _city == c,
                             () {

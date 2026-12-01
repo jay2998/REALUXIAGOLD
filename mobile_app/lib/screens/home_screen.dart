@@ -226,25 +226,31 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const _SectionHeader(title: 'Top Cities'),
-                  SizedBox(
-                    height: 44,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: Site.majorCities.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) {
-                        final city = Site.majorCities[i];
-                        return ActionChip(
-                          label: Text(city),
-                          onPressed: () => _openSearch(city: city),
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: Color(0xFFE2E8F0)),
-                          labelStyle: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.text),
-                        );
-                      },
-                    ),
+                  FutureBuilder<List<String>>(
+                    future: Api.getCities(fallback: Site.majorCities),
+                    builder: (context, snap) {
+                      final cities = snap.data ?? Site.majorCities;
+                      return SizedBox(
+                        height: 44,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: cities.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          itemBuilder: (_, i) {
+                            final city = cities[i];
+                            return ActionChip(
+                              label: Text(city),
+                              onPressed: () => _openSearch(city: city),
+                              backgroundColor: Colors.white,
+                              side: const BorderSide(color: Color(0xFFE2E8F0)),
+                              labelStyle: const TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.text),
+                            );
+                          },
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
