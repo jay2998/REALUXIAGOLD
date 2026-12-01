@@ -68,40 +68,23 @@ class _MainShellState extends State<MainShell> {
       ),
       body: IndexedStack(index: _index, children: _tabs),
 
-      // ---- Floating Official WhatsApp CTA Button ----
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 74),
-        child: FloatingActionButton(
-          onPressed: _openWhatsApp,
-          backgroundColor: const Color(0xFF25D366),
-          foregroundColor: Colors.white,
-          elevation: 6,
-          shape: const CircleBorder(),
-          child: const WhatsAppIcon(size: 26, color: Colors.white),
-        ),
+      // ---- Notched Bottom Navbar with docked WhatsApp FAB ----
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openWhatsApp,
+        backgroundColor: const Color(0xFF25D366),
+        foregroundColor: Colors.white,
+        elevation: 6,
+        shape: const CircleBorder(),
+        child: const WhatsAppIcon(size: 26, color: Colors.white),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-
-      // ---- Floating Bottom Navbar ----
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          height: 64,
-          decoration: BoxDecoration(
-            color: AppColors.navy800,
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.navy900.withValues(alpha: 0.35),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-            border: Border.all(
-              color: AppColors.gold.withValues(alpha: 0.3),
-              width: 1.5,
-            ),
-          ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: BottomAppBar(
+        color: AppColors.navy800,
+        elevation: 0,
+        shape: const CircularNotchedRectangle(),
+        notchMargin: 8,
+        child: SizedBox(
+          height: 60,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -121,6 +104,7 @@ class _MainShellState extends State<MainShell> {
                 selected: _index == 1,
                 onTap: () => setState(() => _index = 1),
               ),
+              const SizedBox(width: 64), // space for the docked FAB notch
               _NavItem(
                 index: 2,
                 icon: Icons.favorite_outline,
