@@ -77,11 +77,13 @@ class HelpScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.handshake_outlined, color: AppColors.gold, size: 22),
                       SizedBox(width: 8),
-                      Text('For Property Dealers & Owners',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800)),
+                      Flexible(
+                        child: Text('For Property Dealers & Owners',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800)),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 10),
