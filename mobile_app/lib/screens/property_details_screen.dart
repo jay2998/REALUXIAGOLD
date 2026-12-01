@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -457,8 +458,8 @@ class _VideoPlayerState extends State<_VideoPlayer> {
             children: [
               const Icon(Icons.videocam_off, color: AppColors.textMuted),
               const SizedBox(width: 8),
-              Expanded(
-                child: const Text('Video unavailable',
+              const Expanded(
+                child: Text('Video unavailable',
                     style: TextStyle(color: AppColors.textMuted)),
               ),
               TextButton(

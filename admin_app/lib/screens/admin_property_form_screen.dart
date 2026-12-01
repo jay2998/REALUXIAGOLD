@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../config.dart';
@@ -327,7 +328,7 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Current video attached',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                      style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Remove current video', style: TextStyle(fontSize: 13)),
