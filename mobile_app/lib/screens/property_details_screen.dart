@@ -195,7 +195,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   // ---- Description ----
                   if (_property.description != null &&
                       _property.description!.trim().isNotEmpty) ...[
-                    _SectionTitle('Description'),
+                    const _SectionTitle('Description'),
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -211,7 +211,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
 
                   // ---- Amenities ----
                   if (_property.amenities.isNotEmpty) ...[
-                    _SectionTitle('Amenities'),
+                    const _SectionTitle('Amenities'),
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -241,7 +241,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   ],
 
                   // ---- Agent / Contact ----
-                  _SectionTitle('Contact'),
+                  const _SectionTitle('Contact'),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -458,8 +458,8 @@ class _VideoPlayerState extends State<_VideoPlayer> {
               const Icon(Icons.videocam_off, color: AppColors.textMuted),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Video unavailable',
-                    style: const TextStyle(color: AppColors.textMuted)),
+                child: const Text('Video unavailable',
+                    style: TextStyle(color: AppColors.textMuted)),
               ),
               TextButton(
                 onPressed: () => launchUrl(Uri.parse(widget.url),

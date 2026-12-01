@@ -76,9 +76,16 @@ class _AdminScreenState extends State<AdminScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Icon(Icons.admin_panel_settings,
-                              size: 44, color: AppColors.goldDark),
-                          const SizedBox(height: 12),
+                          Image.asset('assets/images/realuxia_logo.png',
+                              height: 44, fit: BoxFit.contain),
+                          const SizedBox(height: 6),
+                          const Text('Elevating every address.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.goldDark,
+                                  fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 18),
                           const Text('Admin Login',
                               textAlign: TextAlign.center,
                               style: TextStyle(

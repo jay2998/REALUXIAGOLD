@@ -136,7 +136,7 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
         'address': _address.text.trim(),
         'beds': _beds.text.trim().isEmpty ? '0' : _beds.text.trim(),
         'baths': _baths.text.trim().isEmpty ? '0' : _baths.text.trim(),
-        'size': '${_sizeValue.text.trim()} ${_sizeUnit}'.trim(),
+        'size': '${_sizeValue.text.trim()} $_sizeUnit'.trim(),
         'description': _description.text.trim(),
         'status': _status,
         'isFeatured': '$_isFeatured',
@@ -326,7 +326,7 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Current video attached',
+                  const Text('Current video attached',
                       style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -414,7 +414,7 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
                   onSelected: (v) => setState(
                     () => v ? _amenities.add(a) : _amenities.remove(a),
                   ),
-                  selectedColor: AppColors.gold.withOpacity(0.25),
+                  selectedColor: AppColors.gold.withValues(alpha: 0.25),
                   checkmarkColor: AppColors.goldDark,
                 );
               }).toList(),

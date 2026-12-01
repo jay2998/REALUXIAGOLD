@@ -181,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _SectionHeader(title: 'Top Cities'),
+                  const _SectionHeader(title: 'Top Cities'),
                   SizedBox(
                     height: 44,
                     child: ListView.separated(
@@ -324,38 +324,17 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.gold, width: 2),
-          ),
-          child: const Center(
-            child: Icon(Icons.workspace_premium, color: AppColors.gold, size: 18),
-          ),
-        ),
-        const SizedBox(width: 10),
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('REALUXIA',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                    letterSpacing: 1.2)),
-            Text('GOLD',
-                style: TextStyle(
-                    color: AppColors.gold,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11,
-                    letterSpacing: 3)),
-          ],
-        ),
+        Image.asset('assets/images/realuxia_logo.png',
+            height: 30, fit: BoxFit.contain),
+        const Text('Elevating every address.',
+            style: TextStyle(
+                color: AppColors.gold,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.4)),
       ],
     );
   }

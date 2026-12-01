@@ -80,7 +80,7 @@ ThemeData buildAppTheme() {
       backgroundColor: Colors.white,
       indicatorColor: AppColors.goldLight.withValues(alpha: 0.35),
       labelTextStyle: WidgetStatePropertyAll(
-        const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       ),
     ),
     textTheme: base.textTheme.apply(
