@@ -124,5 +124,5 @@ class Property {
       ];
 
   String get fallbackImage =>
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80';
+      'https://res.cloudinary.com/dzzfzwqsb/image/upload/v1796110550/realuxia_properties/jw1cwgrtxo1vi9hwofn5.jpg';
 }
