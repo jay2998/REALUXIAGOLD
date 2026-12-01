@@ -72,7 +72,7 @@ class AppDrawer extends StatelessWidget {
                   children: [
                     Image.asset(
                       'assets/images/realuxia_logo.png',
-                      height: 42,
+                      height: 64,
                       fit: BoxFit.contain,
                     ),
                     Container(
@@ -104,23 +104,6 @@ class AppDrawer extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.stars_rounded, color: AppColors.gold, size: 16),
-                      SizedBox(width: 6),
-                      Text(
-                        'Pakistan Premium Real Estate',
-                        style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),

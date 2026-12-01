@@ -105,10 +105,38 @@ class _MainShellState extends State<MainShell> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _navItem(0, Icons.home_outlined, Icons.home_rounded, 'Home'),
-              _navItem(1, Icons.search_outlined, Icons.search_rounded, 'Search'),
-              _navItem(2, Icons.favorite_outline, Icons.favorite_rounded, 'Saved'),
-              _navItem(3, Icons.support_agent_outlined, Icons.support_agent_rounded, 'Help'),
+              _NavItem(
+                index: 0,
+                icon: Icons.home_outlined,
+                activeIcon: Icons.home_rounded,
+                label: 'Home',
+                selected: _index == 0,
+                onTap: () => setState(() => _index = 0),
+              ),
+              _NavItem(
+                index: 1,
+                icon: Icons.search_outlined,
+                activeIcon: Icons.search_rounded,
+                label: 'Search',
+                selected: _index == 1,
+                onTap: () => setState(() => _index = 1),
+              ),
+              _NavItem(
+                index: 2,
+                icon: Icons.favorite_outline,
+                activeIcon: Icons.favorite_rounded,
+                label: 'Saved',
+                selected: _index == 2,
+                onTap: () => setState(() => _index = 2),
+              ),
+              _NavItem(
+                index: 3,
+                icon: Icons.support_agent_outlined,
+                activeIcon: Icons.support_agent_rounded,
+                label: 'Help',
+                selected: _index == 3,
+                onTap: () => setState(() => _index = 3),
+              ),
             ],
           ),
         ),
@@ -116,48 +144,113 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  Widget _navItem(int index, IconData icon, IconData activeIcon, String label) {
-    final selected = _index == index;
+}
+
+class _NavItem extends StatefulWidget {
+  final int index;
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.index,
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  State<_NavItem> createState() => _NavItemState();
+}
+
+class _NavItemState extends State<_NavItem>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _dip = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+  late final Animation<double> _offset =
+      Tween<double>(begin: 0, end: 5).animate(CurvedAnimation(
+    parent: _dip,
+    curve: const Interval(0, 0.45, curve: Curves.easeIn),
+  ));
+  late final Animation<double> _offsetBack =
+      Tween<double>(begin: 5, end: 0).animate(CurvedAnimation(
+    parent: _dip,
+    curve: const Interval(0.45, 1, curve: Curves.easeOutBack),
+  ));
+
+  @override
+  void dispose() {
+    _dip.dispose();
+    super.dispose();
+  }
+
+  void _handleTap() {
+    _dip.forward(from: 0);
+    widget.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.selected;
     return InkWell(
-      onTap: () => setState(() => _index = index),
+      onTap: _handleTap,
       borderRadius: BorderRadius.circular(24),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.gold : Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: AppColors.gold.withValues(alpha: 0.4),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              selected ? activeIcon : icon,
-              color: selected ? AppColors.navy900 : Colors.white70,
-              size: 20,
-            ),
-            const SizedBox(width: 4),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
-              style: TextStyle(
+      child: AnimatedBuilder(
+        animation: _dip,
+        builder: (context, child) {
+          // Dip down on press, spring back on release
+          final dy = _dip.value < 0.45 ? _offset.value : _offsetBack.value;
+          return Transform.translate(
+            offset: Offset(0, dy),
+            child: child,
+          );
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.gold : Colors.transparent,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: AppColors.gold.withValues(alpha: 0.4),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                selected ? widget.activeIcon : widget.icon,
                 color: selected ? AppColors.navy900 : Colors.white70,
-                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
-                fontSize: 10.5,
-                letterSpacing: 0.2,
+                size: 21,
               ),
-              child: Text(label),
-            ),
-          ],
+              if (selected) ...[
+                const SizedBox(width: 5),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  style: const TextStyle(
+                    color: AppColors.navy900,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 11,
+                    letterSpacing: 0.2,
+                  ),
+                  child: Text(widget.label),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

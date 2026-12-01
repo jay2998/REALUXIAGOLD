@@ -60,11 +60,18 @@ class _SearchScreenState extends State<SearchScreen> {
         category: _category,
         type: _type,
         q: _searchCtrl.text.trim().isEmpty ? null : _searchCtrl.text.trim(),
-        beds: _beds,
       );
       if (!mounted) return;
+      // Beds are filtered client-side so 1/2 Bed can be exact matches
+      // while 3+/4+ stay minimums.
+      final filtered = _beds == 0
+          ? results
+          : results.where((p) {
+              if (_beds <= 2) return p.beds == _beds;
+              return p.beds >= _beds;
+            }).toList();
       setState(() {
-        _results = results;
+        _results = filtered;
         _loading = false;
       });
     } catch (e) {
@@ -153,6 +160,14 @@ class _SearchScreenState extends State<SearchScreen> {
                         _search();
                       }),
                       const SizedBox(width: 8),
+                      _chip('1 Bed', _beds == 1, () {
+                        setState(() => _beds = _beds == 1 ? 0 : 1);
+                        _search();
+                      }),
+                      _chip('2 Beds', _beds == 2, () {
+                        setState(() => _beds = _beds == 2 ? 0 : 2);
+                        _search();
+                      }),
                       _chip('3+ Beds', _beds == 3, () {
                         setState(() => _beds = _beds == 3 ? 0 : 3);
                         _search();
