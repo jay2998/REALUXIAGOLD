@@ -6,3 +6,5 @@ config.bat
 
 # IDE
 .idea/
+.neon
+.env.local
