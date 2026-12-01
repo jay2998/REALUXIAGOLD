@@ -60,6 +60,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: appScaffoldKey,
       extendBody: true,
       drawer: AppDrawer(
         currentIndex: _index,

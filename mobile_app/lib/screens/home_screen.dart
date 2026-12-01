@@ -6,6 +6,7 @@ import '../models/property.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/property_card.dart';
+import '../widgets/app_drawer.dart';
 import '../widgets/whatsapp_logo.dart';
 import 'property_details_screen.dart';
 import 'search_screen.dart';
@@ -86,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
               leading: Builder(
                 builder: (ctx) => IconButton(
                   icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 26),
-                  onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  onPressed: () => appScaffoldKey.currentState?.openDrawer(),
                   tooltip: 'Menu',
                 ),
               ),
@@ -372,10 +373,24 @@ class _Logo extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset(
-          'assets/images/realuxia_logo.png',
-          height: 36,
-          fit: BoxFit.contain,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Image.asset(
+            'assets/images/realuxia_logo.png',
+            height: 40,
+            fit: BoxFit.contain,
+          ),
         ),
         const SizedBox(height: 2),
         const Text(
