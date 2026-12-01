@@ -122,31 +122,41 @@ class _MainShellState extends State<MainShell> {
       onTap: () => setState(() => _index = index),
       borderRadius: BorderRadius.circular(24),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? AppColors.gold.withValues(alpha: 0.2) : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
+          color: selected ? AppColors.gold : Colors.transparent,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: AppColors.gold.withValues(alpha: 0.4),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               selected ? activeIcon : icon,
-              color: selected ? AppColors.goldBright : Colors.white70,
-              size: 22,
+              color: selected ? AppColors.navy900 : Colors.white70,
+              size: 20,
             ),
-            if (selected) ...[
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.goldBright,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12.5,
-                ),
+            const SizedBox(width: 4),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              style: TextStyle(
+                color: selected ? AppColors.navy900 : Colors.white70,
+                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                fontSize: 10.5,
+                letterSpacing: 0.2,
               ),
-            ],
+              child: Text(label),
+            ),
           ],
         ),
       ),

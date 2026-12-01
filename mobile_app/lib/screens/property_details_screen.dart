@@ -280,9 +280,10 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          Row(
+                          Column(
                             children: [
-                              Expanded(
+                              SizedBox(
+                                width: double.infinity,
                                 child: ElevatedButton.icon(
                                   onPressed: _openWhatsApp,
                                   icon: const WhatsAppIcon(size: 18, color: Colors.white),
@@ -293,8 +294,9 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
                                 child: OutlinedButton.icon(
                                   onPressed: _openEmail,
                                   icon: const Icon(Icons.email_outlined, size: 18),
@@ -333,7 +335,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _openWhatsApp,
                   icon: const WhatsAppIcon(size: 18, color: Colors.white),
-                  label: const Text('Enquire on WhatsApp'),
+                  label: const Text('Enquire on WhatsApp',
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF25D366),
                     foregroundColor: Colors.white,
@@ -391,7 +394,9 @@ class _SpecsCard extends StatelessWidget {
               Icon(icon, color: AppColors.goldDark, size: 22),
               const SizedBox(height: 6),
               Text(value,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
               Text(label,
                   style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
             ],
@@ -406,8 +411,11 @@ class _SpecsCard extends StatelessWidget {
         child: Row(
           children: [
             spec(Icons.king_bed_outlined, 'Beds', '${property.beds}'),
+            const SizedBox(width: 8),
             spec(Icons.bathtub_outlined, 'Baths', '${property.baths}'),
+            const SizedBox(width: 8),
             spec(Icons.straighten, 'Area', property.size ?? '—'),
+            const SizedBox(width: 8),
             spec(
               Icons.category_outlined,
               'Type',
