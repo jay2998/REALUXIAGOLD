@@ -16,7 +16,7 @@ router.get('/cities', async (req, res, next) => {
   try {
     const cities = await prisma.city.findMany({
       where: { isActive: true },
-      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      orderBy: { name: 'asc' },
       select: { id: true, name: true, sortOrder: true },
     });
     res.json(cities);
