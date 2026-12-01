@@ -78,12 +78,12 @@ class _AdminScreenState extends State<AdminScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Image.asset('assets/images/realuxia_logo.png',
-                              height: 44, fit: BoxFit.contain),
+                              height: 72, fit: BoxFit.contain),
                           const SizedBox(height: 6),
                           const Text('Elevating every address.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: AppColors.goldDark,
                                   fontWeight: FontWeight.w600)),
                           const SizedBox(height: 18),

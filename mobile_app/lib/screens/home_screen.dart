@@ -329,11 +329,11 @@ class _Logo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Image.asset('assets/images/realuxia_logo.png',
-            height: 30, fit: BoxFit.contain),
+            height: 52, fit: BoxFit.contain),
         const Text('Elevating every address.',
             style: TextStyle(
                 color: AppColors.gold,
-                fontSize: 9.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.4)),
       ],
