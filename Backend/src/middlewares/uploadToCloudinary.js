@@ -47,7 +47,15 @@ const upload = multer({
   storage,
   limits: { fileSize: 100 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype && (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/'))) {
+    const mime = file.mimetype || '';
+    if (mime.startsWith('image/') || mime.startsWith('video/')) {
+      return cb(null, true);
+    }
+    // Some clients send application/octet-stream; fall back to extension.
+    const ext = (file.originalname || '').split('.').pop().toLowerCase();
+    const imageExts = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp'];
+    const videoExts = ['mp4', 'mov', 'webm', '3gp', 'mkv', 'avi', 'm4v'];
+    if (imageExts.includes(ext) || videoExts.includes(ext)) {
       return cb(null, true);
     }
     return cb(new Error('Only images and videos are allowed'), false);

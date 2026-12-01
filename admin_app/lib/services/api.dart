@@ -136,14 +136,14 @@ class Api {
     if (_token != null) request.headers['Authorization'] = 'Bearer $_token';
     fields.forEach((k, v) => request.fields[k] = v);
     for (final img in images) {
-      request.files.add(await http.MultipartFile.fromPath('images', img.path));
+      request.files.add(await _imageFile(img));
     }
     if (video != null) {
       final ext = video.path.split('.').last.toLowerCase();
       request.files.add(await http.MultipartFile.fromPath(
         'video',
         video.path,
-        contentType: MediaType('video', ext == 'mov' ? 'quicktime' : ext),
+        contentType: MediaType('video', _videoSubtype(ext)),
       ));
     }
     final streamed = await request.send();
@@ -167,14 +167,14 @@ class Api {
     fields.forEach((k, v) => request.fields[k] = v);
     if (removeVideo) request.fields['videoUrl'] = '';
     for (final img in images) {
-      request.files.add(await http.MultipartFile.fromPath('images', img.path));
+      request.files.add(await _imageFile(img));
     }
     if (video != null) {
       final ext = video.path.split('.').last.toLowerCase();
       request.files.add(await http.MultipartFile.fromPath(
         'video',
         video.path,
-        contentType: MediaType('video', ext == 'mov' ? 'quicktime' : ext),
+        contentType: MediaType('video', _videoSubtype(ext)),
       ));
     }
     final streamed = await request.send();
@@ -185,6 +185,28 @@ class Api {
     }
     return Property.fromJson(Map<String, dynamic>.from(data as Map));
   }
+
+  // Image picker output often lacks a usable extension; pin the MIME type
+  // so multer's fileFilter doesn't reject it as application/octet-stream.
+  static Future<http.MultipartFile> _imageFile(File f) async {
+    final ext = f.path.split('.').last.toLowerCase();
+    const known = {'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp'};
+    final subtype = known.contains(ext) ? (ext == 'jpg' ? 'jpeg' : ext) : 'jpeg';
+    return http.MultipartFile.fromPath(
+      'images',
+      f.path,
+      contentType: MediaType('image', subtype),
+    );
+  }
+
+  static String _videoSubtype(String ext) => switch (ext) {
+        'mov' => 'quicktime',
+        'webm' => 'webm',
+        '3gp' => '3gpp',
+        'mkv' => 'x-matroska',
+        'm4v' => 'mp4',
+        _ => 'mp4',
+      };
 
   static Future<void> deleteProperty(String id) async {
     final res = await http.delete(_uri('/properties/$id'), headers: _headers);
