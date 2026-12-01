@@ -62,6 +62,7 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
     _beds = TextEditingController(text: p != null && p.beds > 0 ? '${p.beds}' : '');
     _baths = TextEditingController(text: p != null && p.baths > 0 ? '${p.baths}' : '');
     _description = TextEditingController(text: p?.description ?? '');
+    _sizeValue = TextEditingController();
 
     if (p != null) {
       _type = p.type;
