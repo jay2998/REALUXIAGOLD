@@ -1,14 +1,21 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'config.dart';
 import 'services/api.dart';
+import 'services/favorites_service.dart';
 import 'theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/search_screen.dart';
+import 'screens/favorites_screen.dart';
 import 'screens/help_screen.dart';
+import 'widgets/app_drawer.dart';
+import 'widgets/whatsapp_logo.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Api.init();
+  await FavoritesService.instance.init();
   runApp(const RealuxiaApp());
 }
 
@@ -39,35 +46,112 @@ class _MainShellState extends State<MainShell> {
   static const _tabs = [
     HomeScreen(),
     SearchScreen(),
+    FavoritesScreen(),
     HelpScreen(),
   ];
+
+  void _openWhatsApp() {
+    launchUrl(
+      Uri.parse(Site.whatsappLink()),
+      mode: LaunchMode.externalApplication,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
+      drawer: AppDrawer(
+        currentIndex: _index,
+        onSelectTab: (i) => setState(() => _index = i),
+      ),
       body: IndexedStack(index: _index, children: _tabs),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        backgroundColor: Colors.white,
-        indicatorColor: AppColors.gold.withValues(alpha: 0.2),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home, color: AppColors.goldDark),
-            label: 'Home',
+
+      // ---- Floating Official WhatsApp CTA Button ----
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 74),
+        child: FloatingActionButton.extended(
+          onPressed: _openWhatsApp,
+          backgroundColor: const Color(0xFF25D366),
+          foregroundColor: Colors.white,
+          elevation: 6,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          icon: const WhatsAppIcon(size: 22, color: Colors.white),
+          label: const Text(
+            'WhatsApp',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, letterSpacing: 0.3),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.search),
-            selectedIcon: Icon(Icons.search, color: AppColors.goldDark),
-            label: 'Search',
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+
+      // ---- Floating Bottom Navbar ----
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          height: 64,
+          decoration: BoxDecoration(
+            color: AppColors.navy800,
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.navy900.withValues(alpha: 0.35),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+            border: Border.all(
+              color: AppColors.gold.withValues(alpha: 0.3),
+              width: 1.5,
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.support_agent),
-            selectedIcon: Icon(Icons.support_agent, color: AppColors.goldDark),
-            label: 'Help',
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _navItem(0, Icons.home_outlined, Icons.home_rounded, 'Home'),
+              _navItem(1, Icons.search_outlined, Icons.search_rounded, 'Search'),
+              _navItem(2, Icons.favorite_outline, Icons.favorite_rounded, 'Saved'),
+              _navItem(3, Icons.support_agent_outlined, Icons.support_agent_rounded, 'Help'),
+            ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  Widget _navItem(int index, IconData icon, IconData activeIcon, String label) {
+    final selected = _index == index;
+    return InkWell(
+      onTap: () => setState(() => _index = index),
+      borderRadius: BorderRadius.circular(24),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.gold.withValues(alpha: 0.2) : Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              selected ? activeIcon : icon,
+              color: selected ? AppColors.goldBright : Colors.white70,
+              size: 22,
+            ),
+            if (selected) ...[
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.goldBright,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12.5,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-/// REALUXIA GOLD brand palette — midnight ink + imperial gold on warm ivory.
+/// REALUXIA GOLD brand palette — midnight ink + imperial gold on soft ivory alabaster.
 class AppColors {
   static const Color navy900 = Color(0xFF06080F);
   static const Color navy800 = Color(0xFF0A0E1A);
@@ -15,12 +15,13 @@ class AppColors {
   static const Color goldDark = Color(0xFF8A6D1F);
   static const Color goldDeep = Color(0xFF6B5312);
 
-  static const Color background = Color(0xFFF7F4EC); // warm ivory
+  static const Color background = Color(0xFFFAF9F6); // soft warm alabaster
   static const Color card = Colors.white;
   static const Color text = Color(0xFF141B2D);
   static const Color textMuted = Color(0xFF6B7280);
   static const Color teal = Color(0xFF0D9488);
   static const Color tealDark = Color(0xFF0F766E);
+  static const Color borderLight = Color(0xFFECE7DB);
 }
 
 ThemeData buildAppTheme() {
@@ -41,14 +42,21 @@ ThemeData buildAppTheme() {
       foregroundColor: Colors.white,
       elevation: 0,
       centerTitle: false,
+      toolbarHeight: 76,
+      iconTheme: IconThemeData(color: Colors.white, size: 24),
     ),
     cardTheme: CardThemeData(
       color: AppColors.card,
-      elevation: 0,
+      elevation: 2,
+      shadowColor: Colors.black.withValues(alpha: 0.04),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xFFEAE4D6)),
+        side: const BorderSide(color: AppColors.borderLight),
       ),
+    ),
+    drawerTheme: const DrawerThemeData(
+      backgroundColor: AppColors.background,
+      elevation: 16,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

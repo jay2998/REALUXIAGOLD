@@ -6,6 +6,7 @@ import '../models/property.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/property_card.dart';
+import '../widgets/whatsapp_logo.dart';
 import 'property_details_screen.dart';
 import 'search_screen.dart';
 
@@ -80,32 +81,73 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverAppBar(
               floating: true,
               snap: true,
+              toolbarHeight: 76.0,
               backgroundColor: AppColors.navy800,
+              leading: Builder(
+                builder: (ctx) => IconButton(
+                  icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 26),
+                  onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  tooltip: 'Menu',
+                ),
+              ),
               title: const _Logo(),
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.search, color: Colors.white),
+                  icon: const Icon(Icons.search, color: Colors.white, size: 24),
                   onPressed: () => _openSearch(),
                 ),
+                const SizedBox(width: 4),
               ],
             ),
 
             // ---- Hero ----
             SliverToBoxAdapter(
               child: Container(
-                margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.navy800, AppColors.navy700],
+                    colors: [AppColors.navy900, AppColors.navy800, AppColors.navy700],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.navy900.withValues(alpha: 0.18),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.gold.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.workspace_premium, color: AppColors.gold, size: 14),
+                          SizedBox(width: 4),
+                          Text(
+                            'REALUXIA GOLD',
+                            style: TextStyle(
+                              color: AppColors.goldBright,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     const Text(
                       'Find Your\nDream Property',
                       style: TextStyle(
@@ -120,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'Premium apartments & houses for sale and rent across Pakistan\'s major cities.',
                       style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, height: 1.5),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
@@ -151,12 +193,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       children: [
                         _CategoryTile(
-                          icon: Icons.home,
+                          icon: Icons.home_rounded,
                           label: 'Houses',
                           onTap: () => _openSearch(category: 'House'),
                         ),
                         _CategoryTile(
-                          icon: Icons.apartment,
+                          icon: Icons.apartment_rounded,
                           label: 'Apartments',
                           onTap: () => _openSearch(category: 'Apartment'),
                         ),
@@ -275,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Column(
                   children: [
-                    const Icon(Icons.chat, color: AppColors.gold, size: 36),
+                    const WhatsAppIcon(size: 40, color: Color(0xFF25D366)),
                     const SizedBox(height: 12),
                     const Text(
                       'Enquire on WhatsApp',
@@ -299,7 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Uri.parse(Site.whatsappLink()),
                           mode: LaunchMode.externalApplication,
                         ),
-                        icon: const Icon(Icons.chat),
+                        icon: const WhatsAppIcon(size: 20, color: Colors.white),
                         label: const Text('Chat on WhatsApp'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF25D366),
@@ -312,7 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            const SliverToBoxAdapter(child: SizedBox(height: 100)),
           ],
         ),
       ),
@@ -327,15 +369,25 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset('assets/images/realuxia_logo.png',
-            height: 52, fit: BoxFit.contain),
-        const Text('Elevating every address.',
-            style: TextStyle(
-                color: AppColors.gold,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.4)),
+        Image.asset(
+          'assets/images/realuxia_logo.png',
+          height: 36,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(height: 2),
+        const Text(
+          'Elevating every address.',
+          style: TextStyle(
+            color: AppColors.gold,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+            height: 1.1,
+          ),
+        ),
       ],
     );
   }

@@ -22,6 +22,7 @@ class Api {
   static Map<String, dynamic>? get user => _user;
   static bool get isLoggedIn => _token != null;
   static bool get isAdmin => (_user?['role']?.toString().toUpperCase() ?? '') == 'ADMIN';
+  static String? get adminEmail => _user?['email']?.toString();
 
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();

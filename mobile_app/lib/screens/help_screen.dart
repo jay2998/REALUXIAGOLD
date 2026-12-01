@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../theme.dart';
+import '../widgets/whatsapp_logo.dart';
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -36,11 +37,11 @@ class HelpScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Help & Support')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
           // ---- Contact cards ----
           _ContactCard(
-            icon: Icons.chat,
+            customIcon: const WhatsAppIcon(size: 22, color: Color(0xFF25D366)),
             title: 'WhatsApp',
             subtitle: Site.whatsappDisplay,
             color: const Color(0xFF25D366),
@@ -98,7 +99,7 @@ class HelpScreen extends StatelessWidget {
                             'Hi Realuxia Gold, I am interested in advertising / listing my property.')),
                         mode: LaunchMode.externalApplication,
                       ),
-                      icon: const Icon(Icons.chat, size: 18),
+                      icon: const WhatsAppIcon(size: 18, color: Colors.white),
                       label: const Text('Contact Us on WhatsApp'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF25D366),
@@ -143,7 +144,7 @@ class HelpScreen extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () => launchUrl(Uri.parse(Site.whatsappLink()),
                   mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.chat),
+              icon: const WhatsAppIcon(size: 18, color: Colors.white),
               label: const Text('Chat on WhatsApp'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF25D366),
@@ -158,14 +159,16 @@ class HelpScreen extends StatelessWidget {
 }
 
 class _ContactCard extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget? customIcon;
   final String title;
   final String subtitle;
   final Color color;
   final VoidCallback onTap;
 
   const _ContactCard({
-    required this.icon,
+    this.icon,
+    this.customIcon,
     required this.title,
     required this.subtitle,
     required this.color,
@@ -180,7 +183,7 @@ class _ContactCard extends StatelessWidget {
         onTap: onTap,
         leading: CircleAvatar(
           backgroundColor: color.withValues(alpha: 0.12),
-          child: Icon(icon, color: color),
+          child: customIcon ?? Icon(icon, color: color),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
         subtitle: Text(subtitle,

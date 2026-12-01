@@ -4,6 +4,7 @@ import '../config.dart';
 import '../models/property.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import '../widgets/admin_drawer.dart';
 import 'admin_property_form_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -18,10 +19,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   bool _loading = true;
   String? _error;
 
+  final _searchCtrl = TextEditingController();
+  String? _statusFilter;
+  bool? _featuredFilter;
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -98,8 +109,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   void _toast(String msg) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(msg)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   void _openForm([Property? property]) async {
@@ -111,25 +121,96 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     if (saved == true) _load();
   }
 
+  List<Property> get _filteredProperties {
+    return _properties.where((p) {
+      if (_statusFilter != null && p.status != _statusFilter) return false;
+      if (_featuredFilter == true && !p.isFeatured) return false;
+      if (_searchCtrl.text.trim().isNotEmpty) {
+        final q = _searchCtrl.text.trim().toLowerCase();
+        final matchTitle = p.title.toLowerCase().contains(q);
+        final matchCity = p.city.toLowerCase().contains(q);
+        final matchLoc = p.location.toLowerCase().contains(q);
+        if (!matchTitle && !matchCity && !matchLoc) return false;
+      }
+      return true;
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final available = _properties.where((p) => p.status == 'AVAILABLE').length;
     final featured = _properties.where((p) => p.isFeatured).length;
+    final filtered = _filteredProperties;
 
     return Scaffold(
+      drawer: AdminDrawer(
+        onAddProperty: () => _openForm(),
+        onRefresh: _load,
+        onLogout: _logout,
+        onFilterStatus: (s) => setState(() => _statusFilter = s),
+        onFilterFeatured: (f) => setState(() => _featuredFilter = f),
+      ),
       appBar: AppBar(
-        title: const Text('Admin Dashboard'),
+        toolbarHeight: 72,
+        backgroundColor: AppColors.navy800,
+        leading: Builder(
+          builder: (ctx) => IconButton(
+            icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 26),
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+            tooltip: 'Admin Menu',
+          ),
+        ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              children: [
+                Image.asset('assets/images/realuxia_logo.png', height: 32, fit: BoxFit.contain),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    'ADMIN',
+                    style: TextStyle(
+                      color: AppColors.navy900,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            const Text(
+              'Elevating every address.',
+              style: TextStyle(
+                color: AppColors.gold,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ],
+        ),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
-          IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _load, tooltip: 'Refresh'),
+          IconButton(icon: const Icon(Icons.logout), onPressed: _logout, tooltip: 'Logout'),
+          const SizedBox(width: 4),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
         backgroundColor: AppColors.gold,
         foregroundColor: AppColors.navy900,
-        icon: const Icon(Icons.add),
-        label: const Text('Add Property'),
+        elevation: 6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        icon: const Icon(Icons.add, size: 22),
+        label: const Text('Add Property', style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
@@ -139,6 +220,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(_error!, style: const TextStyle(color: AppColors.textMuted)),
+                      const SizedBox(height: 12),
                       TextButton(onPressed: _load, child: const Text('Retry')),
                     ],
                   ),
@@ -159,17 +241,100 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      if (_properties.isEmpty)
+
+                      // ---- Search & Filter Controls ----
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              TextField(
+                                controller: _searchCtrl,
+                                decoration: InputDecoration(
+                                  hintText: 'Filter by title, city, or location…',
+                                  prefixIcon: const Icon(Icons.search, size: 20),
+                                  suffixIcon: _searchCtrl.text.isNotEmpty
+                                      ? IconButton(
+                                          icon: const Icon(Icons.clear, size: 18),
+                                          onPressed: () {
+                                            _searchCtrl.clear();
+                                            setState(() {});
+                                          },
+                                        )
+                                      : null,
+                                ),
+                                onChanged: (_) => setState(() {}),
+                              ),
+                              const SizedBox(height: 10),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    FilterChip(
+                                      label: const Text('All'),
+                                      selected: _statusFilter == null && _featuredFilter == null,
+                                      onSelected: (_) => setState(() {
+                                        _statusFilter = null;
+                                        _featuredFilter = null;
+                                      }),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    FilterChip(
+                                      label: const Text('Available'),
+                                      selected: _statusFilter == 'AVAILABLE',
+                                      onSelected: (s) => setState(() {
+                                        _statusFilter = s ? 'AVAILABLE' : null;
+                                      }),
+                                      selectedColor: AppColors.teal.withValues(alpha: 0.2),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    FilterChip(
+                                      label: const Text('Rented'),
+                                      selected: _statusFilter == 'RENTED',
+                                      onSelected: (s) => setState(() {
+                                        _statusFilter = s ? 'RENTED' : null;
+                                      }),
+                                      selectedColor: Colors.orange.withValues(alpha: 0.2),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    FilterChip(
+                                      label: const Text('Sold'),
+                                      selected: _statusFilter == 'SOLD',
+                                      onSelected: (s) => setState(() {
+                                        _statusFilter = s ? 'SOLD' : null;
+                                      }),
+                                      selectedColor: Colors.red.withValues(alpha: 0.2),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    FilterChip(
+                                      label: const Text('Featured Only'),
+                                      selected: _featuredFilter == true,
+                                      onSelected: (f) => setState(() {
+                                        _featuredFilter = f ? true : null;
+                                      }),
+                                      selectedColor: AppColors.gold.withValues(alpha: 0.2),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      if (filtered.isEmpty)
                         const Padding(
                           padding: EdgeInsets.all(40),
                           child: Center(
-                            child: Text('No properties yet. Tap "Add Property" to create one.',
+                            child: Text('No properties match your filter. Tap "Add Property" to create one.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(color: AppColors.textMuted)),
                           ),
                         )
                       else
-                        ..._properties.map((p) => _AdminPropertyTile(
+                        ...filtered.map((p) => _AdminPropertyTile(
                               property: p,
                               onEdit: () => _openForm(p),
                               onDelete: () => _delete(p),

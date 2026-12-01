@@ -7,6 +7,7 @@ import '../config.dart';
 import '../models/property.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import '../widgets/whatsapp_logo.dart';
 
 class PropertyDetailsScreen extends StatefulWidget {
   final Property property;
@@ -284,7 +285,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                               Expanded(
                                 child: ElevatedButton.icon(
                                   onPressed: _openWhatsApp,
-                                  icon: const Icon(Icons.chat, size: 18),
+                                  icon: const WhatsAppIcon(size: 18, color: Colors.white),
                                   label: const Text('WhatsApp'),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF25D366),
@@ -331,7 +332,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: _openWhatsApp,
-                  icon: const Icon(Icons.chat, size: 18),
+                  icon: const WhatsAppIcon(size: 18, color: Colors.white),
                   label: const Text('Enquire on WhatsApp'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF25D366),

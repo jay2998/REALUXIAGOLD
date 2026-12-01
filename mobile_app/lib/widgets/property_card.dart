@@ -3,26 +3,34 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../config.dart';
 import '../models/property.dart';
+import '../services/favorites_service.dart';
 import '../theme.dart';
 
-class PropertyCard extends StatelessWidget {
+class PropertyCard extends StatefulWidget {
   final Property property;
   final VoidCallback? onTap;
 
   const PropertyCard({super.key, required this.property, this.onTap});
 
   @override
+  State<PropertyCard> createState() => _PropertyCardState();
+}
+
+class _PropertyCardState extends State<PropertyCard> {
+  @override
   Widget build(BuildContext context) {
+    final property = widget.property;
     final imageUrl = property.photoUrls.isNotEmpty
         ? property.photoUrls.first
         : property.fallbackImage;
     final hasVideo = property.videoUrls.isNotEmpty;
+    final isFav = FavoritesService.instance.isFavorite(property.id);
 
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -41,6 +49,8 @@ class PropertyCard extends StatelessWidget {
                     ),
                   ),
                 ),
+
+                // Sale/Rent Pill
                 Positioned(
                   top: 12,
                   left: 12,
@@ -61,13 +71,51 @@ class PropertyCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (property.isFeatured)
-                  const Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Icon(Icons.workspace_premium,
-                        color: AppColors.gold, size: 22),
+
+                // Featured & Favorite Actions
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (property.isFeatured)
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: const BoxDecoration(
+                            color: Colors.black54,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.workspace_premium,
+                            color: AppColors.gold,
+                            size: 18,
+                          ),
+                        ),
+                      const SizedBox(width: 6),
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            FavoritesService.instance.toggleFavorite(property.id);
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: const BoxDecoration(
+                            color: Colors.black54,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isFav ? Icons.favorite : Icons.favorite_outline,
+                            color: isFav ? Colors.redAccent : Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+
                 if (hasVideo)
                   Positioned(
                     bottom: 12,
