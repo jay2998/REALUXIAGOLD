@@ -8,11 +8,11 @@ import '../models/property.dart';
 /// Thin wrapper around the REALUXIA GOLD REST API.
 ///
 /// Point it at your backend with:
-///   flutter run --dart-define=API_BASE_URL=http://192.168.1.10:5002/api
+///   flutter run --dart-define=API_BASE_URL=http://192.168.1.10:5002/api  # optional override; defaults to the live Render API
 class Api {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:5002/api',
+    defaultValue: 'https://realuxiagold.onrender.com/api',
   );
 
   static String? _token;
