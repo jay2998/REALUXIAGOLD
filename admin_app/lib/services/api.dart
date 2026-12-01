@@ -129,6 +129,19 @@ class Api {
     }
   }
 
+  /// Persist a new city order. [ids] must contain every city id in order.
+  static Future<void> reorderCities(List<String> ids) async {
+    final res = await http.patch(
+      _uri('/cities/reorder'),
+      headers: _headers,
+      body: jsonEncode({'ids': ids}),
+    );
+    if (res.statusCode != 200) {
+      final data = jsonDecode(res.body);
+      throw ApiException(data['message']?.toString() ?? 'Reorder failed (${res.statusCode})');
+    }
+  }
+
   static Future<void> deleteCity(String id) async {
     final res = await http.delete(_uri('/cities/$id'), headers: _headers);
     if (res.statusCode != 200) {

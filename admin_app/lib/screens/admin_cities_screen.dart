@@ -98,6 +98,21 @@ class _AdminCitiesScreenState extends State<AdminCitiesScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  Future<void> _move(int index, int direction) async {
+    final target = index + direction;
+    if (target < 0 || target >= _cities.length) return;
+    final reordered = List<City>.from(_cities);
+    final item = reordered.removeAt(index);
+    reordered.insert(target, item);
+    setState(() => _cities = reordered);
+    try {
+      await Api.reorderCities(reordered.map((c) => c.id).toList());
+    } catch (e) {
+      _toast(e.toString());
+      _load();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -146,6 +161,16 @@ class _AdminCitiesScreenState extends State<AdminCitiesScreen> {
           ),
 
           // ---- List ----
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'The first 5 cities appear in the app\'s sidebar. Use the arrows to reorder.',
+                style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+              ),
+            ),
+          ),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
@@ -186,9 +211,30 @@ class _AdminCitiesScreenState extends State<AdminCitiesScreen> {
                                     ),
                                     title: Text(c.name,
                                         style: const TextStyle(fontWeight: FontWeight.w700)),
-                                    trailing: IconButton(
-                                      icon: const Icon(Icons.delete_outline, color: Colors.red),
-                                      onPressed: () => _delete(c),
+                                    subtitle: Text(
+                                      'Position ${i + 1} — shown in the app\'s city lists',
+                                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.arrow_upward, size: 18),
+                                          color: AppColors.navy800,
+                                          onPressed: i == 0 ? null : () => _move(i, -1),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.arrow_downward, size: 18),
+                                          color: AppColors.navy800,
+                                          onPressed: i == _cities.length - 1
+                                              ? null
+                                              : () => _move(i, 1),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.delete_outline, color: Colors.red),
+                                          onPressed: () => _delete(c),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 );

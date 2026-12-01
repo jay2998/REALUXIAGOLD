@@ -16,7 +16,7 @@ router.get('/cities', async (req, res, next) => {
   try {
     const cities = await prisma.city.findMany({
       where: { isActive: true },
-      orderBy: { name: 'asc' },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       select: { id: true, name: true, sortOrder: true },
     });
     res.json(cities);
@@ -43,6 +43,27 @@ router.post('/cities', protect, adminOnly, async (req, res, next) => {
   } catch (err) {
     if (err?.code === 'P2002') {
       return res.status(409).json({ message: 'City already exists' });
+    }
+    next(err);
+  }
+});
+
+// Admin: reorder cities — body { ids: [cityId, ...] } sets sortOrder by position
+router.patch('/cities/reorder', protect, adminOnly, async (req, res, next) => {
+  try {
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.filter((x) => typeof x === 'string') : [];
+    if (ids.length === 0) {
+      return res.status(400).json({ message: 'ids array is required' });
+    }
+    await prisma.$transaction(
+      ids.map((id, i) =>
+        prisma.city.update({ where: { id }, data: { sortOrder: i + 1 } })
+      )
+    );
+    res.json({ message: 'Cities reordered' });
+  } catch (err) {
+    if (err?.code === 'P2025') {
+      return res.status(404).json({ message: 'City not found' });
     }
     next(err);
   }
