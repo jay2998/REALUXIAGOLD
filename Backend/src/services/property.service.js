@@ -172,7 +172,7 @@ async function createProperty({ user, files, video, body }) {
       status: normalizedStatus,
       isFeatured: getIsFeaturedForRole({ role: user.role, isFeatured }),
       amenities: parsedAmenities,
-      agentId: user.id,
+      agent: { connect: { id: user.id } },
       videoUrl,
       images: imageUrls.length > 0 ? { create: imageUrls.map((url) => ({ url })) } : undefined,
     },
