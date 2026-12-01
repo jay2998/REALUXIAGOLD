@@ -388,7 +388,7 @@ class _Logo extends StatelessWidget {
           ),
           child: Image.asset(
             'assets/images/realuxia_logo.png',
-            height: 40,
+            height: 48,
             fit: BoxFit.contain,
           ),
         ),
