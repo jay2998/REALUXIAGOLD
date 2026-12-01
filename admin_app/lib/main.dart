@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'services/api.dart';
 import 'theme.dart';
+import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_screen.dart';
 
 void main() async {
@@ -19,7 +20,7 @@ class RealuxiaAdminApp extends StatelessWidget {
       title: 'REALUXIA GOLD Admin',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const AdminScreen(),
+      home: Api.isAdmin ? const AdminDashboardScreen() : const AdminScreen(),
     );
   }
 }

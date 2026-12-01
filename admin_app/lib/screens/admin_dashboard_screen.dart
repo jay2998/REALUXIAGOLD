@@ -6,6 +6,7 @@ import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/admin_drawer.dart';
 import 'admin_property_form_screen.dart';
+import 'admin_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -59,8 +60,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Future<void> _logout() async {
     await Api.clearSession();
     if (!mounted) return;
-    Navigator.of(context).popUntil((r) => r.isFirst);
-    setState(() {});
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const AdminScreen()),
+    );
   }
 
   Future<void> _toggleFeatured(Property p) async {
@@ -187,9 +189,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             const SizedBox(height: 2),
             const Text(
-              'Elevating every address.',
+              'Welcome, Admin',
               style: TextStyle(
-                color: AppColors.gold,
+                color: Colors.white,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.4,
