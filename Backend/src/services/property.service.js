@@ -162,7 +162,7 @@ async function createProperty({ user, files, video, body }) {
       price: parsePriceToNumber(price),
       city,
       location,
-      address: address || null,
+      address: address || location || '',
       beds: parseInt(beds) || 0,
       lat,
       lng,
