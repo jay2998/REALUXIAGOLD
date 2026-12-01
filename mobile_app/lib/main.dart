@@ -71,17 +71,13 @@ class _MainShellState extends State<MainShell> {
       // ---- Floating Official WhatsApp CTA Button ----
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 74),
-        child: FloatingActionButton.extended(
+        child: FloatingActionButton(
           onPressed: _openWhatsApp,
           backgroundColor: const Color(0xFF25D366),
           foregroundColor: Colors.white,
           elevation: 6,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          icon: const WhatsAppIcon(size: 22, color: Colors.white),
-          label: const Text(
-            'WhatsApp',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, letterSpacing: 0.3),
-          ),
+          shape: const CircleBorder(),
+          child: const WhatsAppIcon(size: 26, color: Colors.white),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
