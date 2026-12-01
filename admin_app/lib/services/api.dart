@@ -150,7 +150,7 @@ class Api {
     final res = await http.Response.fromStream(streamed);
     final data = jsonDecode(res.body);
     if (res.statusCode != 201 && res.statusCode != 200) {
-      throw ApiException(data['message']?.toString() ?? 'Create failed (${res.statusCode})');
+      throw ApiException(data['message']?.toString() ?? data['error']?.toString() ?? 'Create failed (${res.statusCode})');
     }
     return Property.fromJson(Map<String, dynamic>.from(data as Map));
   }
@@ -181,7 +181,7 @@ class Api {
     final res = await http.Response.fromStream(streamed);
     final data = jsonDecode(res.body);
     if (res.statusCode != 200) {
-      throw ApiException(data['message']?.toString() ?? 'Update failed (${res.statusCode})');
+      throw ApiException(data['message']?.toString() ?? data['error']?.toString() ?? 'Update failed (${res.statusCode})');
     }
     return Property.fromJson(Map<String, dynamic>.from(data as Map));
   }
