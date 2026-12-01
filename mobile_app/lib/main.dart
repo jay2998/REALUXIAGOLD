@@ -76,7 +76,7 @@ class _MainShellState extends State<MainShell> {
           backgroundColor: const Color(0xFF25D366),
           foregroundColor: Colors.white,
           elevation: 6,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           icon: const WhatsAppIcon(size: 22, color: Colors.white),
           label: const Text(
             'WhatsApp',
