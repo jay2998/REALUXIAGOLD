@@ -229,6 +229,8 @@ class _AdminPropertyFormScreenState extends State<AdminPropertyFormScreen> {
                     items: const [
                       DropdownMenuItem(value: 'HOUSE', child: Text('House')),
                       DropdownMenuItem(value: 'APARTMENT', child: Text('Apartment')),
+                      DropdownMenuItem(value: 'PLOT', child: Text('Plot')),
+                      DropdownMenuItem(value: 'COMMERCIAL', child: Text('Commercial Building')),
                     ],
                     onChanged: (v) => setState(() => _category = v ?? 'HOUSE'),
                   ),

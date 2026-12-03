@@ -194,8 +194,7 @@ class _PropertyCardState extends State<PropertyCard> {
                         _Spec(Icons.bathtub_outlined, '${property.baths} Baths'),
                       if (property.size != null && property.size!.isNotEmpty)
                         _Spec(Icons.straighten, property.size!),
-                      _Spec(Icons.category_outlined,
-                          property.isHouse ? 'House' : 'Apartment'),
+                      _Spec(Icons.category_outlined, property.categoryLabel),
                     ],
                   ),
                 ],

@@ -163,6 +163,14 @@ class _SearchScreenState extends State<SearchScreen> {
                         setState(() => _category = _category == 'Apartment' ? null : 'Apartment');
                         _search();
                       }),
+                      _chip('Plots', _category == 'Plot', () {
+                        setState(() => _category = _category == 'Plot' ? null : 'Plot');
+                        _search();
+                      }),
+                      _chip('Commercial', _category == 'Commercial', () {
+                        setState(() => _category = _category == 'Commercial' ? null : 'Commercial');
+                        _search();
+                      }),
                       const SizedBox(width: 8),
                       _chip('1 Bed', _beds == 1, () {
                         setState(() => _beds = _beds == 1 ? 0 : 1);

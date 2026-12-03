@@ -5,6 +5,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/city.dart';
 import '../models/property.dart';
+import '../models/support_message.dart';
 
 /// Thin wrapper around the REALUXIA GOLD REST API.
 ///
@@ -98,6 +99,38 @@ class Api {
       throw ApiException('Property not found (${res.statusCode})');
     }
     return Property.fromJson(Map<String, dynamic>.from(jsonDecode(res.body) as Map));
+  }
+
+  // ---------------- Support messages ----------------
+
+  static Future<List<SupportMessage>> listSupportMessages() async {
+    final res = await http.get(_uri('/support'), headers: _headers);
+    if (res.statusCode != 200) {
+      throw ApiException('Failed to load messages (${res.statusCode})');
+    }
+    final list = jsonDecode(res.body) as List;
+    return list
+        .map((e) => SupportMessage.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+  }
+
+  static Future<void> replySupportMessage(
+    String id, {
+    String? adminReply,
+    String? status,
+  }) async {
+    final res = await http.patch(
+      _uri('/support/$id'),
+      headers: _headers,
+      body: jsonEncode({
+        if (adminReply != null) 'adminReply': adminReply,
+        if (status != null) 'status': status,
+      }),
+    );
+    if (res.statusCode != 200) {
+      final data = jsonDecode(res.body);
+      throw ApiException(data['message']?.toString() ?? 'Reply failed (${res.statusCode})');
+    }
   }
 
   // ---------------- Cities ----------------

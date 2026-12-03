@@ -22,6 +22,8 @@ enum PropertyType {
 enum PropertyCategory {
   APARTMENT
   HOUSE
+  PLOT
+  COMMERCIAL
 }
 
 enum PropertyStatus {
@@ -142,6 +144,18 @@ model City {
   isActive  Boolean  @default(true)
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
+}
+
+/// Anonymous in-app messages from customers to the admin team.
+model SupportMessage {
+  id         String   @id @default(uuid())
+  name       String?
+  contact    String?  // WhatsApp number / email the admin can reply on
+  message    String
+  adminReply String?
+  status     String   @default("OPEN") // OPEN | REPLIED | CLOSED
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model ContactRequest {

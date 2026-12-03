@@ -204,6 +204,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           onTap: () => _openSearch(category: 'Apartment'),
                         ),
                         _CategoryTile(
+                          icon: Icons.landscape_rounded,
+                          label: 'Plots',
+                          onTap: () => _openSearch(category: 'Plot'),
+                        ),
+                        _CategoryTile(
+                          icon: Icons.business_rounded,
+                          label: 'Commercial',
+                          onTap: () => _openSearch(category: 'Commercial'),
+                        ),
+                        _CategoryTile(
                           icon: Icons.sell_outlined,
                           label: 'For Sale',
                           onTap: () => _openSearch(type: 'SALE'),

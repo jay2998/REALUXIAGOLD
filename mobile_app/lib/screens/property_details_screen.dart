@@ -419,7 +419,7 @@ class _SpecsCard extends StatelessWidget {
             spec(
               Icons.category_outlined,
               'Type',
-              property.isHouse ? 'House' : 'Apartment',
+              property.categoryLabel,
             ),
           ],
         ),

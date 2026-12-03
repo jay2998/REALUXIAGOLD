@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../screens/admin_cities_screen.dart';
+import '../screens/admin_messages_screen.dart';
 import '../services/api.dart';
 import '../theme.dart';
 
@@ -132,6 +133,19 @@ class AdminDrawer extends StatelessWidget {
                   },
                 ),
 
+                ListTile(
+                  leading: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.green),
+                  title: const Text('Customer Messages',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('In-app messages from the customer app',
+                      style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminMessagesScreen()),
+                    );
+                  },
+                ),
                 ListTile(
                   leading: const Icon(Icons.location_city_outlined, color: AppColors.navy800),
                   title: const Text('Manage Cities',

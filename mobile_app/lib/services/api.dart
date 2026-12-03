@@ -123,6 +123,31 @@ class Api {
     return fallback ?? const [];
   }
 
+  // ---------------- Support messages ----------------
+
+  /// Send an anonymous message to the admin team.
+  /// Returns the message id so the reply can be checked later.
+  static Future<String> sendSupportMessage({
+    String? name,
+    String? contact,
+    required String message,
+  }) async {
+    final res = await http.post(
+      _uri('/support'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        if (name != null && name.isNotEmpty) 'name': name,
+        if (contact != null && contact.isNotEmpty) 'contact': contact,
+        'message': message,
+      }),
+    );
+    final data = jsonDecode(res.body);
+    if (res.statusCode != 201) {
+      throw ApiException(data['message']?.toString() ?? 'Failed to send (${res.statusCode})');
+    }
+    return data['id']?.toString() ?? '';
+  }
+
   // ---------------- Auth ----------------
 
   static Future<Map<String, dynamic>> login(String email, String password) async {

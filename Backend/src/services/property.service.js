@@ -74,7 +74,7 @@ async function getCoordsForAddress(address) {
   return coords ? { lat: coords.lat, lng: coords.lng } : { lat: null, lng: null };
 }
 
-const ALLOWED_CATEGORIES = ['APARTMENT', 'HOUSE'];
+const ALLOWED_CATEGORIES = ['APARTMENT', 'HOUSE', 'PLOT', 'COMMERCIAL'];
 
 function requireAdmin(user) {
   if (!user || user.role !== 'ADMIN') {
@@ -87,7 +87,7 @@ function requireAdmin(user) {
 function validateCategory(category) {
   const normalized = (category || '').toUpperCase();
   if (!ALLOWED_CATEGORIES.includes(normalized)) {
-    const err = new Error('Category must be APARTMENT or HOUSE');
+    const err = new Error('Category must be APARTMENT, HOUSE, PLOT or COMMERCIAL');
     err.statusCode = 400;
     throw err;
   }

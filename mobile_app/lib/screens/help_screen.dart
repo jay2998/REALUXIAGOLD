@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../theme.dart';
 import '../widgets/whatsapp_logo.dart';
+import 'message_admin_screen.dart';
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -16,9 +17,10 @@ class HelpScreen extends StatelessWidget {
     ),
     (
       'What kinds of properties do you list?',
-      'We list apartments and houses for sale (purchase) and for rent across major '
-          'Pakistani cities — Lahore, Islamabad, Karachi, Rawalpindi, Gujranwala, '
-          'Faisalabad, Multan, Peshawar, Sialkot and Quetta.'
+      'We list apartments, houses, plots and commercial properties for sale '
+          '(purchase) and for rent across major Pakistani cities — Lahore, '
+          'Islamabad, Karachi, Rawalpindi, Gujranwala, Faisalabad, Multan, '
+          'Peshawar, Sialkot, Quetta and more.'
     ),
     (
       'How are property sizes measured?',
@@ -61,6 +63,15 @@ class HelpScreen extends StatelessWidget {
             subtitle: Site.whatsappDisplay,
             color: AppColors.teal,
             onTap: () => launchUrl(Uri.parse('tel:+${Site.whatsappNumber}')),
+          ),
+          _ContactCard(
+            icon: Icons.chat_bubble_outline_rounded,
+            title: 'Message Admin',
+            subtitle: 'Send a message in-app — no personal details needed',
+            color: AppColors.navy800,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MessageAdminScreen()),
+            ),
           ),
 
           const SizedBox(height: 24),

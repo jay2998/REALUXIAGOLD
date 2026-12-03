@@ -17,7 +17,7 @@ class Site {
     'Quetta',
   ];
 
-  static const List<String> categories = ['House', 'Apartment'];
+  static const List<String> categories = ['House', 'Apartment', 'Plot', 'Commercial'];
 
   static String whatsappLink([String? message]) {
     final msg = message ?? 'Hi Realuxia Gold, I have a property enquiry.';

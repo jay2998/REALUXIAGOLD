@@ -5,6 +5,7 @@ import '../config.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import '../screens/about_screen.dart';
+import '../screens/message_admin_screen.dart';
 import '../screens/search_screen.dart';
 import '../widgets/whatsapp_logo.dart';
 
@@ -176,6 +177,16 @@ class AppDrawer extends StatelessWidget {
                   onTap: () => _openSearch(context, category: 'Apartment'),
                 ),
                 _DrawerItem(
+                  iconWidget: const Icon(Icons.landscape_outlined, size: 22, color: AppColors.navy700),
+                  label: 'Plots',
+                  onTap: () => _openSearch(context, category: 'Plot'),
+                ),
+                _DrawerItem(
+                  iconWidget: const Icon(Icons.business_outlined, size: 22, color: AppColors.navy700),
+                  label: 'Commercial',
+                  onTap: () => _openSearch(context, category: 'Commercial'),
+                ),
+                _DrawerItem(
                   iconWidget: const Icon(Icons.sell_outlined, size: 22, color: AppColors.navy700),
                   label: 'For Sale',
                   onTap: () => _openSearch(context, type: 'SALE'),
@@ -237,6 +248,16 @@ class AppDrawer extends StatelessWidget {
                   iconWidget: const Icon(Icons.email_outlined, size: 22, color: AppColors.goldDark),
                   label: 'Email Us',
                   onTap: _openEmail,
+                ),
+                _DrawerItem(
+                  iconWidget: const Icon(Icons.chat_bubble_outline_rounded, size: 22, color: AppColors.navy700),
+                  label: 'Message Admin',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const MessageAdminScreen()),
+                    );
+                  },
                 ),
               ],
             ),

@@ -112,6 +112,14 @@ class Property {
   bool get isSale => type == 'SALE';
   bool get isHouse => category == 'HOUSE';
 
+  String get categoryLabel => switch (category) {
+        'HOUSE' => 'House',
+        'APARTMENT' => 'Apartment',
+        'PLOT' => 'Plot',
+        'COMMERCIAL' => 'Commercial',
+        _ => category,
+      };
+
   static bool isVideoUrl(String? url) =>
       url != null && RegExp(r'\.(mp4|mov|webm|m4v)(\?|#|$)', caseSensitive: false).hasMatch(url);
 
