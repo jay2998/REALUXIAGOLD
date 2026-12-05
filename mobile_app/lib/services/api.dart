@@ -23,9 +23,28 @@ class Api {
   static bool get isLoggedIn => _token != null;
   static bool get isAdmin => (_user?['role']?.toString().toUpperCase() ?? '') == 'ADMIN';
 
+  /// Access tokens expire after 24h; drop stale tokens on startup.
+  static bool _tokenExpired(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return false;
+      final payload = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final exp = payload is Map ? payload['exp'] : null;
+      if (exp is! num) return false;
+      return DateTime.now().millisecondsSinceEpoch >= exp * 1000;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString('auth_token');
+    if (_token != null && _tokenExpired(_token!)) {
+      await clearSession();
+      return;
+    }
     final raw = prefs.getString('auth_user');
     if (raw != null) {
       try {
