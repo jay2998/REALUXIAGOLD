@@ -20,15 +20,49 @@ class Api {
   static String? _token;
   static Map<String, dynamic>? _user;
 
+  /// Called when the API rejects the session (401). main.dart wires this
+  /// to navigate back to the login screen.
+  static void Function()? onSessionExpired;
+
   static String? get token => _token;
   static Map<String, dynamic>? get user => _user;
   static bool get isLoggedIn => _token != null;
   static bool get isAdmin => (_user?['role']?.toString().toUpperCase() ?? '') == 'ADMIN';
   static String? get adminEmail => _user?['email']?.toString();
 
+  /// Access tokens expire after 24h; decode the JWT exp claim so a stale
+  /// token is dropped on startup instead of causing 401s everywhere.
+  static bool _tokenExpired(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return false;
+      final payload = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final exp = payload is Map ? payload['exp'] : null;
+      if (exp is! num) return false;
+      return DateTime.now().millisecondsSinceEpoch >= exp * 1000;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Returns true when the response was a 401 and the session was cleared.
+  static bool _handleUnauthorized(http.Response res) {
+    if (res.statusCode == 401 && _token != null) {
+      clearSession();
+      onSessionExpired?.call();
+      return true;
+    }
+    return false;
+  }
+
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString('auth_token');
+    if (_token != null && _tokenExpired(_token!)) {
+      await clearSession();
+      return;
+    }
     final raw = prefs.getString('auth_user');
     if (raw != null) {
       try {
@@ -83,6 +117,9 @@ class Api {
     if (beds != null && beds > 0) query['beds'] = '$beds';
 
     final res = await http.get(_uri('/properties', query), headers: _headers);
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) {
       throw ApiException('Failed to load properties (${res.statusCode})');
     }
@@ -95,6 +132,9 @@ class Api {
 
   static Future<Property> getProperty(String id) async {
     final res = await http.get(_uri('/properties/$id'), headers: _headers);
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) {
       throw ApiException('Property not found (${res.statusCode})');
     }
@@ -105,6 +145,9 @@ class Api {
 
   static Future<List<SupportMessage>> listSupportMessages() async {
     final res = await http.get(_uri('/support'), headers: _headers);
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) {
       throw ApiException('Failed to load messages (${res.statusCode})');
     }
@@ -127,6 +170,9 @@ class Api {
         if (status != null) 'status': status,
       }),
     );
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) {
       final data = jsonDecode(res.body);
       throw ApiException(data['message']?.toString() ?? 'Reply failed (${res.statusCode})');
@@ -156,6 +202,9 @@ class Api {
       headers: _headers,
       body: jsonEncode({'name': name}),
     );
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 201) {
       final data = jsonDecode(res.body);
       throw ApiException(data['message']?.toString() ?? 'Add city failed (${res.statusCode})');
@@ -169,6 +218,9 @@ class Api {
       headers: _headers,
       body: jsonEncode({'ids': ids}),
     );
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) {
       final data = jsonDecode(res.body);
       throw ApiException(data['message']?.toString() ?? 'Reorder failed (${res.statusCode})');
@@ -177,6 +229,9 @@ class Api {
 
   static Future<void> deleteCity(String id) async {
     final res = await http.delete(_uri('/cities/$id'), headers: _headers);
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) {
       final data = jsonDecode(res.body);
       throw ApiException(data['message']?.toString() ?? 'Delete city failed (${res.statusCode})');
@@ -212,6 +267,9 @@ class Api {
 
   static Future<List<Property>> adminListProperties() async {
     final res = await http.get(_uri('/properties?limit=200'), headers: _headers);
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) throw ApiException('Failed to load (${res.statusCode})');
     final data = jsonDecode(res.body);
     final list = data is List ? data : (data['properties'] ?? data['data'] ?? []);
@@ -241,6 +299,9 @@ class Api {
     }
     final streamed = await request.send();
     final res = await http.Response.fromStream(streamed);
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     final data = jsonDecode(res.body);
     if (res.statusCode != 201 && res.statusCode != 200) {
       throw ApiException(data['message']?.toString() ?? data['error']?.toString() ?? 'Create failed (${res.statusCode})');
@@ -272,6 +333,9 @@ class Api {
     }
     final streamed = await request.send();
     final res = await http.Response.fromStream(streamed);
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     final data = jsonDecode(res.body);
     if (res.statusCode != 200) {
       throw ApiException(data['message']?.toString() ?? data['error']?.toString() ?? 'Update failed (${res.statusCode})');
@@ -303,6 +367,9 @@ class Api {
 
   static Future<void> deleteProperty(String id) async {
     final res = await http.delete(_uri('/properties/$id'), headers: _headers);
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) {
       throw ApiException('Delete failed (${res.statusCode})');
     }
@@ -314,6 +381,9 @@ class Api {
       headers: _headers,
       body: jsonEncode({'isFeatured': featured}),
     );
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) throw ApiException('Toggle failed (${res.statusCode})');
   }
 
@@ -323,6 +393,9 @@ class Api {
       headers: _headers,
       body: jsonEncode({'status': status}),
     );
+    if (_handleUnauthorized(res)) {
+      throw ApiException('Session expired. Please log in again.');
+    }
     if (res.statusCode != 200) throw ApiException('Status update failed (${res.statusCode})');
   }
 }
