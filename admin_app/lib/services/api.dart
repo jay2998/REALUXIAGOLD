@@ -97,6 +97,28 @@ class Api {
   static Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.parse('$baseUrl$path').replace(queryParameters: query);
 
+  /// Retries transient failures: Render free-tier cold starts and redeploys
+  /// surface as 502/503/504 or hung connections. [mutating] requests still
+  /// retry proxy errors but not 500s (the request may have reached the server).
+  static Future<http.Response> _request(
+    Future<http.Response> Function() send, {
+    bool mutating = false,
+  }) async {
+    const attempts = 3;
+    for (var i = 0; i < attempts; i++) {
+      try {
+        final res = await send().timeout(const Duration(seconds: 60));
+        final retryable = res.statusCode >= 500 && res.statusCode <= 504;
+        final skip = mutating && res.statusCode == 500;
+        if (!retryable || skip || i == attempts - 1) return res;
+      } catch (_) {
+        if (i == attempts - 1) rethrow;
+      }
+      await Future<void>.delayed(Duration(seconds: 2 + i * 3));
+    }
+    throw ApiException('Server unreachable. Please try again.');
+  }
+
   static Future<List<Property>> searchProperties({
     String? city,
     String? category,
@@ -116,7 +138,8 @@ class Api {
     if (maxPrice != null) query['maxPrice'] = '$maxPrice';
     if (beds != null && beds > 0) query['beds'] = '$beds';
 
-    final res = await http.get(_uri('/properties', query), headers: _headers);
+    final res = await _request(
+        () => http.get(_uri('/properties', query), headers: _headers));
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
     }
@@ -131,7 +154,8 @@ class Api {
   }
 
   static Future<Property> getProperty(String id) async {
-    final res = await http.get(_uri('/properties/$id'), headers: _headers);
+    final res = await _request(
+        () => http.get(_uri('/properties/$id'), headers: _headers));
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
     }
@@ -144,7 +168,8 @@ class Api {
   // ---------------- Support messages ----------------
 
   static Future<List<SupportMessage>> listSupportMessages() async {
-    final res = await http.get(_uri('/support'), headers: _headers);
+    final res = await _request(
+        () => http.get(_uri('/support'), headers: _headers));
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
     }
@@ -162,13 +187,16 @@ class Api {
     String? adminReply,
     String? status,
   }) async {
-    final res = await http.patch(
-      _uri('/support/$id'),
-      headers: _headers,
-      body: jsonEncode({
-        if (adminReply != null) 'adminReply': adminReply,
-        if (status != null) 'status': status,
-      }),
+    final res = await _request(
+      () => http.patch(
+        _uri('/support/$id'),
+        headers: _headers,
+        body: jsonEncode({
+          if (adminReply != null) 'adminReply': adminReply,
+          if (status != null) 'status': status,
+        }),
+      ),
+      mutating: true,
     );
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
@@ -184,7 +212,7 @@ class Api {
   /// Returns city names. Falls back to [fallback] when the API is unreachable.
   static Future<List<String>> getCities({List<String>? fallback}) async {
     try {
-      final res = await http.get(_uri('/cities'), headers: _headers);
+      final res = await _request(() => http.get(_uri('/cities'), headers: _headers));
       if (res.statusCode != 200) throw ApiException('cities ${res.statusCode}');
       final list = jsonDecode(res.body) as List;
       final names = list
@@ -197,10 +225,13 @@ class Api {
   }
 
   static Future<void> addCity(String name) async {
-    final res = await http.post(
-      _uri('/cities'),
-      headers: _headers,
-      body: jsonEncode({'name': name}),
+    final res = await _request(
+      () => http.post(
+        _uri('/cities'),
+        headers: _headers,
+        body: jsonEncode({'name': name}),
+      ),
+      mutating: true,
     );
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
@@ -213,10 +244,13 @@ class Api {
 
   /// Persist a new city order. [ids] must contain every city id in order.
   static Future<void> reorderCities(List<String> ids) async {
-    final res = await http.patch(
-      _uri('/cities/reorder'),
-      headers: _headers,
-      body: jsonEncode({'ids': ids}),
+    final res = await _request(
+      () => http.patch(
+        _uri('/cities/reorder'),
+        headers: _headers,
+        body: jsonEncode({'ids': ids}),
+      ),
+      mutating: true,
     );
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
@@ -228,7 +262,9 @@ class Api {
   }
 
   static Future<void> deleteCity(String id) async {
-    final res = await http.delete(_uri('/cities/$id'), headers: _headers);
+    final res = await _request(
+        () => http.delete(_uri('/cities/$id'), headers: _headers),
+        mutating: true);
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
     }
@@ -239,7 +275,8 @@ class Api {
   }
 
   static Future<List<City>> listCities() async {
-    final res = await http.get(_uri('/cities'), headers: _headers);
+    final res = await _request(
+        () => http.get(_uri('/cities'), headers: _headers));
     if (res.statusCode != 200) throw ApiException('Failed to load cities (${res.statusCode})');
     final list = jsonDecode(res.body) as List;
     return list
@@ -250,10 +287,13 @@ class Api {
   // ---------------- Auth ----------------
 
   static Future<Map<String, dynamic>> login(String email, String password) async {
-    final res = await http.post(
-      _uri('/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
+    final res = await _request(
+      () => http.post(
+        _uri('/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email, 'password': password}),
+      ),
+      mutating: true,
     );
     final data = jsonDecode(res.body);
     if (res.statusCode != 200) {
@@ -266,7 +306,8 @@ class Api {
   // ---------------- Admin: properties ----------------
 
   static Future<List<Property>> adminListProperties() async {
-    final res = await http.get(_uri('/properties?limit=200'), headers: _headers);
+    final res = await _request(
+        () => http.get(_uri('/properties?limit=200'), headers: _headers));
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
     }
@@ -297,7 +338,7 @@ class Api {
         contentType: MediaType('video', _videoSubtype(ext)),
       ));
     }
-    final streamed = await request.send();
+    final streamed = await request.send().timeout(const Duration(minutes: 3));
     final res = await http.Response.fromStream(streamed);
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
@@ -331,7 +372,7 @@ class Api {
         contentType: MediaType('video', _videoSubtype(ext)),
       ));
     }
-    final streamed = await request.send();
+    final streamed = await request.send().timeout(const Duration(minutes: 3));
     final res = await http.Response.fromStream(streamed);
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
@@ -366,7 +407,9 @@ class Api {
       };
 
   static Future<void> deleteProperty(String id) async {
-    final res = await http.delete(_uri('/properties/$id'), headers: _headers);
+    final res = await _request(
+        () => http.delete(_uri('/properties/$id'), headers: _headers),
+        mutating: true);
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
     }
@@ -376,10 +419,13 @@ class Api {
   }
 
   static Future<void> toggleFeatured(String id, bool featured) async {
-    final res = await http.patch(
-      _uri('/properties/$id/featured'),
-      headers: _headers,
-      body: jsonEncode({'isFeatured': featured}),
+    final res = await _request(
+      () => http.patch(
+        _uri('/properties/$id/featured'),
+        headers: _headers,
+        body: jsonEncode({'isFeatured': featured}),
+      ),
+      mutating: true,
     );
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');
@@ -388,10 +434,13 @@ class Api {
   }
 
   static Future<void> setStatus(String id, String status) async {
-    final res = await http.patch(
-      _uri('/properties/$id/status'),
-      headers: _headers,
-      body: jsonEncode({'status': status}),
+    final res = await _request(
+      () => http.patch(
+        _uri('/properties/$id/status'),
+        headers: _headers,
+        body: jsonEncode({'status': status}),
+      ),
+      mutating: true,
     );
     if (_handleUnauthorized(res)) {
       throw ApiException('Session expired. Please log in again.');

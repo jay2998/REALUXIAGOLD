@@ -20,23 +20,34 @@ function parseAmenities(amenities) {
 async function searchProperties(reqQuery) {
   const { city, type, category, minPrice, maxPrice, beds, baths, amenities, q, status, featured, sortBy, page = 1, limit = 20, excludeId } = reqQuery;
 
-  const skip = (parseInt(page) - 1) * parseInt(limit);
-  const take = parseInt(limit);
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const pageNum = num(page) || 1;
+  const limitNum = Math.min(Math.max(num(limit) || 20, 1), 100);
+  const skip = (pageNum - 1) * limitNum;
+  const take = limitNum;
 
   const where = {};
   if (city && city !== 'All Cities') where.city = { contains: city, mode: 'insensitive' };
   if (type && type !== 'all' && type !== 'All Types') where.type = type.toUpperCase();
   if (category && category !== 'All Categories') where.category = category.toUpperCase();
-  if (beds && beds !== 'Any' && beds !== '0') where.beds = { gte: parseInt(beds) };
-  if (baths && baths !== 'Any' && baths !== '0') where.baths = { gte: parseInt(baths) };
+  const bedsNum = num(beds);
+  if (bedsNum != null && beds !== 'Any' && beds !== '0') where.beds = { gte: Math.floor(bedsNum) };
+  const bathsNum = num(baths);
+  if (bathsNum != null && baths !== 'Any' && baths !== '0') where.baths = { gte: Math.floor(bathsNum) };
   if (status) where.status = status;
   if (excludeId) where.id = { not: excludeId };
   if (featured === 'true') where.isFeatured = true;
 
-  if (minPrice || maxPrice) {
+  const minP = num(minPrice);
+  const maxP = num(maxPrice);
+  if (minP != null || maxP != null) {
     where.price = {};
-    if (minPrice) where.price.gte = parseFloat(minPrice);
-    if (maxPrice) where.price.lte = parseFloat(maxPrice);
+    if (minP != null) where.price.gte = minP;
+    if (maxP != null) where.price.lte = maxP;
   }
 
   if (amenities) {

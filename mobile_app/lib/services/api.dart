@@ -79,6 +79,28 @@ class Api {
   static Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.parse('$baseUrl$path').replace(queryParameters: query);
 
+  /// Retries transient failures: Render free-tier cold starts and redeploys
+  /// surface as 502/503/504 or hung connections. [mutating] requests still
+  /// retry proxy errors but not 500s (the request may have reached the server).
+  static Future<http.Response> _request(
+    Future<http.Response> Function() send, {
+    bool mutating = false,
+  }) async {
+    const attempts = 3;
+    for (var i = 0; i < attempts; i++) {
+      try {
+        final res = await send().timeout(const Duration(seconds: 60));
+        final retryable = res.statusCode >= 500 && res.statusCode <= 504;
+        final skip = mutating && res.statusCode == 500;
+        if (!retryable || skip || i == attempts - 1) return res;
+      } catch (_) {
+        if (i == attempts - 1) rethrow;
+      }
+      await Future<void>.delayed(Duration(seconds: 2 + i * 3));
+    }
+    throw ApiException('Server unreachable. Please try again.');
+  }
+
   static Future<List<Property>> searchProperties({
     String? city,
     String? category,
@@ -98,7 +120,8 @@ class Api {
     if (maxPrice != null) query['maxPrice'] = '$maxPrice';
     if (beds != null && beds > 0) query['beds'] = '$beds';
 
-    final res = await http.get(_uri('/properties', query), headers: _headers);
+    final res = await _request(
+        () => http.get(_uri('/properties', query), headers: _headers));
     if (res.statusCode != 200) {
       throw ApiException('Failed to load properties (${res.statusCode})');
     }
@@ -110,7 +133,8 @@ class Api {
   }
 
   static Future<Property> getProperty(String id) async {
-    final res = await http.get(_uri('/properties/$id'), headers: _headers);
+    final res = await _request(
+        () => http.get(_uri('/properties/$id'), headers: _headers));
     if (res.statusCode != 200) {
       throw ApiException('Property not found (${res.statusCode})');
     }
@@ -126,7 +150,7 @@ class Api {
   static Future<List<String>> getCities({List<String>? fallback}) async {
     if (_cachedCities != null) return _cachedCities!;
     try {
-      final res = await http.get(_uri('/cities'), headers: _headers);
+      final res = await _request(() => http.get(_uri('/cities'), headers: _headers));
       if (res.statusCode == 200) {
         final list = jsonDecode(res.body) as List;
         final names = list
@@ -151,14 +175,17 @@ class Api {
     String? contact,
     required String message,
   }) async {
-    final res = await http.post(
-      _uri('/support'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        if (name != null && name.isNotEmpty) 'name': name,
-        if (contact != null && contact.isNotEmpty) 'contact': contact,
-        'message': message,
-      }),
+    final res = await _request(
+      () => http.post(
+        _uri('/support'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          if (name != null && name.isNotEmpty) 'name': name,
+          if (contact != null && contact.isNotEmpty) 'contact': contact,
+          'message': message,
+        }),
+      ),
+      mutating: true,
     );
     final data = jsonDecode(res.body);
     if (res.statusCode != 201) {
@@ -170,10 +197,13 @@ class Api {
   // ---------------- Auth ----------------
 
   static Future<Map<String, dynamic>> login(String email, String password) async {
-    final res = await http.post(
-      _uri('/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
+    final res = await _request(
+      () => http.post(
+        _uri('/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email, 'password': password}),
+      ),
+      mutating: true,
     );
     final data = jsonDecode(res.body);
     if (res.statusCode != 200) {
@@ -186,7 +216,8 @@ class Api {
   // ---------------- Admin: properties ----------------
 
   static Future<List<Property>> adminListProperties() async {
-    final res = await http.get(_uri('/properties?limit=200'), headers: _headers);
+    final res = await _request(
+        () => http.get(_uri('/properties?limit=200'), headers: _headers));
     if (res.statusCode != 200) throw ApiException('Failed to load (${res.statusCode})');
     final data = jsonDecode(res.body);
     final list = data is List ? data : (data['properties'] ?? data['data'] ?? []);
@@ -214,7 +245,7 @@ class Api {
         contentType: MediaType('video', ext == 'mov' ? 'quicktime' : ext),
       ));
     }
-    final streamed = await request.send();
+    final streamed = await request.send().timeout(const Duration(minutes: 3));
     final res = await http.Response.fromStream(streamed);
     final data = jsonDecode(res.body);
     if (res.statusCode != 201 && res.statusCode != 200) {
@@ -245,7 +276,7 @@ class Api {
         contentType: MediaType('video', ext == 'mov' ? 'quicktime' : ext),
       ));
     }
-    final streamed = await request.send();
+    final streamed = await request.send().timeout(const Duration(minutes: 3));
     final res = await http.Response.fromStream(streamed);
     final data = jsonDecode(res.body);
     if (res.statusCode != 200) {
@@ -255,26 +286,34 @@ class Api {
   }
 
   static Future<void> deleteProperty(String id) async {
-    final res = await http.delete(_uri('/properties/$id'), headers: _headers);
+    final res = await _request(
+        () => http.delete(_uri('/properties/$id'), headers: _headers),
+        mutating: true);
     if (res.statusCode != 200) {
       throw ApiException('Delete failed (${res.statusCode})');
     }
   }
 
   static Future<void> toggleFeatured(String id, bool featured) async {
-    final res = await http.patch(
-      _uri('/properties/$id/featured'),
-      headers: _headers,
-      body: jsonEncode({'isFeatured': featured}),
+    final res = await _request(
+      () => http.patch(
+        _uri('/properties/$id/featured'),
+        headers: _headers,
+        body: jsonEncode({'isFeatured': featured}),
+      ),
+      mutating: true,
     );
     if (res.statusCode != 200) throw ApiException('Toggle failed (${res.statusCode})');
   }
 
   static Future<void> setStatus(String id, String status) async {
-    final res = await http.patch(
-      _uri('/properties/$id/status'),
-      headers: _headers,
-      body: jsonEncode({'status': status}),
+    final res = await _request(
+      () => http.patch(
+        _uri('/properties/$id/status'),
+        headers: _headers,
+        body: jsonEncode({'status': status}),
+      ),
+      mutating: true,
     );
     if (res.statusCode != 200) throw ApiException('Status update failed (${res.statusCode})');
   }

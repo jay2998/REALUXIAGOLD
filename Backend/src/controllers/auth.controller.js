@@ -42,7 +42,16 @@ const refresh = catchAsync(async (req, res) => {
 
 const listAgents = catchAsync(async (req, res) => {
   const { page = 1, limit = 20, city, q } = req.query;
-  const result = await authService.listAgents({ page: +page, limit: +limit, city, q });
+  const num = (v, d) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : d;
+  };
+  const result = await authService.listAgents({
+    page: num(page, 1),
+    limit: Math.min(num(limit, 20), 100),
+    city,
+    q,
+  });
   res.json(result);
 });
 
