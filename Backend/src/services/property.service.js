@@ -25,21 +25,48 @@ async function searchProperties(reqQuery) {
     return Number.isFinite(n) ? n : null;
   };
 
-  const pageNum = num(page) || 1;
+  // Query params can arrive as objects/arrays (e.g. ?q[x]=1) — only accept strings.
+  const str = (v) => (typeof v === 'string' ? v : null);
+
+  const pageNum = Math.max(Math.floor(num(page) || 1), 1);
   const limitNum = Math.min(Math.max(num(limit) || 20, 1), 100);
   const skip = (pageNum - 1) * limitNum;
   const take = limitNum;
 
+  const VALID_TYPES = ['SALE', 'RENT'];
+  const VALID_CATEGORIES = ['APARTMENT', 'HOUSE', 'PLOT', 'COMMERCIAL'];
+  const VALID_STATUSES = ['AVAILABLE', 'SOLD', 'RENTED'];
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
   const where = {};
-  if (city && city !== 'All Cities') where.city = { contains: city, mode: 'insensitive' };
-  if (type && type !== 'all' && type !== 'All Types') where.type = type.toUpperCase();
-  if (category && category !== 'All Categories') where.category = category.toUpperCase();
+  const cityStr = str(city);
+  if (cityStr && cityStr !== 'All Cities') where.city = { contains: cityStr, mode: 'insensitive' };
+
+  const typeStr = str(type);
+  if (typeStr && typeStr !== 'all' && typeStr !== 'All Types') {
+    const t = typeStr.toUpperCase();
+    if (VALID_TYPES.includes(t)) where.type = t;
+  }
+
+  const categoryStr = str(category);
+  if (categoryStr && categoryStr !== 'All Categories') {
+    const c = categoryStr.toUpperCase();
+    if (VALID_CATEGORIES.includes(c)) where.category = c;
+  }
+
   const bedsNum = num(beds);
   if (bedsNum != null && beds !== 'Any' && beds !== '0') where.beds = { gte: Math.floor(bedsNum) };
   const bathsNum = num(baths);
   if (bathsNum != null && baths !== 'Any' && baths !== '0') where.baths = { gte: Math.floor(bathsNum) };
-  if (status) where.status = status;
-  if (excludeId) where.id = { not: excludeId };
+
+  const statusStr = str(status);
+  if (statusStr) {
+    const s = statusStr.toUpperCase();
+    if (VALID_STATUSES.includes(s)) where.status = s;
+  }
+
+  const excludeIdStr = str(excludeId);
+  if (excludeIdStr && UUID_RE.test(excludeIdStr)) where.id = { not: excludeIdStr };
   if (featured === 'true') where.isFeatured = true;
 
   const minP = num(minPrice);
@@ -50,17 +77,19 @@ async function searchProperties(reqQuery) {
     if (maxP != null) where.price.lte = maxP;
   }
 
-  if (amenities) {
-    const ams = Array.isArray(amenities) ? amenities : amenities.split(',');
-    where.amenities = { hasEvery: ams };
+  const amenitiesStr = str(amenities);
+  if (amenitiesStr) {
+    const ams = amenitiesStr.split(',').map((s) => s.trim()).filter(Boolean);
+    if (ams.length) where.amenities = { hasEvery: ams };
   }
 
-  if (q) {
+  const qStr = str(q);
+  if (qStr) {
     where.OR = [
-      { title: { contains: q, mode: 'insensitive' } },
-      { location: { contains: q, mode: 'insensitive' } },
-      { city: { contains: q, mode: 'insensitive' } },
-      { address: { contains: q, mode: 'insensitive' } },
+      { title: { contains: qStr, mode: 'insensitive' } },
+      { location: { contains: qStr, mode: 'insensitive' } },
+      { city: { contains: qStr, mode: 'insensitive' } },
+      { address: { contains: qStr, mode: 'insensitive' } },
     ];
   }
 
@@ -359,8 +388,12 @@ async function getMine({ user }) {
 }
 
 async function getSaved({ user, query }) {
-  const page = parseInt(query.page) || 1;
-  const limit = parseInt(query.limit) || 20;
+  const num = (v, d) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : d;
+  };
+  const page = num(query.page, 1);
+  const limit = Math.min(num(query.limit, 20), 100);
   const skip = (page - 1) * limit;
   return propertyRepository.getSavedPropertiesByUserId(user.id, { skip, take: limit });
 }

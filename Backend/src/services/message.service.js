@@ -26,15 +26,21 @@ async function createMessage({ user, text, receiverId, io }) {
   return message;
 }
 
+function clampInt(v, d, max) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 1) return d;
+  return Math.min(Math.floor(n), max);
+}
+
 async function getMessages({ userId, query }) {
-  const limit = parseInt(query.limit) || 100;
-  const skip = parseInt(query.skip) || 0;
+  const limit = clampInt(query.limit, 100, 200);
+  const skip = Math.max(Number.isFinite(Number(query.skip)) ? Math.floor(Number(query.skip)) : 0, 0);
   return messageRepository.listMessagesForUser({ userId, limit, skip });
 }
 
 async function getConversation({ userId, otherId, query }) {
-  const limit = parseInt(query.limit) || 50;
-  const skip = parseInt(query.skip) || 0;
+  const limit = clampInt(query.limit, 50, 200);
+  const skip = Math.max(Number.isFinite(Number(query.skip)) ? Math.floor(Number(query.skip)) : 0, 0);
   await messageRepository.markConversationAsRead(userId, otherId);
   return messageRepository.listMessagesByConversation({ userId, otherId, limit, skip });
 }

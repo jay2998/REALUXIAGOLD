@@ -32,9 +32,13 @@ module.exports = (err, req, res, next) => {
     isOperational
   });
 
+  // Never expose internal error details (stack traces, Prisma messages,
+  // file paths) to clients on 5xx — log them server-side only.
+  const clientMessage = isOperational ? message : 'Internal Server Error';
+
   res.status(statusCode).json({
     success: false,
-    error: message,
+    error: clientMessage,
     statusCode,
     requestId: req.requestId,
     ...(process.env.NODE_ENV === 'development' && !isOperational && { stack: err.stack })
