@@ -20,6 +20,15 @@ const getLocalIp = () => {
   return '127.0.0.1';
 };
 
+// Keep the process alive on stray async errors — on Render a crash means
+// ~30-60s of 502s for every user while the instance restarts.
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection:', err);
+});
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
+});
+
 function startServer() {
   const io = new Server({
     cors: {
