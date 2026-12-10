@@ -29,7 +29,8 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _category;
   String _type = 'all'; // all | SALE | RENT
   int _beds = 0;
-  List<String> _cities = Site.majorCities;
+  int? _minPrice;
+  int? _maxPrice;
 
   List<Property> _results = [];
   bool _loading = false;
@@ -41,9 +42,6 @@ class _SearchScreenState extends State<SearchScreen> {
     _city = widget.initialCity;
     _category = widget.initialCategory;
     if (widget.initialType != null) _type = widget.initialType!.toUpperCase();
-    Api.getCities(fallback: Site.majorCities).then((cities) {
-      if (mounted) setState(() => _cities = cities);
-    });
     _search();
   }
 
@@ -64,18 +62,13 @@ class _SearchScreenState extends State<SearchScreen> {
         category: _category,
         type: _type,
         q: _searchCtrl.text.trim().isEmpty ? null : _searchCtrl.text.trim(),
+        beds: _beds,
+        minPrice: _minPrice,
+        maxPrice: _maxPrice,
       );
       if (!mounted) return;
-      // Beds are filtered client-side so 1/2 Bed can be exact matches
-      // while 3+/4+ stay minimums.
-      final filtered = _beds == 0
-          ? results
-          : results.where((p) {
-              if (_beds <= 2) return p.beds == _beds;
-              return p.beds >= _beds;
-            }).toList();
       setState(() {
-        _results = filtered;
+        _results = results;
         _loading = false;
       });
     } catch (e) {
@@ -87,10 +80,31 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
+  void _resetFilters() {
+    setState(() {
+      _searchCtrl.clear();
+      _city = null;
+      _category = null;
+      _type = 'all';
+      _beds = 0;
+      _minPrice = null;
+      _maxPrice = null;
+    });
+    _search();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Search Properties')),
+      appBar: AppBar(
+        title: const Text('Search Properties'),
+        actions: [
+          TextButton(
+            onPressed: _resetFilters,
+            child: const Text('Reset', style: TextStyle(color: AppColors.goldBright, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           // ---- Filters ----
@@ -117,16 +131,18 @@ class _SearchScreenState extends State<SearchScreen> {
                   onSubmitted: (_) => _search(),
                   onChanged: (_) => setState(() {}),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
+
+                // City Filter Chips
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      _chip('All', _city == null, () {
+                      _chip('All Cities', _city == null, () {
                         setState(() => _city = null);
                         _search();
                       }),
-                      ..._cities.map((c) => _chip(
+                      ...Site.majorCities.take(8).map((c) => _chip(
                             c,
                             _city == c,
                             () {
@@ -138,6 +154,8 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
+
+                // Type & Category Chips
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -163,29 +181,58 @@ class _SearchScreenState extends State<SearchScreen> {
                         setState(() => _category = _category == 'Apartment' ? null : 'Apartment');
                         _search();
                       }),
-                      _chip('Plots', _category == 'Plot', () {
-                        setState(() => _category = _category == 'Plot' ? null : 'Plot');
-                        _search();
-                      }),
-                      _chip('Commercial', _category == 'Commercial', () {
-                        setState(() => _category = _category == 'Commercial' ? null : 'Commercial');
-                        _search();
-                      }),
                       const SizedBox(width: 8),
-                      _chip('1 Bed', _beds == 1, () {
-                        setState(() => _beds = _beds == 1 ? 0 : 1);
-                        _search();
-                      }),
-                      _chip('2 Beds', _beds == 2, () {
-                        setState(() => _beds = _beds == 2 ? 0 : 2);
-                        _search();
-                      }),
                       _chip('3+ Beds', _beds == 3, () {
                         setState(() => _beds = _beds == 3 ? 0 : 3);
                         _search();
                       }),
                       _chip('4+ Beds', _beds == 4, () {
                         setState(() => _beds = _beds == 4 ? 0 : 4);
+                        _search();
+                      }),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Price Range Chips (Pakistani Rupees)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _chip('Any Price', _minPrice == null && _maxPrice == null, () {
+                        setState(() {
+                          _minPrice = null;
+                          _maxPrice = null;
+                        });
+                        _search();
+                      }),
+                      _chip('Under 1 Crore', _maxPrice == 10000000 && _minPrice == null, () {
+                        setState(() {
+                          _minPrice = null;
+                          _maxPrice = 10000000;
+                        });
+                        _search();
+                      }),
+                      _chip('1 - 3 Crore', _minPrice == 10000000 && _maxPrice == 30000000, () {
+                        setState(() {
+                          _minPrice = 10000000;
+                          _maxPrice = 30000000;
+                        });
+                        _search();
+                      }),
+                      _chip('3 - 5 Crore', _minPrice == 30000000 && _maxPrice == 50000000, () {
+                        setState(() {
+                          _minPrice = 30000000;
+                          _maxPrice = 50000000;
+                        });
+                        _search();
+                      }),
+                      _chip('5+ Crore', _minPrice == 50000000 && _maxPrice == null, () {
+                        setState(() {
+                          _minPrice = 50000000;
+                          _maxPrice = null;
+                        });
                         _search();
                       }),
                     ],
@@ -212,14 +259,23 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       )
                     : _results.isEmpty
-                        ? const Center(
-                            child: Text('No properties match your filters',
-                                style: TextStyle(color: AppColors.textMuted)),
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.search_off_rounded, size: 48, color: AppColors.textMuted),
+                                const SizedBox(height: 12),
+                                const Text('No properties match your filters',
+                                    style: TextStyle(color: AppColors.textMuted, fontSize: 14)),
+                                const SizedBox(height: 8),
+                                OutlinedButton(onPressed: _resetFilters, child: const Text('Reset All Filters')),
+                              ],
+                            ),
                           )
                         : RefreshIndicator(
                             onRefresh: _search,
                             child: ListView.builder(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              padding: const EdgeInsets.only(top: 8, bottom: 90),
                               itemCount: _results.length,
                               itemBuilder: (_, i) => PropertyCard(
                                 property: _results[i],

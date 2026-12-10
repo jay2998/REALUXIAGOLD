@@ -1,12 +1,12 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import '../screens/admin_cities_screen.dart';
-import '../screens/admin_messages_screen.dart';
 import '../services/api.dart';
 import '../theme.dart';
 
 class AdminDrawer extends StatelessWidget {
   final VoidCallback onAddProperty;
+  final VoidCallback onOpenMessages;
+  final VoidCallback onOpenCities;
   final VoidCallback onRefresh;
   final VoidCallback onLogout;
   final ValueChanged<String?>? onFilterStatus;
@@ -15,6 +15,8 @@ class AdminDrawer extends StatelessWidget {
   const AdminDrawer({
     super.key,
     required this.onAddProperty,
+    required this.onOpenMessages,
+    required this.onOpenCities,
     required this.onRefresh,
     required this.onLogout,
     this.onFilterStatus,
@@ -124,39 +126,30 @@ class AdminDrawer extends StatelessWidget {
                   },
                 ),
                 ListTile(
+                  leading: const Icon(Icons.forum_outlined, color: AppColors.goldDark),
+                  title: const Text('Customer Direct Messages',
+                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy800)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    onOpenMessages();
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.location_city_outlined, color: AppColors.teal),
+                  title: const Text('Manage Top Cities',
+                      style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy800)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    onOpenCities();
+                  },
+                ),
+                ListTile(
                   leading: const Icon(Icons.add_circle_outline, color: AppColors.goldDark),
                   title: const Text('Add New Property',
                       style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.goldDark)),
                   onTap: () {
                     Navigator.pop(context);
                     onAddProperty();
-                  },
-                ),
-
-                ListTile(
-                  leading: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.green),
-                  title: const Text('Customer Messages',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: const Text('In-app messages from the customer app',
-                      style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AdminMessagesScreen()),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.location_city_outlined, color: AppColors.navy800),
-                  title: const Text('Manage Cities',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: const Text('Top cities shown in the customer app',
-                      style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AdminCitiesScreen()),
-                    );
                   },
                 ),
 

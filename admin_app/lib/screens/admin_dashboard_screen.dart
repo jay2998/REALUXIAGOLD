@@ -5,8 +5,10 @@ import '../models/property.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/admin_drawer.dart';
+import '../widgets/admin_analytics_card.dart';
 import 'admin_property_form_screen.dart';
-import 'admin_screen.dart';
+import 'admin_messages_screen.dart';
+import 'admin_cities_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -60,9 +62,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Future<void> _logout() async {
     await Api.clearSession();
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const AdminScreen()),
-    );
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() {});
   }
 
   Future<void> _toggleFeatured(Property p) async {
@@ -123,6 +124,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     if (saved == true) _load();
   }
 
+  void _openMessages() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const AdminMessagesScreen()),
+    );
+  }
+
+  void _openCities() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const AdminCitiesScreen()),
+    );
+  }
+
   List<Property> get _filteredProperties {
     return _properties.where((p) {
       if (_statusFilter != null && p.status != _statusFilter) return false;
@@ -147,6 +160,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return Scaffold(
       drawer: AdminDrawer(
         onAddProperty: () => _openForm(),
+        onOpenMessages: _openMessages,
+        onOpenCities: _openCities,
         onRefresh: _load,
         onLogout: _logout,
         onFilterStatus: (s) => setState(() => _statusFilter = s),
@@ -189,9 +204,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             const SizedBox(height: 2),
             const Text(
-              'Welcome, Admin',
+              'Elevating every address.',
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.gold,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.4,
@@ -200,6 +215,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.forum_outlined, color: AppColors.goldBright),
+            onPressed: _openMessages,
+            tooltip: 'Direct Customer Messages',
+          ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: _load, tooltip: 'Refresh'),
           IconButton(icon: const Icon(Icons.logout), onPressed: _logout, tooltip: 'Logout'),
           const SizedBox(width: 4),
@@ -232,6 +252,59 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
                     children: [
+                      // ---- Analytics Overview ----
+                      AdminAnalyticsCard(properties: _properties),
+                      const SizedBox(height: 14),
+
+                      // ---- Messages Quick Access Banner ----
+                      Card(
+                        color: AppColors.navy800,
+                        child: InkWell(
+                          onTap: _openMessages,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.gold,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.forum_rounded,
+                                      color: AppColors.navy900, size: 22),
+                                ),
+                                const SizedBox(width: 12),
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Customer Direct Messages',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      SizedBox(height: 2),
+                                      Text(
+                                        'Read & respond to customer questions in real time',
+                                        style: TextStyle(
+                                            color: Color(0xFFCBD5E1), fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.chevron_right, color: AppColors.gold),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
                       // ---- Stats ----
                       Row(
                         children: [

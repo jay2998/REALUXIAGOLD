@@ -98,3 +98,73 @@ ThemeData buildAppTheme() {
     ),
   );
 }
+
+ThemeData buildDarkAppTheme() {
+  final base = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    colorScheme: ColorScheme.fromSeed(
+      brightness: Brightness.dark,
+      seedColor: AppColors.gold,
+      primary: AppColors.gold,
+      secondary: AppColors.goldBright,
+      surface: AppColors.navy900,
+    ),
+    scaffoldBackgroundColor: AppColors.navy900,
+  );
+
+  return base.copyWith(
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AppColors.navy800,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      centerTitle: false,
+      toolbarHeight: 76,
+      iconTheme: IconThemeData(color: Colors.white, size: 24),
+    ),
+    cardTheme: CardThemeData(
+      color: AppColors.navy800,
+      elevation: 4,
+      shadowColor: Colors.black.withValues(alpha: 0.3),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: AppColors.gold.withValues(alpha: 0.2)),
+      ),
+    ),
+    drawerTheme: const DrawerThemeData(
+      backgroundColor: AppColors.navy900,
+      elevation: 16,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.navy800,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: AppColors.gold.withValues(alpha: 0.3)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: AppColors.gold.withValues(alpha: 0.3)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.gold,
+        foregroundColor: AppColors.navy900,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+      ),
+    ),
+    textTheme: base.textTheme.apply(
+      bodyColor: Colors.white,
+      displayColor: Colors.white,
+    ),
+  );
+}

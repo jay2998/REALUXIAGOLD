@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../config.dart';
 import '../models/property.dart';
+import '../services/compare_service.dart';
 import '../services/favorites_service.dart';
 import '../theme.dart';
 
@@ -25,6 +26,7 @@ class _PropertyCardState extends State<PropertyCard> {
         : property.fallbackImage;
     final hasVideo = property.videoUrls.isNotEmpty;
     final isFav = FavoritesService.instance.isFavorite(property.id);
+    final isComparing = CompareService.instance.isComparing(property.id);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -72,7 +74,7 @@ class _PropertyCardState extends State<PropertyCard> {
                   ),
                 ),
 
-                // Featured & Favorite Actions
+                // Featured, Favorite & Compare Actions
                 Positioned(
                   top: 8,
                   right: 8,
@@ -93,6 +95,32 @@ class _PropertyCardState extends State<PropertyCard> {
                           ),
                         ),
                       const SizedBox(width: 6),
+                      // Compare Button
+                      GestureDetector(
+                        onTap: () {
+                          final added = CompareService.instance.toggleCompare(property);
+                          setState(() {});
+                          if (!added && !CompareService.instance.isComparing(property.id)) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Maximum 3 properties can be compared')),
+                            );
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: isComparing ? AppColors.gold : Colors.black54,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.compare_arrows_rounded,
+                            color: isComparing ? AppColors.navy900 : Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      // Favorite Button
                       GestureDetector(
                         onTap: () {
                           setState(() {
@@ -194,7 +222,8 @@ class _PropertyCardState extends State<PropertyCard> {
                         _Spec(Icons.bathtub_outlined, '${property.baths} Baths'),
                       if (property.size != null && property.size!.isNotEmpty)
                         _Spec(Icons.straighten, property.size!),
-                      _Spec(Icons.category_outlined, property.categoryLabel),
+                      _Spec(Icons.category_outlined,
+                          property.isHouse ? 'House' : 'Apartment'),
                     ],
                   ),
                 ],

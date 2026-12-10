@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../theme.dart';
 import '../widgets/whatsapp_logo.dart';
-import 'message_admin_screen.dart';
+import 'customer_chat_screen.dart';
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -12,15 +12,13 @@ class HelpScreen extends StatelessWidget {
   static const _faqs = [
     (
       'How do I enquire about a property?',
-      'Open any property listing and tap "Enquire on WhatsApp" or "Enquire via Email". '
-          'Your message reaches our team directly with the property details included.'
+      'Open any property listing and tap "Enquire on WhatsApp" or "Enquire via Email", or use our In-App Direct Chat to talk with our team.'
     ),
     (
       'What kinds of properties do you list?',
-      'We list apartments, houses, plots and commercial properties for sale '
-          '(purchase) and for rent across major Pakistani cities — Lahore, '
-          'Islamabad, Karachi, Rawalpindi, Gujranwala, Faisalabad, Multan, '
-          'Peshawar, Sialkot, Quetta and more.'
+      'We list apartments and houses for sale (purchase) and for rent across major '
+          'Pakistani cities — Lahore, Islamabad, Karachi, Rawalpindi, Gujranwala, '
+          'Faisalabad, Multan, Peshawar, Sialkot and Quetta.'
     ),
     (
       'How are property sizes measured?',
@@ -41,10 +39,83 @@ class HelpScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
+          // ---- In-App Direct Chat Banner ----
+          Card(
+            color: AppColors.navy800,
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const CustomerChatScreen()),
+                );
+              },
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: const BoxDecoration(
+                        color: AppColors.gold,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.forum_rounded,
+                          color: AppColors.navy900, size: 26),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'In-App Direct Chat',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              SizedBox(width: 6),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Color(0xFF25D366),
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                ),
+                                child: Text(
+                                  'LIVE',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w900),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Chat 1-to-1 directly with our Admin team inside the app for instant responses.',
+                            style: TextStyle(
+                                color: Color(0xFFCBD5E1), fontSize: 12.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.gold),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // ---- Contact cards ----
           _ContactCard(
             customIcon: const WhatsAppIcon(size: 22, color: Color(0xFF25D366)),
-            title: 'WhatsApp',
+            title: 'WhatsApp Support',
             subtitle: Site.whatsappDisplay,
             color: const Color(0xFF25D366),
             onTap: () => launchUrl(Uri.parse(Site.whatsappLink()),
@@ -64,15 +135,6 @@ class HelpScreen extends StatelessWidget {
             color: AppColors.teal,
             onTap: () => launchUrl(Uri.parse('tel:+${Site.whatsappNumber}')),
           ),
-          _ContactCard(
-            icon: Icons.chat_bubble_outline_rounded,
-            title: 'Message Admin',
-            subtitle: 'Send a message in-app — no personal details needed',
-            color: AppColors.navy800,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const MessageAdminScreen()),
-            ),
-          ),
 
           const SizedBox(height: 24),
 
@@ -88,13 +150,11 @@ class HelpScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.handshake_outlined, color: AppColors.gold, size: 22),
                       SizedBox(width: 8),
-                      Flexible(
-                        child: Text('For Property Dealers & Owners',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800)),
-                      ),
+                      Text('For Property Dealers & Owners',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800)),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -147,21 +207,6 @@ class HelpScreen extends StatelessWidget {
                             fontSize: 13.5, height: 1.6, color: AppColors.textMuted)),
                   ),
                 ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => launchUrl(Uri.parse(Site.whatsappLink()),
-                  mode: LaunchMode.externalApplication),
-              icon: const WhatsAppIcon(size: 18, color: Colors.white),
-              label: const Text('Chat on WhatsApp'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF25D366),
-                foregroundColor: Colors.white,
               ),
             ),
           ),

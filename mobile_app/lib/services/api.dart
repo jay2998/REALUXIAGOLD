@@ -6,9 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/property.dart';
 
 /// Thin wrapper around the REALUXIA GOLD REST API.
-///
-/// Point it at your backend with:
-///   flutter run --dart-define=API_BASE_URL=http://192.168.1.10:5002/api  # optional override; defaults to the live Render API
 class Api {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
@@ -23,7 +20,6 @@ class Api {
   static bool get isLoggedIn => _token != null;
   static bool get isAdmin => (_user?['role']?.toString().toUpperCase() ?? '') == 'ADMIN';
 
-  /// Access tokens expire after 24h; drop stale tokens on startup.
   static bool _tokenExpired(String token) {
     try {
       final parts = token.split('.');
@@ -79,9 +75,6 @@ class Api {
   static Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.parse('$baseUrl$path').replace(queryParameters: query);
 
-  /// Retries transient failures: Render free-tier cold starts and redeploys
-  /// surface as 502/503/504 or hung connections. [mutating] requests still
-  /// retry proxy errors but not 500s (the request may have reached the server).
   static Future<http.Response> _request(
     Future<http.Response> Function() send, {
     bool mutating = false,
@@ -141,36 +134,10 @@ class Api {
     return Property.fromJson(Map<String, dynamic>.from(jsonDecode(res.body) as Map));
   }
 
-  // ---------------- Cities ----------------
+  // ---------------- Support & Direct Chat ----------------
 
-  static List<String>? _cachedCities;
-
-  /// City names managed by the admin. Cached per session; falls back to
-  /// [fallback] (defaults) when the API is unreachable.
-  static Future<List<String>> getCities({List<String>? fallback}) async {
-    if (_cachedCities != null) return _cachedCities!;
-    try {
-      final res = await _request(() => http.get(_uri('/cities'), headers: _headers));
-      if (res.statusCode == 200) {
-        final list = jsonDecode(res.body) as List;
-        final names = list
-            .map((e) => (e as Map)['name']?.toString() ?? '')
-            .where((n) => n.isNotEmpty)
-            .toList();
-        if (names.isNotEmpty) {
-          _cachedCities = names;
-          return names;
-        }
-      }
-    } catch (_) {}
-    return fallback ?? const [];
-  }
-
-  // ---------------- Support messages ----------------
-
-  /// Send an anonymous message to the admin team.
-  /// Returns the message id so the reply can be checked later.
-  static Future<String> sendSupportMessage({
+  /// Create a new 1-to-1 support chat thread with the admin team.
+  static Future<Map<String, dynamic>> sendSupportMessage({
     String? name,
     String? contact,
     required String message,
@@ -191,7 +158,57 @@ class Api {
     if (res.statusCode != 201) {
       throw ApiException(data['message']?.toString() ?? 'Failed to send (${res.statusCode})');
     }
-    return data['id']?.toString() ?? '';
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  /// Get the full 1-to-1 conversation history for a support thread.
+  static Future<Map<String, dynamic>> getSupportThread(String threadId) async {
+    final res = await _request(
+        () => http.get(_uri('/support/$threadId'), headers: _headers));
+    if (res.statusCode != 200) {
+      throw ApiException('Failed to load chat (${res.statusCode})');
+    }
+    return Map<String, dynamic>.from(jsonDecode(res.body) as Map);
+  }
+
+  /// Send a follow-up reply in an active chat thread.
+  static Future<Map<String, dynamic>> sendSupportReply(String threadId, String text) async {
+    final res = await _request(
+      () => http.post(
+        _uri('/support/$threadId/reply'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'text': text}),
+      ),
+      mutating: true,
+    );
+    final data = jsonDecode(res.body);
+    if (res.statusCode != 200) {
+      throw ApiException(data['message']?.toString() ?? 'Failed to send reply (${res.statusCode})');
+    }
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  // ---------------- Cities ----------------
+
+  static List<String>? _cachedCities;
+
+  static Future<List<String>> getCities({List<String>? fallback}) async {
+    if (_cachedCities != null) return _cachedCities!;
+    try {
+      final res = await _request(() => http.get(_uri('/cities'), headers: _headers));
+      if (res.statusCode == 200) {
+        final list = jsonDecode(res.body) as List;
+        final names = list
+            .map((e) => (e as Map)['name']?.toString() ?? '')
+            .where((n) => n.isNotEmpty)
+            .toList();
+        if (names.isNotEmpty) {
+          _cachedCities = names;
+          return names;
+        }
+      }
+    } catch (_) {}
+    return fallback ?? const [];
   }
 
   // ---------------- Auth ----------------

@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'config.dart';
 import 'services/api.dart';
 import 'services/favorites_service.dart';
+import 'services/theme_service.dart';
 import 'theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/search_screen.dart';
@@ -16,11 +17,33 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Api.init();
   await FavoritesService.instance.init();
+  await ThemeService.instance.init();
   runApp(const RealuxiaApp());
 }
 
-class RealuxiaApp extends StatelessWidget {
+class RealuxiaApp extends StatefulWidget {
   const RealuxiaApp({super.key});
+
+  @override
+  State<RealuxiaApp> createState() => _RealuxiaAppState();
+}
+
+class _RealuxiaAppState extends State<RealuxiaApp> {
+  @override
+  void initState() {
+    super.initState();
+    ThemeService.instance.addListener(_onThemeChanged);
+  }
+
+  @override
+  void dispose() {
+    ThemeService.instance.removeListener(_onThemeChanged);
+    super.dispose();
+  }
+
+  void _onThemeChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +51,8 @@ class RealuxiaApp extends StatelessWidget {
       title: 'REALUXIA GOLD',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      darkTheme: buildDarkAppTheme(),
+      themeMode: ThemeService.instance.themeMode,
       home: const MainShell(),
     );
   }
@@ -127,7 +152,6 @@ class _MainShellState extends State<MainShell> {
       ),
     );
   }
-
 }
 
 class _NavItem extends StatefulWidget {
@@ -188,7 +212,6 @@ class _NavItemState extends State<_NavItem>
       child: AnimatedBuilder(
         animation: _dip,
         builder: (context, child) {
-          // Dip down on press, spring back on release
           final dy = _dip.value < 0.45 ? _offset.value : _offsetBack.value;
           return Transform.translate(
             offset: Offset(0, dy),

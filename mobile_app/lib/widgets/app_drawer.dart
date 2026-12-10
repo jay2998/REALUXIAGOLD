@@ -2,15 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
-import '../services/api.dart';
+import '../services/theme_service.dart';
 import '../theme.dart';
-import '../screens/about_screen.dart';
-import '../screens/message_admin_screen.dart';
 import '../screens/search_screen.dart';
+import '../screens/customer_chat_screen.dart';
+import '../screens/property_compare_screen.dart';
 import '../widgets/whatsapp_logo.dart';
-
-/// Key for the root Scaffold in main.dart so tab screens can open the drawer.
-final appScaffoldKey = GlobalKey<ScaffoldState>();
 
 class AppDrawer extends StatelessWidget {
   final int currentIndex;
@@ -35,6 +32,20 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
+  void _openChat(BuildContext context) {
+    Navigator.pop(context);
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const CustomerChatScreen()),
+    );
+  }
+
+  void _openCompare(BuildContext context) {
+    Navigator.pop(context);
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const PropertyCompareScreen()),
+    );
+  }
+
   void _openWhatsApp() {
     launchUrl(
       Uri.parse(Site.whatsappLink()),
@@ -48,6 +59,8 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeService.instance.isDarkMode;
+
     return Drawer(
       child: Column(
         children: [
@@ -75,7 +88,7 @@ class AppDrawer extends StatelessWidget {
                   children: [
                     Image.asset(
                       'assets/images/realuxia_logo.png',
-                      height: 64,
+                      height: 42,
                       fit: BoxFit.contain,
                     ),
                     Container(
@@ -107,6 +120,23 @@ class AppDrawer extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.stars_rounded, color: AppColors.gold, size: 16),
+                      SizedBox(width: 6),
+                      Text(
+                        'Pakistan Premium Real Estate',
+                        style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -144,6 +174,16 @@ class AppDrawer extends StatelessWidget {
                   },
                 ),
                 _DrawerItem(
+                  iconWidget: const Icon(Icons.compare_arrows_rounded, size: 22, color: AppColors.teal),
+                  label: 'Compare Properties',
+                  onTap: () => _openCompare(context),
+                ),
+                _DrawerItem(
+                  iconWidget: const Icon(Icons.forum_rounded, size: 22, color: AppColors.goldDark),
+                  label: 'In-App Direct Chat',
+                  onTap: () => _openChat(context),
+                ),
+                _DrawerItem(
                   iconWidget: const Icon(Icons.support_agent_rounded, size: 22, color: AppColors.navy700),
                   label: 'Help & Support',
                   isSelected: currentIndex == 3,
@@ -152,15 +192,29 @@ class AppDrawer extends StatelessWidget {
                     onSelectTab?.call(3);
                   },
                 ),
-                _DrawerItem(
-                  iconWidget: const Icon(Icons.info_outline_rounded, size: 22, color: AppColors.navy700),
-                  label: 'About Us',
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AboutScreen()),
-                    );
-                  },
+
+                const Divider(indent: 16, endIndent: 16, height: 24, color: AppColors.borderLight),
+
+                const _HeaderLabel('PREFERENCES'),
+                ListTile(
+                  dense: true,
+                  leading: Icon(
+                    isDark ? Icons.dark_mode : Icons.light_mode,
+                    color: AppColors.goldDark,
+                    size: 22,
+                  ),
+                  title: Text(
+                    isDark ? 'Midnight Luxury Dark Mode' : 'Light Mode',
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+                  ),
+                  trailing: Switch(
+                    value: isDark,
+                    activeTrackColor: AppColors.gold,
+                    activeThumbColor: AppColors.navy900,
+                    onChanged: (_) {
+                      ThemeService.instance.toggleTheme();
+                    },
+                  ),
                 ),
 
                 const Divider(indent: 16, endIndent: 16, height: 24, color: AppColors.borderLight),
@@ -177,16 +231,6 @@ class AppDrawer extends StatelessWidget {
                   onTap: () => _openSearch(context, category: 'Apartment'),
                 ),
                 _DrawerItem(
-                  iconWidget: const Icon(Icons.landscape_outlined, size: 22, color: AppColors.navy700),
-                  label: 'Plots',
-                  onTap: () => _openSearch(context, category: 'Plot'),
-                ),
-                _DrawerItem(
-                  iconWidget: const Icon(Icons.business_outlined, size: 22, color: AppColors.navy700),
-                  label: 'Commercial',
-                  onTap: () => _openSearch(context, category: 'Commercial'),
-                ),
-                _DrawerItem(
                   iconWidget: const Icon(Icons.sell_outlined, size: 22, color: AppColors.navy700),
                   label: 'For Sale',
                   onTap: () => _openSearch(context, type: 'SALE'),
@@ -200,16 +244,12 @@ class AppDrawer extends StatelessWidget {
                 const Divider(indent: 16, endIndent: 16, height: 24, color: AppColors.borderLight),
 
                 const _HeaderLabel('TOP CITIES'),
-                FutureBuilder<List<String>>(
-                  future: Api.getCities(fallback: Site.majorCities),
-                  builder: (context, snap) {
-                    final cities = snap.data ?? Site.majorCities;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: cities.take(5).map((city) {
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: Site.majorCities.take(6).map((city) {
                       return InkWell(
                         onTap: () => _openSearch(context, city: city),
                         borderRadius: BorderRadius.circular(12),
@@ -230,10 +270,8 @@ class AppDrawer extends StatelessWidget {
                           ),
                         ),
                       );
-                        }).toList(),
-                      ),
-                    );
-                  },
+                    }).toList(),
+                  ),
                 ),
 
                 const Divider(indent: 16, endIndent: 16, height: 24, color: AppColors.borderLight),
@@ -249,16 +287,6 @@ class AppDrawer extends StatelessWidget {
                   label: 'Email Us',
                   onTap: _openEmail,
                 ),
-                _DrawerItem(
-                  iconWidget: const Icon(Icons.chat_bubble_outline_rounded, size: 22, color: AppColors.navy700),
-                  label: 'Message Admin',
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const MessageAdminScreen()),
-                    );
-                  },
-                ),
               ],
             ),
           ),
@@ -267,11 +295,11 @@ class AppDrawer extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             color: const Color(0xFFF1EFE8),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.shield_outlined, size: 18, color: AppColors.goldDark),
-                SizedBox(width: 8),
-                Expanded(
+                const Icon(Icons.shield_outlined, size: 18, color: AppColors.goldDark),
+                const SizedBox(width: 8),
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

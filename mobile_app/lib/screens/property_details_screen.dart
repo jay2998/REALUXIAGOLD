@@ -6,7 +6,9 @@ import 'package:video_player/video_player.dart';
 import '../config.dart';
 import '../models/property.dart';
 import '../services/api.dart';
+import '../services/compare_service.dart';
 import '../theme.dart';
+import '../widgets/mortgage_calculator.dart';
 import '../widgets/whatsapp_logo.dart';
 
 class PropertyDetailsScreen extends StatefulWidget {
@@ -59,11 +61,46 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     launchUrl(Uri.parse('mailto:${Site.email}?subject=$subject&body=$body'));
   }
 
+  void _openGoogleMaps() {
+    final query = Uri.encodeComponent('${_property.location}, ${_property.city}, Pakistan');
+    launchUrl(
+      Uri.parse('https://www.google.com/maps/search/?api=1&query=$query'),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
+  void _shareBrochure() {
+    final text = Uri.encodeComponent(
+      '🏡 *REALUXIA GOLD PROPERTY BROCHURE*\n\n'
+      '📌 *Title*: ${_property.title}\n'
+      '💰 *Price*: ${Site.formatPrice(_property.price)}\n'
+      '📍 *Location*: ${_property.location}, ${_property.city}\n'
+      '📐 *Size*: ${_property.size ?? 'N/A'}\n'
+      '🛏️ *Beds*: ${_property.beds} | 🛁 *Baths*: ${_property.baths}\n'
+      '✨ *Type*: ${_property.isSale ? 'For Sale' : 'For Rent'}\n\n'
+      '💬 *Contact Realuxia Gold*: https://wa.me/${Site.whatsappNumber}',
+    );
+    launchUrl(
+      Uri.parse('https://wa.me/?text=$text'),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
+  void _openCalculator() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => MortgageCalculatorSheet(initialPrice: _property.price),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final photos = _property.photoUrls;
     final videos = _property.videoUrls;
     final gallery = photos.isNotEmpty ? photos : [_property.fallbackImage];
+    final isComparing = CompareService.instance.isComparing(_property.id);
 
     return Scaffold(
       body: CustomScrollView(
@@ -73,6 +110,24 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
             expandedHeight: 280,
             pinned: true,
             backgroundColor: AppColors.navy800,
+            actions: [
+              IconButton(
+                icon: Icon(
+                  Icons.compare_arrows_rounded,
+                  color: isComparing ? AppColors.goldBright : Colors.white,
+                ),
+                onPressed: () {
+                  CompareService.instance.toggleCompare(_property);
+                  setState(() {});
+                },
+                tooltip: 'Compare Property',
+              ),
+              IconButton(
+                icon: const Icon(Icons.share_outlined, color: Colors.white),
+                onPressed: _shareBrochure,
+                tooltip: 'Share Brochure',
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: Stack(
                 fit: StackFit.expand,
@@ -184,6 +239,38 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   _SpecsCard(property: _property),
                   const SizedBox(height: 16),
 
+                  // ---- Interactive Map & Financial Calculator Action Cards ----
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _openGoogleMaps,
+                          icon: const Icon(Icons.map_outlined, size: 18),
+                          label: const Text('Open Map', style: TextStyle(fontSize: 12.5)),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.navy800,
+                            side: const BorderSide(color: AppColors.borderLight),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: _openCalculator,
+                          icon: const Icon(Icons.calculate_outlined, size: 18),
+                          label: const Text('Installment Calc', style: TextStyle(fontSize: 12.5)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.navy800,
+                            foregroundColor: AppColors.goldBright,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
                   // ---- Videos ----
                   if (videos.isNotEmpty) ...[
                     _SectionTitle('Property Video${videos.length > 1 ? 's' : ''}'),
@@ -280,10 +367,9 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          Column(
+                          Row(
                             children: [
-                              SizedBox(
-                                width: double.infinity,
+                              Expanded(
                                 child: ElevatedButton.icon(
                                   onPressed: _openWhatsApp,
                                   icon: const WhatsAppIcon(size: 18, color: Colors.white),
@@ -294,9 +380,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                              SizedBox(
-                                width: double.infinity,
+                              const SizedBox(width: 10),
+                              Expanded(
                                 child: OutlinedButton.icon(
                                   onPressed: _openEmail,
                                   icon: const Icon(Icons.email_outlined, size: 18),
@@ -335,8 +420,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _openWhatsApp,
                   icon: const WhatsAppIcon(size: 18, color: Colors.white),
-                  label: const Text('Enquire on WhatsApp',
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  label: const Text('Enquire on WhatsApp'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF25D366),
                     foregroundColor: Colors.white,
@@ -394,9 +478,7 @@ class _SpecsCard extends StatelessWidget {
               Icon(icon, color: AppColors.goldDark, size: 22),
               const SizedBox(height: 6),
               Text(value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
               Text(label,
                   style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
             ],
@@ -411,15 +493,12 @@ class _SpecsCard extends StatelessWidget {
         child: Row(
           children: [
             spec(Icons.king_bed_outlined, 'Beds', '${property.beds}'),
-            const SizedBox(width: 8),
             spec(Icons.bathtub_outlined, 'Baths', '${property.baths}'),
-            const SizedBox(width: 8),
             spec(Icons.straighten, 'Area', property.size ?? '—'),
-            const SizedBox(width: 8),
             spec(
               Icons.category_outlined,
               'Type',
-              property.categoryLabel,
+              property.isHouse ? 'House' : 'Apartment',
             ),
           ],
         ),
