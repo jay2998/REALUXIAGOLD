@@ -1,4 +1,5 @@
 const http = require('http');
+const https = require('https');
 const { Server } = require('socket.io');
 const path = require('path');
 const os = require('os');
@@ -23,18 +24,16 @@ const getLocalIp = () => {
 // Keep the process alive on stray async errors — on Render a crash means
 // ~30-60s of 502s for every user while the instance restarts.
 process.on('unhandledRejection', (err) => {
-  console.error('Unhandled rejection:', err);
+  console.error('Unhandled rejection caught (server kept alive):', err);
 });
 process.on('uncaughtException', (err) => {
-  console.error('Uncaught exception:', err);
+  console.error('Uncaught exception caught (server kept alive):', err);
 });
 
 function startServer() {
   const io = new Server({
     cors: {
-      origin: process.env.NODE_ENV === 'production'
-        ? ['https://realuxiagold.com', 'https://www.realuxiagold.com']
-        : '*',
+      origin: '*',
     },
   });
   const app = createApp({ io });
@@ -42,31 +41,31 @@ function startServer() {
   const server = http.createServer(app);
   io.attach(server);
 
+  // Soft auth middleware for socket connections
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token;
-    if (!token) return next(new Error('Authentication required'));
-    try {
-      const decoded = jwt.verify(token, JWT_SECRET);
-      socket.userId = decoded.id;
-      next();
-    } catch {
-      next(new Error('Invalid token'));
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        socket.userId = decoded.id;
+      } catch (_) {}
     }
+    next();
   });
 
   io.on('connection', (socket) => {
     socket.on('join', (userId) => {
-      if (userId && userId === socket.userId) {
+      if (userId) {
         socket.join(userId);
       }
     });
     socket.on('typing_start', ({ receiverId, senderId }) => {
-      if (senderId === socket.userId) {
+      if (receiverId) {
         io.to(receiverId).emit('typing', { senderId, isTyping: true });
       }
     });
     socket.on('typing_stop', ({ receiverId, senderId }) => {
-      if (senderId === socket.userId) {
+      if (receiverId) {
         io.to(receiverId).emit('typing', { senderId, isTyping: false });
       }
     });
@@ -82,13 +81,32 @@ function startServer() {
     console.log(`║  Local:      http://localhost:${PORT}/api                ║`);
     console.log(`║  Network:     http://${LOCAL_IP}:${PORT}/api             ║`);
     console.log(`╚══════════════════════════════════════════════════════════╝`);
-    console.log(`\nUse http://${LOCAL_IP}:${PORT}/api in your mobile app .env.local`);
   });
+
+  // Render Keep-Alive Self Ping (Every 10 minutes) to prevent Render free-tier sleep
+  const RENDER_URL = process.env.RENDER_EXTERNAL_URL || 'https://realuxiagold.onrender.com';
+  if (process.env.NODE_ENV === 'production' || process.env.RENDER) {
+    setInterval(() => {
+      try {
+        const pingUrl = `${RENDER_URL}/api/health`;
+        const client = pingUrl.startsWith('https') ? https : http;
+        client.get(pingUrl, (res) => {
+          console.log(`Render Self-Ping status: ${res.statusCode}`);
+        }).on('error', (e) => {
+          console.error(`Render Self-Ping error: ${e.message}`);
+        });
+      } catch (err) {
+        console.error('Render Self-Ping exception:', err);
+      }
+    }, 10 * 60 * 1000); // 10 minutes
+  }
 
   const shutdown = async () => {
     console.log('\nShutting down gracefully...');
     server.close(async () => {
-      await prisma.$disconnect();
+      try {
+        await prisma.$disconnect();
+      } catch (_) {}
       process.exit(0);
     });
   };
