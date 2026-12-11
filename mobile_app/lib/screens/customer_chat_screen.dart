@@ -164,7 +164,7 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
     _replyCtrl.clear();
     setState(() {
       _messages.add({
-        'id': 'temp-${Date.now()}',
+        'id': 'temp-${DateTime.now().millisecondsSinceEpoch}',
         'sender': 'CUSTOMER',
         'text': text,
         'createdAt': DateTime.now().toIso8601String(),

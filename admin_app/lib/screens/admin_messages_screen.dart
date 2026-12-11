@@ -332,7 +332,7 @@ class _AdminChatDetailScreenState extends State<AdminChatDetailScreen> {
       if (text.isNotEmpty) {
         setState(() {
           _thread.add({
-            'id': 'admin-${Date.now()}',
+            'id': 'admin-${DateTime.now().millisecondsSinceEpoch}',
             'sender': 'ADMIN',
             'text': text,
             'createdAt': DateTime.now().toIso8601String(),
@@ -346,7 +346,9 @@ class _AdminChatDetailScreenState extends State<AdminChatDetailScreen> {
 
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }

@@ -9,6 +9,9 @@ import '../screens/customer_chat_screen.dart';
 import '../screens/property_compare_screen.dart';
 import '../widgets/whatsapp_logo.dart';
 
+/// Key for the root Scaffold in main.dart so tab screens can open the drawer.
+final appScaffoldKey = GlobalKey<ScaffoldState>();
+
 class AppDrawer extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int>? onSelectTab;

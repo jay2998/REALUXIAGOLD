@@ -63,13 +63,13 @@ class HelpScreen extends StatelessWidget {
                           color: AppColors.navy900, size: 26),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Text(
+                              const Text(
                                 'In-App Direct Chat',
                                 style: TextStyle(
                                   color: Colors.white,
@@ -77,15 +77,15 @@ class HelpScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Container(
-                                padding: EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                   color: Color(0xFF25D366),
                                   borderRadius: BorderRadius.all(Radius.circular(8)),
                                 ),
-                                child: Text(
+                                child: const Text(
                                   'LIVE',
                                   style: TextStyle(
                                       color: Colors.white,
@@ -95,8 +95,8 @@ class HelpScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(height: 4),
-                          Text(
+                          const SizedBox(height: 4),
+                          const Text(
                             'Chat 1-to-1 directly with our Admin team inside the app for instant responses.',
                             style: TextStyle(
                                 color: Color(0xFFCBD5E1), fontSize: 12.5),
