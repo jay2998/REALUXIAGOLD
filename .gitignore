@@ -9,4 +9,5 @@ config.bat
 .neon
 
 # Local env files
+.env.local
 .env.*.local
