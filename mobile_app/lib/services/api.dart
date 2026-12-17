@@ -18,7 +18,8 @@ class Api {
   static String? get token => _token;
   static Map<String, dynamic>? get user => _user;
   static bool get isLoggedIn => _token != null;
-  static bool get isAdmin => (_user?['role']?.toString().toUpperCase() ?? '') == 'ADMIN';
+  static bool get isAdmin =>
+      (_user?['role']?.toString().toUpperCase() ?? '') == 'ADMIN';
 
   static bool _tokenExpired(String token) {
     try {
@@ -121,7 +122,8 @@ class Api {
       throw ApiException('Failed to load properties (${res.statusCode})');
     }
     final data = jsonDecode(res.body);
-    final list = data is List ? data : (data['properties'] ?? data['data'] ?? []);
+    final list =
+        data is List ? data : (data['properties'] ?? data['data'] ?? []);
     return (list as List)
         .map((e) => Property.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
@@ -133,7 +135,8 @@ class Api {
     if (res.statusCode != 200) {
       throw ApiException('Property not found (${res.statusCode})');
     }
-    return Property.fromJson(Map<String, dynamic>.from(jsonDecode(res.body) as Map));
+    return Property.fromJson(
+        Map<String, dynamic>.from(jsonDecode(res.body) as Map));
   }
 
   // ---------------- Support & Direct Chat ----------------
@@ -158,7 +161,8 @@ class Api {
     );
     final data = jsonDecode(res.body);
     if (res.statusCode != 201) {
-      throw ApiException(data['message']?.toString() ?? 'Failed to send (${res.statusCode})');
+      throw ApiException(
+          data['message']?.toString() ?? 'Failed to send (${res.statusCode})');
     }
     return Map<String, dynamic>.from(data as Map);
   }
@@ -174,7 +178,8 @@ class Api {
   }
 
   /// Send a follow-up reply in an active chat thread.
-  static Future<Map<String, dynamic>> sendSupportReply(String threadId, String text) async {
+  static Future<Map<String, dynamic>> sendSupportReply(
+      String threadId, String text) async {
     final res = await _request(
       () => http.post(
         _uri('/support/$threadId/reply'),
@@ -185,7 +190,8 @@ class Api {
     );
     final data = jsonDecode(res.body);
     if (res.statusCode != 200) {
-      throw ApiException(data['message']?.toString() ?? 'Failed to send reply (${res.statusCode})');
+      throw ApiException(data['message']?.toString() ??
+          'Failed to send reply (${res.statusCode})');
     }
     return Map<String, dynamic>.from(data as Map);
   }
@@ -197,7 +203,8 @@ class Api {
   static Future<List<String>> getCities({List<String>? fallback}) async {
     if (_cachedCities != null) return _cachedCities!;
     try {
-      final res = await _request(() => http.get(_uri('/cities'), headers: _headers));
+      final res =
+          await _request(() => http.get(_uri('/cities'), headers: _headers));
       if (res.statusCode == 200) {
         final list = jsonDecode(res.body) as List;
         final names = list
@@ -215,7 +222,8 @@ class Api {
 
   // ---------------- Auth ----------------
 
-  static Future<Map<String, dynamic>> login(String email, String password) async {
+  static Future<Map<String, dynamic>> login(
+      String email, String password) async {
     final res = await _request(
       () => http.post(
         _uri('/auth/login'),
@@ -226,7 +234,8 @@ class Api {
     );
     final data = jsonDecode(res.body);
     if (res.statusCode != 200) {
-      throw ApiException(data['message']?.toString() ?? 'Login failed (${res.statusCode})');
+      throw ApiException(
+          data['message']?.toString() ?? 'Login failed (${res.statusCode})');
     }
     await saveSession(Map<String, dynamic>.from(data));
     return Map<String, dynamic>.from(data);
@@ -237,9 +246,11 @@ class Api {
   static Future<List<Property>> adminListProperties() async {
     final res = await _request(
         () => http.get(_uri('/properties?limit=200'), headers: _headers));
-    if (res.statusCode != 200) throw ApiException('Failed to load (${res.statusCode})');
+    if (res.statusCode != 200)
+      throw ApiException('Failed to load (${res.statusCode})');
     final data = jsonDecode(res.body);
-    final list = data is List ? data : (data['properties'] ?? data['data'] ?? []);
+    final list =
+        data is List ? data : (data['properties'] ?? data['data'] ?? []);
     return (list as List)
         .map((e) => Property.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
@@ -268,7 +279,8 @@ class Api {
     final res = await http.Response.fromStream(streamed);
     final data = jsonDecode(res.body);
     if (res.statusCode != 201 && res.statusCode != 200) {
-      throw ApiException(data['message']?.toString() ?? 'Create failed (${res.statusCode})');
+      throw ApiException(
+          data['message']?.toString() ?? 'Create failed (${res.statusCode})');
     }
     return Property.fromJson(Map<String, dynamic>.from(data as Map));
   }
@@ -299,7 +311,8 @@ class Api {
     final res = await http.Response.fromStream(streamed);
     final data = jsonDecode(res.body);
     if (res.statusCode != 200) {
-      throw ApiException(data['message']?.toString() ?? 'Update failed (${res.statusCode})');
+      throw ApiException(
+          data['message']?.toString() ?? 'Update failed (${res.statusCode})');
     }
     return Property.fromJson(Map<String, dynamic>.from(data as Map));
   }
@@ -322,7 +335,8 @@ class Api {
       ),
       mutating: true,
     );
-    if (res.statusCode != 200) throw ApiException('Toggle failed (${res.statusCode})');
+    if (res.statusCode != 200)
+      throw ApiException('Toggle failed (${res.statusCode})');
   }
 
   static Future<void> setStatus(String id, String status) async {
@@ -334,7 +348,8 @@ class Api {
       ),
       mutating: true,
     );
-    if (res.statusCode != 200) throw ApiException('Status update failed (${res.statusCode})');
+    if (res.statusCode != 200)
+      throw ApiException('Status update failed (${res.statusCode})');
   }
 }
 

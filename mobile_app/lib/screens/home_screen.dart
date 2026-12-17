@@ -43,9 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       setState(() {
         _latest = results[0];
-        _featured = results[1]
-            .where((p) => p.isFeatured)
-            .toList();
+        _featured = results[1].where((p) => p.isFeatured).toList();
         _loading = false;
       });
     } catch (e) {
@@ -66,7 +64,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openSearch({String? city, String? category, String? type}) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SearchScreen(initialCity: city, initialCategory: category, initialType: type),
+        builder: (_) => SearchScreen(
+            initialCity: city, initialCategory: category, initialType: type),
       ),
     );
   }
@@ -86,7 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
               backgroundColor: AppColors.navy800,
               leading: Builder(
                 builder: (ctx) => IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 28),
+                  icon: const Icon(Icons.menu_rounded,
+                      color: Colors.white, size: 28),
                   onPressed: () => appScaffoldKey.currentState?.openDrawer(),
                   tooltip: 'Menu',
                 ),
@@ -108,7 +108,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.navy900, AppColors.navy800, AppColors.navy700],
+                    colors: [
+                      AppColors.navy900,
+                      AppColors.navy800,
+                      AppColors.navy700
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -125,16 +129,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.gold.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+                        border: Border.all(
+                            color: AppColors.gold.withValues(alpha: 0.4)),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.workspace_premium, color: AppColors.gold, size: 14),
+                          Icon(Icons.workspace_premium,
+                              color: AppColors.gold, size: 14),
                           SizedBox(width: 4),
                           Text(
                             'REALUXIA GOLD',
@@ -161,7 +168,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 8),
                     const Text(
                       'Premium apartments & houses for sale and rent across Pakistan\'s major cities.',
-                      style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, height: 1.5),
+                      style: TextStyle(
+                          color: Color(0xFFCBD5E1), fontSize: 13, height: 1.5),
                     ),
                     const SizedBox(height: 18),
                     SizedBox(
@@ -186,7 +194,9 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _SectionHeader(title: 'Browse by Category', onSeeAll: () => _openSearch()),
+                  _SectionHeader(
+                      title: 'Browse by Category',
+                      onSeeAll: () => _openSearch()),
                   SizedBox(
                     height: 110,
                     child: ListView(
@@ -265,7 +275,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               backgroundColor: Colors.white,
                               side: const BorderSide(color: Color(0xFFE2E8F0)),
                               labelStyle: const TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.text),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.text),
                             );
                           },
                         ),
@@ -297,13 +309,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // ---- Latest ----
             SliverToBoxAdapter(
-              child: _SectionHeader(title: 'Latest Listings', onSeeAll: () => _openSearch()),
+              child: _SectionHeader(
+                  title: 'Latest Listings', onSeeAll: () => _openSearch()),
             ),
             if (_loading)
               const SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.all(40),
-                  child: Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                  child: Center(
+                      child: CircularProgressIndicator(color: AppColors.gold)),
                 ),
               )
             else if (_error != null)
@@ -454,12 +468,15 @@ class _SectionHeader extends StatelessWidget {
         children: [
           Text(title,
               style: const TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.text)),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.text)),
           if (onSeeAll != null)
             TextButton(
               onPressed: onSeeAll,
               child: const Text('See all',
-                  style: TextStyle(color: AppColors.goldDark, fontWeight: FontWeight.w700)),
+                  style: TextStyle(
+                      color: AppColors.goldDark, fontWeight: FontWeight.w700)),
             ),
         ],
       ),
@@ -471,7 +488,8 @@ class _CategoryTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  const _CategoryTile({required this.icon, required this.label, required this.onTap});
+  const _CategoryTile(
+      {required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -505,7 +523,9 @@ class _CategoryTile extends StatelessWidget {
                   maxLines: label.startsWith('Property') ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.text)),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.text)),
             ],
           ),
         ),
@@ -527,7 +547,9 @@ class _ErrorState extends StatelessWidget {
         children: [
           const Icon(Icons.cloud_off, size: 48, color: AppColors.textMuted),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted)),
+          Text(message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textMuted)),
           const SizedBox(height: 12),
           OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
         ],

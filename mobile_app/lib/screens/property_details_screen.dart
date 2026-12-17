@@ -63,7 +63,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   }
 
   void _openSellerChat() {
-    final inquiry = 'Hi, I am interested in "${_property.title}" (${Site.formatPrice(_property.price)}) at ${_property.location}, ${_property.city}. Please share more details.';
+    final inquiry =
+        'Hi, I am interested in "${_property.title}" (${Site.formatPrice(_property.price)}) at ${_property.location}, ${_property.city}. Please share more details.';
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => CustomerChatScreen(initialMessage: inquiry),
     ));
@@ -77,11 +78,13 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
       );
       return;
     }
-    await launchUrl(Uri(scheme: 'tel', path: phone), mode: LaunchMode.externalApplication);
+    await launchUrl(Uri(scheme: 'tel', path: phone),
+        mode: LaunchMode.externalApplication);
   }
 
   void _openGoogleMaps() {
-    final query = Uri.encodeComponent('${_property.location}, ${_property.city}, Pakistan');
+    final query = Uri.encodeComponent(
+        '${_property.location}, ${_property.city}, Pakistan');
     launchUrl(
       Uri.parse('https://www.google.com/maps/search/?api=1&query=$query'),
       mode: LaunchMode.externalApplication,
@@ -157,7 +160,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                     itemBuilder: (_, i) => CachedNetworkImage(
                       imageUrl: gallery[i],
                       fit: BoxFit.cover,
-                      placeholder: (_, __) => Container(color: const Color(0xFFE8EAF2)),
+                      placeholder: (_, __) =>
+                          Container(color: const Color(0xFFE8EAF2)),
                       errorWidget: (_, __, ___) => Container(
                         color: const Color(0xFFE8EAF2),
                         child: const Icon(Icons.home_work_outlined,
@@ -170,22 +174,26 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       bottom: 12,
                       right: 12,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.black54,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text('${_imageIndex + 1} / ${gallery.length}',
-                            style: const TextStyle(color: Colors.white, fontSize: 12)),
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 12)),
                       ),
                     ),
                   Positioned(
                     bottom: 12,
                     left: 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: _property.isSale ? AppColors.gold : AppColors.teal,
+                        color:
+                            _property.isSale ? AppColors.gold : AppColors.teal,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -242,7 +250,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                     const SizedBox(height: 8),
                     const Row(
                       children: [
-                        Icon(Icons.workspace_premium, color: AppColors.gold, size: 16),
+                        Icon(Icons.workspace_premium,
+                            color: AppColors.gold, size: 16),
                         SizedBox(width: 4),
                         Text('Featured Listing',
                             style: TextStyle(
@@ -265,10 +274,12 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                         child: OutlinedButton.icon(
                           onPressed: _openGoogleMaps,
                           icon: const Icon(Icons.map_outlined, size: 18),
-                          label: const Text('Open Map', style: TextStyle(fontSize: 12.5)),
+                          label: const Text('Open Map',
+                              style: TextStyle(fontSize: 12.5)),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.navy800,
-                            side: const BorderSide(color: AppColors.borderLight),
+                            side:
+                                const BorderSide(color: AppColors.borderLight),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                         ),
@@ -278,7 +289,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                         child: ElevatedButton.icon(
                           onPressed: _openCalculator,
                           icon: const Icon(Icons.calculate_outlined, size: 18),
-                          label: const Text('Installment Calc', style: TextStyle(fontSize: 12.5)),
+                          label: const Text('Installment Calc',
+                              style: TextStyle(fontSize: 12.5)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.navy800,
                             foregroundColor: AppColors.goldBright,
@@ -292,7 +304,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
 
                   // ---- Videos ----
                   if (videos.isNotEmpty) ...[
-                    _SectionTitle('Property Video${videos.length > 1 ? 's' : ''}'),
+                    _SectionTitle(
+                        'Property Video${videos.length > 1 ? 's' : ''}'),
                     ...videos.map((v) => Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: _VideoPlayer(url: v),
@@ -310,7 +323,9 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                         child: Text(
                           _property.description!,
                           style: const TextStyle(
-                              fontSize: 14, height: 1.7, color: Color(0xFF334155)),
+                              fontSize: 14,
+                              height: 1.7,
+                              color: Color(0xFF334155)),
                         ),
                       ),
                     ),
@@ -333,7 +348,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFF1F5F9),
                                       borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                                      border: Border.all(
+                                          color: const Color(0xFFE2E8F0)),
                                     ),
                                     child: Text(a,
                                         style: const TextStyle(
@@ -373,13 +389,16 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      _property.agent?.name ?? 'Realuxia Gold Team',
+                                      _property.agent?.name ??
+                                          'Realuxia Gold Team',
                                       style: const TextStyle(
-                                          fontWeight: FontWeight.w800, fontSize: 15),
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 15),
                                     ),
                                     const Text('Verified Listing Partner',
                                         style: TextStyle(
-                                            fontSize: 12, color: AppColors.textMuted)),
+                                            fontSize: 12,
+                                            color: AppColors.textMuted)),
                                   ],
                                 ),
                               ),
@@ -391,7 +410,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                               Expanded(
                                 child: ElevatedButton.icon(
                                   onPressed: _openWhatsApp,
-                                  icon: const WhatsAppIcon(size: 18, color: Colors.white),
+                                  icon: const WhatsAppIcon(
+                                      size: 18, color: Colors.white),
                                   label: const Text('WhatsApp'),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF25D366),
@@ -403,11 +423,13 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                               Expanded(
                                 child: OutlinedButton.icon(
                                   onPressed: _openEmail,
-                                  icon: const Icon(Icons.email_outlined, size: 18),
+                                  icon: const Icon(Icons.email_outlined,
+                                      size: 18),
                                   label: const Text('Email'),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.navy800,
-                                    side: const BorderSide(color: AppColors.navy800),
+                                    side: const BorderSide(
+                                        color: AppColors.navy800),
                                   ),
                                 ),
                               ),
@@ -502,9 +524,11 @@ class _SpecsCard extends StatelessWidget {
               Icon(icon, color: AppColors.goldDark, size: 22),
               const SizedBox(height: 6),
               Text(value,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 14)),
               Text(label,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  style: const TextStyle(
+                      fontSize: 11, color: AppColors.textMuted)),
             ],
           ),
         ),

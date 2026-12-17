@@ -104,7 +104,9 @@ class _SearchScreenState extends State<SearchScreen> {
         actions: [
           TextButton(
             onPressed: _resetFilters,
-            child: const Text('Reset', style: TextStyle(color: AppColors.goldBright, fontWeight: FontWeight.w700)),
+            child: const Text('Reset',
+                style: TextStyle(
+                    color: AppColors.goldBright, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -120,7 +122,8 @@ class _SearchScreenState extends State<SearchScreen> {
                   controller: _searchCtrl,
                   decoration: InputDecoration(
                     hintText: 'Search by title, location, address…',
-                    prefixIcon: const Icon(Icons.search, color: AppColors.textMuted),
+                    prefixIcon:
+                        const Icon(Icons.search, color: AppColors.textMuted),
                     suffixIcon: _searchCtrl.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear),
@@ -177,11 +180,13 @@ class _SearchScreenState extends State<SearchScreen> {
                       }),
                       const SizedBox(width: 8),
                       _chip('Houses', _category == 'House', () {
-                        setState(() => _category = _category == 'House' ? null : 'House');
+                        setState(() =>
+                            _category = _category == 'House' ? null : 'House');
                         _search();
                       }),
                       _chip('Apartments', _category == 'Apartment', () {
-                        setState(() => _category = _category == 'Apartment' ? null : 'Apartment');
+                        setState(() => _category =
+                            _category == 'Apartment' ? null : 'Apartment');
                         _search();
                       }),
                       const SizedBox(width: 8),
@@ -203,12 +208,24 @@ class _SearchScreenState extends State<SearchScreen> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(children: [
-                      _chip('Any bedrooms', _beds == 0, () { setState(() => _beds = 0); _search(); }),
+                      _chip('Any bedrooms', _beds == 0, () {
+                        setState(() => _beds = 0);
+                        _search();
+                      }),
                       for (final count in [1, 2, 3, 4])
-                        _chip('$count+ bedrooms', _beds == count, () { setState(() => _beds = _beds == count ? 0 : count); _search(); }),
-                      _chip('Any bathrooms', _baths == 0, () { setState(() => _baths = 0); _search(); }),
+                        _chip('$count+ bedrooms', _beds == count, () {
+                          setState(() => _beds = _beds == count ? 0 : count);
+                          _search();
+                        }),
+                      _chip('Any bathrooms', _baths == 0, () {
+                        setState(() => _baths = 0);
+                        _search();
+                      }),
                       for (final count in [1, 2, 3, 4])
-                        _chip('$count+ bathrooms', _baths == count, () { setState(() => _baths = _baths == count ? 0 : count); _search(); }),
+                        _chip('$count+ bathrooms', _baths == count, () {
+                          setState(() => _baths = _baths == count ? 0 : count);
+                          _search();
+                        }),
                     ]),
                   ),
                 ],
@@ -218,35 +235,40 @@ class _SearchScreenState extends State<SearchScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      _chip('Any Price', _minPrice == null && _maxPrice == null, () {
+                      _chip('Any Price', _minPrice == null && _maxPrice == null,
+                          () {
                         setState(() {
                           _minPrice = null;
                           _maxPrice = null;
                         });
                         _search();
                       }),
-                      _chip('Under 1 Crore', _maxPrice == 10000000 && _minPrice == null, () {
+                      _chip('Under 1 Crore',
+                          _maxPrice == 10000000 && _minPrice == null, () {
                         setState(() {
                           _minPrice = null;
                           _maxPrice = 10000000;
                         });
                         _search();
                       }),
-                      _chip('1 - 3 Crore', _minPrice == 10000000 && _maxPrice == 30000000, () {
+                      _chip('1 - 3 Crore',
+                          _minPrice == 10000000 && _maxPrice == 30000000, () {
                         setState(() {
                           _minPrice = 10000000;
                           _maxPrice = 30000000;
                         });
                         _search();
                       }),
-                      _chip('3 - 5 Crore', _minPrice == 30000000 && _maxPrice == 50000000, () {
+                      _chip('3 - 5 Crore',
+                          _minPrice == 30000000 && _maxPrice == 50000000, () {
                         setState(() {
                           _minPrice = 30000000;
                           _maxPrice = 50000000;
                         });
                         _search();
                       }),
-                      _chip('5+ Crore', _minPrice == 50000000 && _maxPrice == null, () {
+                      _chip('5+ Crore',
+                          _minPrice == 50000000 && _maxPrice == null, () {
                         setState(() {
                           _minPrice = 50000000;
                           _maxPrice = null;
@@ -263,16 +285,21 @@ class _SearchScreenState extends State<SearchScreen> {
           // ---- Results ----
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.gold))
                 : _error != null
                     ? Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.cloud_off, size: 48, color: AppColors.textMuted),
+                            const Icon(Icons.cloud_off,
+                                size: 48, color: AppColors.textMuted),
                             const SizedBox(height: 8),
-                            Text(_error!, style: const TextStyle(color: AppColors.textMuted)),
-                            TextButton(onPressed: _search, child: const Text('Retry')),
+                            Text(_error!,
+                                style: const TextStyle(
+                                    color: AppColors.textMuted)),
+                            TextButton(
+                                onPressed: _search, child: const Text('Retry')),
                           ],
                         ),
                       )
@@ -281,26 +308,32 @@ class _SearchScreenState extends State<SearchScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.search_off_rounded, size: 48, color: AppColors.textMuted),
+                                const Icon(Icons.search_off_rounded,
+                                    size: 48, color: AppColors.textMuted),
                                 const SizedBox(height: 12),
                                 const Text('No properties match your filters',
-                                    style: TextStyle(color: AppColors.textMuted, fontSize: 14)),
+                                    style: TextStyle(
+                                        color: AppColors.textMuted,
+                                        fontSize: 14)),
                                 const SizedBox(height: 8),
-                                OutlinedButton(onPressed: _resetFilters, child: const Text('Reset All Filters')),
+                                OutlinedButton(
+                                    onPressed: _resetFilters,
+                                    child: const Text('Reset All Filters')),
                               ],
                             ),
                           )
                         : RefreshIndicator(
                             onRefresh: _search,
                             child: ListView.builder(
-                              padding: const EdgeInsets.only(top: 8, bottom: 90),
+                              padding:
+                                  const EdgeInsets.only(top: 8, bottom: 90),
                               itemCount: _results.length,
                               itemBuilder: (_, i) => PropertyCard(
                                 property: _results[i],
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        PropertyDetailsScreen(property: _results[i]),
+                                    builder: (_) => PropertyDetailsScreen(
+                                        property: _results[i]),
                                   ),
                                 ),
                               ),
@@ -326,7 +359,8 @@ class _SearchScreenState extends State<SearchScreen> {
           color: selected ? Colors.white : AppColors.text,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        side: BorderSide(color: selected ? AppColors.navy800 : const Color(0xFFE2E8F0)),
+        side: BorderSide(
+            color: selected ? AppColors.navy800 : const Color(0xFFE2E8F0)),
       ),
     );
   }

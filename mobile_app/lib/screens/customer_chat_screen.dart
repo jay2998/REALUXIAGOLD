@@ -79,9 +79,8 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
       if (!mounted) return;
 
       final rawThread = data['thread'] as List? ?? [];
-      final list = rawThread
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
+      final list =
+          rawThread.map((e) => Map<String, dynamic>.from(e as Map)).toList();
 
       setState(() {
         _messages = list;
@@ -208,16 +207,19 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
                 color: AppColors.gold.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.support_agent, color: AppColors.gold, size: 20),
+              child: const Icon(Icons.support_agent,
+                  color: AppColors.gold, size: 20),
             ),
             const SizedBox(width: 10),
             const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Admin Direct Chat',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                 Text('REALUXIA Support Team • Online',
-                    style: TextStyle(fontSize: 11, color: AppColors.goldBright)),
+                    style:
+                        TextStyle(fontSize: 11, color: AppColors.goldBright)),
               ],
             ),
           ],
@@ -232,7 +234,8 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.gold))
           : _threadId == null
               ? _buildNewChatForm()
               : _buildLiveChatView(),
@@ -255,7 +258,8 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
             ),
             child: const Row(
               children: [
-                Icon(Icons.chat_bubble_outline_rounded, color: AppColors.gold, size: 28),
+                Icon(Icons.chat_bubble_outline_rounded,
+                    color: AppColors.gold, size: 28),
                 SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -271,7 +275,8 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
                       SizedBox(height: 2),
                       Text(
                         'Send a message directly to our admin team and receive real-time answers in the app.',
-                        style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12),
+                        style:
+                            TextStyle(color: Color(0xFFCBD5E1), fontSize: 12),
                       ),
                     ],
                   ),
@@ -280,7 +285,6 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
             ),
           ),
           const SizedBox(height: 20),
-
           TextField(
             controller: _nameCtrl,
             decoration: const InputDecoration(
@@ -303,16 +307,16 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
             maxLines: 4,
             decoration: const InputDecoration(
               labelText: 'How can we help you? *',
-              hintText: 'Ask about a property listing, pricing, or custom requirement…',
+              hintText:
+                  'Ask about a property listing, pricing, or custom requirement…',
               alignLabelWithHint: true,
             ),
           ),
-
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 13)),
+            Text(_error!,
+                style: const TextStyle(color: Colors.red, fontSize: 13)),
           ],
-
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
@@ -322,7 +326,8 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.navy900),
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: AppColors.navy900),
                     )
                   : const Icon(Icons.send_rounded, size: 18),
               label: Text(_sending ? 'Connecting…' : 'Start Direct Chat'),
@@ -371,7 +376,9 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
               ),
               TextButton(
                 onPressed: _clearThread,
-                child: const Text('New Topic', style: TextStyle(color: AppColors.goldBright, fontSize: 11)),
+                child: const Text('New Topic',
+                    style:
+                        TextStyle(color: AppColors.goldBright, fontSize: 11)),
               ),
             ],
           ),
@@ -385,14 +392,17 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
             itemCount: _messages.length,
             itemBuilder: (_, i) {
               final msg = _messages[i];
-              final isCustomer = (msg['sender']?.toString().toUpperCase() ?? '') == 'CUSTOMER';
+              final isCustomer =
+                  (msg['sender']?.toString().toUpperCase() ?? '') == 'CUSTOMER';
               final text = msg['text']?.toString() ?? '';
 
               return Align(
-                alignment: isCustomer ? Alignment.centerRight : Alignment.centerLeft,
+                alignment:
+                    isCustomer ? Alignment.centerRight : Alignment.centerLeft,
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   constraints: BoxConstraints(
                     maxWidth: MediaQuery.of(context).size.width * 0.78,
                   ),
@@ -418,8 +428,9 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
                     ],
                   ),
                   child: Column(
-                    crossAxisAlignment:
-                        isCustomer ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                    crossAxisAlignment: isCustomer
+                        ? CrossAxisAlignment.end
+                        : CrossAxisAlignment.start,
                     children: [
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -427,7 +438,9 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
                           Icon(
                             isCustomer ? Icons.person : Icons.support_agent,
                             size: 13,
-                            color: isCustomer ? AppColors.goldBright : AppColors.teal,
+                            color: isCustomer
+                                ? AppColors.goldBright
+                                : AppColors.teal,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -435,7 +448,9 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
-                              color: isCustomer ? AppColors.goldBright : AppColors.teal,
+                              color: isCustomer
+                                  ? AppColors.goldBright
+                                  : AppColors.teal,
                             ),
                           ),
                         ],
@@ -471,7 +486,8 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
                   controller: _replyCtrl,
                   decoration: const InputDecoration(
                     hintText: 'Type your message to Admin…',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   ),
                   onSubmitted: (_) => _sendReply(),
                 ),
