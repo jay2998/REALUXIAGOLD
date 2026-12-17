@@ -6,7 +6,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing: loaded from android/key.properties (gitignored — never commit it).
+// Release signing: loaded from android/key.properties (gitignored; never commit it).
 // The keystore itself lives OUTSIDE the repo at C:/Users/jahan/android-keys/.
 // Falls back to the debug key if key.properties is absent (e.g. fresh clone).
 val keystoreProperties = Properties()
