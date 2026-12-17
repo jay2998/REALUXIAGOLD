@@ -194,6 +194,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       children: [
                         _CategoryTile(
+                          icon: Icons.home_work_rounded,
+                          label: 'Property for Sale',
+                          onTap: () => _openSearch(type: 'SALE'),
+                        ),
+                        _CategoryTile(
+                          icon: Icons.key_rounded,
+                          label: 'Property for Rent',
+                          onTap: () => _openSearch(type: 'RENT'),
+                        ),
+                        _CategoryTile(
                           icon: Icons.home_rounded,
                           label: 'Houses',
                           onTap: () => _openSearch(category: 'House'),
@@ -471,7 +481,7 @@ class _CategoryTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          width: 84,
+          width: label.startsWith('Property') ? 128 : 84,
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -482,17 +492,17 @@ class _CategoryTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: label.startsWith('Property') ? 54 : 40,
+                height: label.startsWith('Property') ? 48 : 40,
                 decoration: BoxDecoration(
-                  color: AppColors.navy800,
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFFF1F3F5),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: AppColors.gold, size: 20),
+                child: Icon(icon, color: AppColors.navy800, size: 26),
               ),
               const SizedBox(height: 6),
               Text(label,
-                  maxLines: 1,
+                  maxLines: label.startsWith('Property') ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.text)),

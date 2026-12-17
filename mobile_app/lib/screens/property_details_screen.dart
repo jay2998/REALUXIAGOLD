@@ -10,6 +10,7 @@ import '../services/compare_service.dart';
 import '../theme.dart';
 import '../widgets/mortgage_calculator.dart';
 import '../widgets/whatsapp_logo.dart';
+import 'customer_chat_screen.dart';
 
 class PropertyDetailsScreen extends StatefulWidget {
   final Property property;
@@ -59,6 +60,24 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
       'Please share more details.\n\nRegards',
     );
     launchUrl(Uri.parse('mailto:${Site.email}?subject=$subject&body=$body'));
+  }
+
+  void _openSellerChat() {
+    final inquiry = 'Hi, I am interested in "${_property.title}" (${Site.formatPrice(_property.price)}) at ${_property.location}, ${_property.city}. Please share more details.';
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => CustomerChatScreen(initialMessage: inquiry),
+    ));
+  }
+
+  Future<void> _callSeller() async {
+    final phone = _property.agent?.phone;
+    if (phone == null || phone.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Seller phone number is not available.')),
+      );
+      return;
+    }
+    await launchUrl(Uri(scheme: 'tel', path: phone), mode: LaunchMode.externalApplication);
   }
 
   void _openGoogleMaps() {
@@ -418,23 +437,28 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: _openWhatsApp,
-                  icon: const WhatsAppIcon(size: 18, color: Colors.white),
-                  label: const Text('Enquire on WhatsApp'),
+                  onPressed: _openSellerChat,
+                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                  label: const Text('Chat'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF25D366),
+                    backgroundColor: AppColors.navy800,
                     foregroundColor: Colors.white,
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               IconButton.filled(
-                onPressed: _openEmail,
-                icon: const Icon(Icons.email_outlined),
+                onPressed: _callSeller,
+                icon: const Icon(Icons.call_outlined),
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.navy800,
-                  foregroundColor: AppColors.gold,
+                  backgroundColor: const Color(0xFF25D366),
+                  foregroundColor: Colors.white,
                 ),
+              ),
+              IconButton.filledTonal(
+                onPressed: _openWhatsApp,
+                icon: const WhatsAppIcon(size: 20, color: AppColors.navy800),
+                tooltip: 'WhatsApp',
               ),
             ],
           ),

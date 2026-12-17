@@ -102,6 +102,7 @@ class Api {
     int? minPrice,
     int? maxPrice,
     int? beds,
+    int? baths,
     int limit = 50,
   }) async {
     final query = <String, String>{'limit': '$limit'};
@@ -112,6 +113,7 @@ class Api {
     if (minPrice != null) query['minPrice'] = '$minPrice';
     if (maxPrice != null) query['maxPrice'] = '$maxPrice';
     if (beds != null && beds > 0) query['beds'] = '$beds';
+    if (baths != null && baths > 0) query['baths'] = '$baths';
 
     final res = await _request(
         () => http.get(_uri('/properties', query), headers: _headers));

@@ -29,6 +29,7 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _category;
   String _type = 'all'; // all | SALE | RENT
   int _beds = 0;
+  int _baths = 0;
   int? _minPrice;
   int? _maxPrice;
 
@@ -63,6 +64,7 @@ class _SearchScreenState extends State<SearchScreen> {
         type: _type,
         q: _searchCtrl.text.trim().isEmpty ? null : _searchCtrl.text.trim(),
         beds: _beds,
+        baths: _baths,
         minPrice: _minPrice,
         maxPrice: _maxPrice,
       );
@@ -87,6 +89,7 @@ class _SearchScreenState extends State<SearchScreen> {
       _category = null;
       _type = 'all';
       _beds = 0;
+      _baths = 0;
       _minPrice = null;
       _maxPrice = null;
     });
@@ -194,6 +197,21 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
+
+                if (_type == 'RENT') ...[
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: [
+                      _chip('Any bedrooms', _beds == 0, () { setState(() => _beds = 0); _search(); }),
+                      for (final count in [1, 2, 3, 4])
+                        _chip('$count+ bedrooms', _beds == count, () { setState(() => _beds = _beds == count ? 0 : count); _search(); }),
+                      _chip('Any bathrooms', _baths == 0, () { setState(() => _baths = 0); _search(); }),
+                      for (final count in [1, 2, 3, 4])
+                        _chip('$count+ bathrooms', _baths == count, () { setState(() => _baths = _baths == count ? 0 : count); _search(); }),
+                    ]),
+                  ),
+                ],
 
                 // Price Range Chips (Pakistani Rupees)
                 SingleChildScrollView(

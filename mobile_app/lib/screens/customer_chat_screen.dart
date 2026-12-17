@@ -5,7 +5,8 @@ import '../services/chat_storage.dart';
 import '../theme.dart';
 
 class CustomerChatScreen extends StatefulWidget {
-  const CustomerChatScreen({super.key});
+  final String? initialMessage;
+  const CustomerChatScreen({super.key, this.initialMessage});
 
   @override
   State<CustomerChatScreen> createState() => _CustomerChatScreenState();
@@ -29,6 +30,7 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
   @override
   void initState() {
     super.initState();
+    _initMsgCtrl.text = widget.initialMessage ?? '';
     _checkActiveThread();
   }
 
